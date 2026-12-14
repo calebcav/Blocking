@@ -1,0 +1,4 @@
+.build/
+Blocking.app/
+xcuserdata/
+.DS_Store

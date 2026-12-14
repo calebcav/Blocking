@@ -1,0 +1,92 @@
+# Blocking roadmap
+
+Use Blocking to answer three questions before moving gear around the apartment. Where can the tripod fit? What will the Canon R6 see through the 24–105 mm lens? Where should the Nanlite FS-300B and softbox go?
+
+**Phase 4 camera rendering is implemented.** [Cinematic rendering](README.md#cinematic-rendering) adds global illumination, reflections and PNGs up to 4K. Metal hardware review remains open. The [user guide](README.md) covers the current build.
+
+## Rendering and lighting checkpoint
+
+- [x] Measure orbit frames and sharp render times in the [example apartment](Examples/Apartment.json). The 928 px CPU preview met the 16.7 ms target in the development test. See the [timings and comparison method](Benchmarks/README.md).
+- [x] Add a Metal moving preview with an automatic CPU fallback. Keep the stationary image, camera monitor and exports on the CPU.
+- [x] Check the preview buffers, silhouettes and picking on the CPU. Compare the original studio, set lighting, Two-shot and Morgan frames. One channel of one Morgan pixel changed by 1 out of 255.
+- [x] Light a seated subject with a wall TV and table lamp. Compare [four matched frames](Examples/Practical-lights.png) with the camera, key and daylight held fixed.
+- [ ] Confirm shader compilation, image agreement and orbit timings on a Mac with a Metal device. No GPU was available in the development session.
+
+## Recommended next steps
+
+1. Run [Review GPU.command](Review%20GPU.command) on the filming Mac. Review both the apartment and the eight-room set against the [CPU reference](Benchmarks/README.md#check-gpu-hardware) before expanding Metal beyond movement. The in-app **3D renderer…** panel also has **Copy results** for the apartment.
+2. Recreate **Example TV and lamp** with the R6. Hold exposure and white balance fixed and compare the face with each source on and off. Adjust the relative output model using those observations.
+3. Measure the FS-300B with the actual softbox at two distances. Enter the lux readings and check a third distance. Compare the direct-light estimate with the R6 and a real meter.
+4. Start Phase 5 by grouping saved setups into scenes and an ordered shot list.
+
+## Phase 1 — Build and dress the set
+
+- [x] Switch between the floor plan and 3D room with drag-and-drop placement, keyboard shortcuts and trackpad controls.
+- [x] Draw connected rooms with custom outlines, doors and adjustable windows.
+- [x] Add furniture, appliances, decorations and props. Stack objects and customize colors and textures.
+- [x] Pose multiple people, customize clothing and appearance, and choose who the camera and lights follow.
+- [x] Import Wavefront OBJ geometry and embed it in saved projects.
+- [x] Enter feet and inches, snap room corners to one inch, and [mount a TV on a wall](Examples/Wall-TV.png).
+
+## Phase 2 — Preview the camera
+
+- [x] Turn and tilt the R6 in either view. Save manual aim or follow the tracked subject.
+- [x] Adjust tripod height in 3D or enter the lens height in feet and inches.
+
+- [x] Adjust focal length and sensor crop in the R6 preview.
+
+- [x] Add aperture, subject and manual focus, click-to-focus and a focus range in the floor plan. Compare [four seated portraits](Examples/Focus.png) at 35 mm and 85 mm. See [focus controls](README.md#set-focus-and-depth-of-field).
+- [x] Simulate relative ISO, shutter speed, aperture and white balance. Keep a fixed-exposure mode for depth-of-field comparisons. Add a [live histogram](Examples/Exposure-monitor.png) and [four matched frames](Examples/Exposure.png). See [camera controls](README.md#compare-exposure-and-white-balance).
+- [x] Frame seven aspect ratios, including [2.39:1](Examples/Scope-monitor.png) and [9:16](Examples/Vertical-monitor.png). Show thirds, center and safe areas. Export a native crop or a 16:9 PNG with black bars.
+- [x] Move and resize a floating monitor while working on the set.
+- [x] Place multiple cameras and switch between them with independent lens, exposure, framing and movement settings.
+- [x] Keyframe tripod position, height, aim, zoom and focus. Scrub and play smooth or handheld moves. Try [the two-camera example](Examples/Camera-moves.json) or [watch the comparison](Examples/Camera-moves.gif).
+
+## Phase 3 — Simulate lighting
+
+Open **Blocking → Example Light Lab** for [six matched frames](Examples/Lighting-lab.png) and [the editable project](Examples/Lighting-lab.json). Existing projects keep relative output until you select a reference or measured profile.
+
+- [x] Let lamps and TVs illuminate nearby people, furniture and walls.
+- [x] Model one diffuse bounce, including color reflected from painted walls.
+- [x] Fit FS-300B output to published bare-fixture measurements and user-entered two-point readings. Show direct lighting ratios and exposure estimates. The actual softbox still needs a field check.
+- [x] Calculate sunlight from location, date, time and window orientation. Let curtains and blinds shape the light.
+- [x] Add reflectors, diffusion and negative fill.
+- [x] Aim each softbox independently in 3D, the floor plan and the rendered shot.
+- [x] Add, duplicate and remove FS-300B lights. Store each fixture’s settings in saved shots. Support scenes without key lights.
+- [x] Add RGB fixtures with adjustable color.
+- [x] Add fog and atmospheric lighting.
+
+## Phase 4 — Improve rendering
+
+- [x] Add automatic preview resolution, a CPU override and a measured comparison with a Metal moving preview.
+- [x] Skip superseded orbit positions, interrupt still renders and adapt the preview size to the current room.
+- [ ] Review the results on GPU hardware before moving more rendering to Metal.
+- [x] Trace two diffuse bounces for high-quality camera stills and keep the fast preview during edits and playback.
+- [x] Keep single-bounce mirror reflections live in Standard, including the filming camera and tripod. Reserve indirect light, glossy surfaces and repeated reflections for Cinematic.
+- [x] Show the [active camera mode](README.md#camera-render-modes) and explain the performance and battery default. Use Standard on battery, allow a manual override and restore saved settings when power returns.
+- [x] Trace off-camera reflections. Choose automatic, matte, satin, gloss, metal or mirror response for props, floors and walls.
+- [x] Add per-camera Cinematic mode and cancellable HD, Full HD, QHD and 4K PNG exports. Compare [three matched pairs](Examples/Cinematic.png) in the [editable study](Examples/Cinematic.json).
+
+## Phase 5 — Plan the shoot
+
+Saved shots already capture the set, camera and lighting. The next step is turning those setups into a shoot plan.
+
+- [ ] Organize shots by scene and build shot lists and storyboards.
+- [ ] Overlay reference images and preview animated shots.
+- [ ] Generate measured lighting diagrams and printable setup sheets.
+- [ ] Track available equipment.
+- [ ] Export storyboards as PDF or video.
+
+## Real-world checks
+
+These can run alongside any phase.
+
+- [ ] Unplug the filming Mac with a Cinematic shot open. Check the Standard notice and green leaf, try the temporary override, then reconnect power and confirm the saved mode returns. Compare energy use while editing the same shot in both modes.
+
+- [ ] Check floating monitor resizing and reopening, switching cameras during editing, and playback in a larger project on the filming Mac. The development session supports offscreen layout checks and timed playback tests. It has no interactive desktop.
+
+- [ ] Test the [iPhone LiDAR companion](README.md#scan-with-your-iphone) in a real room. Compare the imported walls, windows and furniture with tape measurements. The current importer handles one room at a time.
+- [ ] Repeat the [exposure study](Examples/Exposure.json) on the R6 with the lights locked. Compare how the face and lamp respond to one-stop changes and two white balance settings.
+- [ ] Repeat the focus study on the R6 using an aperture available at both focal lengths. Compare detail in the eyes and background.
+- [ ] Recreate a saved shot with the R6 at the same height, focal length and subject distance. Compare frame edges.
+- [ ] Lock exposure and white balance. Photograph the FS-300B at two distances with the same dimmer setting and compare shadow direction, softness and relative brightness with the preview.

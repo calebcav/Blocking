@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>CFBundleName</key><string>Blocking</string>
+<key>CFBundleDisplayName</key><string>Blocking</string>
+<key>CFBundleIdentifier</key><string>local.caleb.Blocking</string>
+<key>CFBundleExecutable</key><string>Blocking</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.1</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>NSHighResolutionCapable</key><true/>
+</dict></plist>

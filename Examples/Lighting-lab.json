@@ -1,0 +1,964 @@
+{
+  "live" : {
+    "ambient" : 7,
+    "atmosphere" : {
+      "bounce" : 40,
+      "fog" : 7,
+      "sun" : {
+        "amount" : 55,
+        "enabled" : true,
+        "instant" : 803778420,
+        "latitude" : 41.88,
+        "longitude" : -87.63,
+        "planBearing" : 44.1541085625862,
+        "zone" : "America\/Chicago"
+      }
+    },
+    "ceiling" : 9,
+    "depth" : 12,
+    "faceCamera" : true,
+    "focal" : 50,
+    "grids" : false,
+    "items" : [
+      {
+        "d" : 2.3,
+        "h" : 4.45,
+        "id" : "221532B0-8912-4B27-AC76-8A029B41DCB0",
+        "kind" : "Canon R6",
+        "p" : {
+          "x" : 7.5,
+          "z" : 10.6
+        },
+        "w" : 2.3,
+        "yaw" : 0
+      },
+      {
+        "d" : 2,
+        "h" : 6.7,
+        "id" : "4AC9B5C1-C925-4135-9155-F1350A4E74A9",
+        "keyLight" : {
+          "diameter" : 36,
+          "kelvin" : 4300,
+          "power" : 12
+        },
+        "kind" : "FS-300B",
+        "p" : {
+          "x" : 3.5,
+          "z" : 7.25
+        },
+        "w" : 2,
+        "yaw" : 0
+      },
+      {
+        "d" : 1.2,
+        "h" : 5.8,
+        "id" : "C2BE2228-3183-4746-A4BD-53BB4E0D50EE",
+        "kind" : "Subject",
+        "p" : {
+          "x" : 7.5,
+          "z" : 4.308
+        },
+        "w" : 1.5,
+        "yaw" : 0
+      },
+      {
+        "d" : 2.8,
+        "h" : 2.9,
+        "id" : "7B2D5384-B1BB-4B16-9788-DF68AFEECC4E",
+        "kind" : "Sofa",
+        "p" : {
+          "x" : 7.5,
+          "z" : 4
+        },
+        "w" : 7,
+        "yaw" : 0
+      },
+      {
+        "d" : 0.12,
+        "h" : 2.3,
+        "id" : "C0CEE1F1-E4AB-4A84-A825-C3AF39F667C7",
+        "kind" : "Artwork",
+        "p" : {
+          "x" : 6.1,
+          "z" : 0.1
+        },
+        "w" : 3.2,
+        "yaw" : 0
+      },
+      {
+        "d" : 1.6,
+        "h" : 4.8,
+        "id" : "916FE07A-5E55-4F31-9584-130D6D675066",
+        "kind" : "Plant",
+        "p" : {
+          "x" : 8.65,
+          "z" : 1.45
+        },
+        "w" : 1.6,
+        "yaw" : 0
+      },
+      {
+        "d" : 0.15,
+        "daylight" : 65,
+        "h" : 4,
+        "id" : "350716D5-FE3C-48EE-B3F3-6FB0C3583934",
+        "kind" : "Window",
+        "opening" : 48,
+        "p" : {
+          "x" : 0.1,
+          "z" : 7.7
+        },
+        "shade" : "Blinds",
+        "sill" : 3.25,
+        "w" : 5,
+        "yaw" : 90
+      },
+      {
+        "d" : 5,
+        "h" : 0.04,
+        "id" : "4A9CACF1-61D1-4A78-B756-4DAB1E800B46",
+        "kind" : "Rug",
+        "p" : {
+          "x" : 7.5,
+          "z" : 6.3
+        },
+        "w" : 7,
+        "yaw" : 0
+      }
+    ],
+    "paint" : "cream",
+    "pan" : 0,
+    "seated" : true,
+    "sensor" : 94,
+    "tilt" : 3,
+    "width" : 15
+  },
+  "shots" : [
+    {
+      "id" : "56B049A0-8104-4E85-A1BB-C602F612FBB3",
+      "name" : "01 · Direct",
+      "setup" : {
+        "ambient" : 7,
+        "ceiling" : 9,
+        "depth" : 12,
+        "faceCamera" : true,
+        "focal" : 50,
+        "grids" : false,
+        "items" : [
+          {
+            "d" : 2.3,
+            "h" : 4.45,
+            "id" : "221532B0-8912-4B27-AC76-8A029B41DCB0",
+            "kind" : "Canon R6",
+            "p" : {
+              "x" : 7.5,
+              "z" : 10.6
+            },
+            "w" : 2.3,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 6.7,
+            "id" : "4AC9B5C1-C925-4135-9155-F1350A4E74A9",
+            "keyLight" : {
+              "diameter" : 36,
+              "kelvin" : 4300,
+              "power" : 29
+            },
+            "kind" : "FS-300B",
+            "p" : {
+              "x" : 3.5,
+              "z" : 7.25
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.2,
+            "h" : 5.8,
+            "id" : "C2BE2228-3183-4746-A4BD-53BB4E0D50EE",
+            "kind" : "Subject",
+            "p" : {
+              "x" : 7.5,
+              "z" : 4.308
+            },
+            "w" : 1.5,
+            "yaw" : 0
+          },
+          {
+            "d" : 2.8,
+            "h" : 2.9,
+            "id" : "7B2D5384-B1BB-4B16-9788-DF68AFEECC4E",
+            "kind" : "Sofa",
+            "p" : {
+              "x" : 7.5,
+              "z" : 4
+            },
+            "w" : 7,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.12,
+            "h" : 2.3,
+            "id" : "C0CEE1F1-E4AB-4A84-A825-C3AF39F667C7",
+            "kind" : "Artwork",
+            "p" : {
+              "x" : 6.1,
+              "z" : 0.1
+            },
+            "w" : 3.2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.6,
+            "h" : 4.8,
+            "id" : "916FE07A-5E55-4F31-9584-130D6D675066",
+            "kind" : "Plant",
+            "p" : {
+              "x" : 8.65,
+              "z" : 1.45
+            },
+            "w" : 1.6,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15,
+            "daylight" : 34,
+            "h" : 4,
+            "id" : "350716D5-FE3C-48EE-B3F3-6FB0C3583934",
+            "kind" : "Window",
+            "p" : {
+              "x" : 0.1,
+              "z" : 4
+            },
+            "w" : 5,
+            "yaw" : 90
+          },
+          {
+            "d" : 5,
+            "h" : 0.04,
+            "id" : "4A9CACF1-61D1-4A78-B756-4DAB1E800B46",
+            "kind" : "Rug",
+            "p" : {
+              "x" : 7.5,
+              "z" : 6.3
+            },
+            "w" : 7,
+            "yaw" : 0
+          }
+        ],
+        "paint" : "cream",
+        "pan" : 0,
+        "seated" : true,
+        "sensor" : 94,
+        "tilt" : 3,
+        "width" : 15
+      }
+    },
+    {
+      "id" : "F0AE1D9C-B401-4E0F-A893-58BD56D66E35",
+      "name" : "02 · Cream bounce",
+      "setup" : {
+        "ambient" : 7,
+        "atmosphere" : {
+          "bounce" : 95,
+          "fog" : 0,
+          "sun" : {
+            "amount" : 55,
+            "enabled" : false,
+            "instant" : 803772000,
+            "latitude" : 41.88,
+            "longitude" : -87.63,
+            "planBearing" : 0,
+            "zone" : "America\/Chicago"
+          }
+        },
+        "ceiling" : 9,
+        "depth" : 12,
+        "faceCamera" : true,
+        "focal" : 50,
+        "grids" : false,
+        "items" : [
+          {
+            "d" : 2.3,
+            "h" : 4.45,
+            "id" : "221532B0-8912-4B27-AC76-8A029B41DCB0",
+            "kind" : "Canon R6",
+            "p" : {
+              "x" : 7.5,
+              "z" : 10.6
+            },
+            "w" : 2.3,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 6.7,
+            "id" : "4AC9B5C1-C925-4135-9155-F1350A4E74A9",
+            "keyLight" : {
+              "diameter" : 36,
+              "kelvin" : 4300,
+              "power" : 29
+            },
+            "kind" : "FS-300B",
+            "p" : {
+              "x" : 3.5,
+              "z" : 7.25
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.2,
+            "h" : 5.8,
+            "id" : "C2BE2228-3183-4746-A4BD-53BB4E0D50EE",
+            "kind" : "Subject",
+            "p" : {
+              "x" : 7.5,
+              "z" : 4.308
+            },
+            "w" : 1.5,
+            "yaw" : 0
+          },
+          {
+            "d" : 2.8,
+            "h" : 2.9,
+            "id" : "7B2D5384-B1BB-4B16-9788-DF68AFEECC4E",
+            "kind" : "Sofa",
+            "p" : {
+              "x" : 7.5,
+              "z" : 4
+            },
+            "w" : 7,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.12,
+            "h" : 2.3,
+            "id" : "C0CEE1F1-E4AB-4A84-A825-C3AF39F667C7",
+            "kind" : "Artwork",
+            "p" : {
+              "x" : 6.1,
+              "z" : 0.1
+            },
+            "w" : 3.2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.6,
+            "h" : 4.8,
+            "id" : "916FE07A-5E55-4F31-9584-130D6D675066",
+            "kind" : "Plant",
+            "p" : {
+              "x" : 8.65,
+              "z" : 1.45
+            },
+            "w" : 1.6,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15,
+            "daylight" : 34,
+            "h" : 4,
+            "id" : "350716D5-FE3C-48EE-B3F3-6FB0C3583934",
+            "kind" : "Window",
+            "p" : {
+              "x" : 0.1,
+              "z" : 4
+            },
+            "w" : 5,
+            "yaw" : 90
+          },
+          {
+            "d" : 5,
+            "h" : 0.04,
+            "id" : "4A9CACF1-61D1-4A78-B756-4DAB1E800B46",
+            "kind" : "Rug",
+            "p" : {
+              "x" : 7.5,
+              "z" : 6.3
+            },
+            "w" : 7,
+            "yaw" : 0
+          }
+        ],
+        "paint" : "cream",
+        "pan" : 0,
+        "seated" : true,
+        "sensor" : 94,
+        "tilt" : 3,
+        "width" : 15
+      }
+    },
+    {
+      "id" : "30EF3F79-A8B7-4F62-A232-8F0ECF35A988",
+      "name" : "03 · Teal bounce",
+      "setup" : {
+        "ambient" : 7,
+        "atmosphere" : {
+          "bounce" : 95,
+          "fog" : 0,
+          "sun" : {
+            "amount" : 55,
+            "enabled" : false,
+            "instant" : 803772000,
+            "latitude" : 41.88,
+            "longitude" : -87.63,
+            "planBearing" : 0,
+            "zone" : "America\/Chicago"
+          }
+        },
+        "ceiling" : 9,
+        "depth" : 12,
+        "faceCamera" : true,
+        "focal" : 50,
+        "grids" : false,
+        "items" : [
+          {
+            "d" : 2.3,
+            "h" : 4.45,
+            "id" : "221532B0-8912-4B27-AC76-8A029B41DCB0",
+            "kind" : "Canon R6",
+            "p" : {
+              "x" : 7.5,
+              "z" : 10.6
+            },
+            "w" : 2.3,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 6.7,
+            "id" : "4AC9B5C1-C925-4135-9155-F1350A4E74A9",
+            "keyLight" : {
+              "diameter" : 36,
+              "kelvin" : 4300,
+              "power" : 29
+            },
+            "kind" : "FS-300B",
+            "p" : {
+              "x" : 3.5,
+              "z" : 7.25
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.2,
+            "h" : 5.8,
+            "id" : "C2BE2228-3183-4746-A4BD-53BB4E0D50EE",
+            "kind" : "Subject",
+            "p" : {
+              "x" : 7.5,
+              "z" : 4.308
+            },
+            "w" : 1.5,
+            "yaw" : 0
+          },
+          {
+            "d" : 2.8,
+            "h" : 2.9,
+            "id" : "7B2D5384-B1BB-4B16-9788-DF68AFEECC4E",
+            "kind" : "Sofa",
+            "p" : {
+              "x" : 7.5,
+              "z" : 4
+            },
+            "w" : 7,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.12,
+            "h" : 2.3,
+            "id" : "C0CEE1F1-E4AB-4A84-A825-C3AF39F667C7",
+            "kind" : "Artwork",
+            "p" : {
+              "x" : 6.1,
+              "z" : 0.1
+            },
+            "w" : 3.2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.6,
+            "h" : 4.8,
+            "id" : "916FE07A-5E55-4F31-9584-130D6D675066",
+            "kind" : "Plant",
+            "p" : {
+              "x" : 8.65,
+              "z" : 1.45
+            },
+            "w" : 1.6,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15,
+            "daylight" : 34,
+            "h" : 4,
+            "id" : "350716D5-FE3C-48EE-B3F3-6FB0C3583934",
+            "kind" : "Window",
+            "p" : {
+              "x" : 0.1,
+              "z" : 4
+            },
+            "w" : 5,
+            "yaw" : 90
+          },
+          {
+            "d" : 5,
+            "h" : 0.04,
+            "id" : "4A9CACF1-61D1-4A78-B756-4DAB1E800B46",
+            "kind" : "Rug",
+            "p" : {
+              "x" : 7.5,
+              "z" : 6.3
+            },
+            "w" : 7,
+            "yaw" : 0
+          }
+        ],
+        "paint" : "lagoon",
+        "pan" : 0,
+        "seated" : true,
+        "sensor" : 94,
+        "tilt" : 3,
+        "width" : 15
+      }
+    },
+    {
+      "id" : "76FA56A3-2F0E-48EC-9ED7-2590B90F1DFA",
+      "name" : "04 · Late sun",
+      "setup" : {
+        "ambient" : 7,
+        "atmosphere" : {
+          "bounce" : 40,
+          "fog" : 0,
+          "sun" : {
+            "amount" : 55,
+            "enabled" : true,
+            "instant" : 803778420,
+            "latitude" : 41.88,
+            "longitude" : -87.63,
+            "planBearing" : 44.1541085625862,
+            "zone" : "America\/Chicago"
+          }
+        },
+        "ceiling" : 9,
+        "depth" : 12,
+        "faceCamera" : true,
+        "focal" : 50,
+        "grids" : false,
+        "items" : [
+          {
+            "d" : 2.3,
+            "h" : 4.45,
+            "id" : "221532B0-8912-4B27-AC76-8A029B41DCB0",
+            "kind" : "Canon R6",
+            "p" : {
+              "x" : 7.5,
+              "z" : 10.6
+            },
+            "w" : 2.3,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 6.7,
+            "id" : "4AC9B5C1-C925-4135-9155-F1350A4E74A9",
+            "keyLight" : {
+              "diameter" : 36,
+              "kelvin" : 4300,
+              "power" : 12
+            },
+            "kind" : "FS-300B",
+            "p" : {
+              "x" : 3.5,
+              "z" : 7.25
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.2,
+            "h" : 5.8,
+            "id" : "C2BE2228-3183-4746-A4BD-53BB4E0D50EE",
+            "kind" : "Subject",
+            "p" : {
+              "x" : 7.5,
+              "z" : 4.308
+            },
+            "w" : 1.5,
+            "yaw" : 0
+          },
+          {
+            "d" : 2.8,
+            "h" : 2.9,
+            "id" : "7B2D5384-B1BB-4B16-9788-DF68AFEECC4E",
+            "kind" : "Sofa",
+            "p" : {
+              "x" : 7.5,
+              "z" : 4
+            },
+            "w" : 7,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.12,
+            "h" : 2.3,
+            "id" : "C0CEE1F1-E4AB-4A84-A825-C3AF39F667C7",
+            "kind" : "Artwork",
+            "p" : {
+              "x" : 6.1,
+              "z" : 0.1
+            },
+            "w" : 3.2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.6,
+            "h" : 4.8,
+            "id" : "916FE07A-5E55-4F31-9584-130D6D675066",
+            "kind" : "Plant",
+            "p" : {
+              "x" : 8.65,
+              "z" : 1.45
+            },
+            "w" : 1.6,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15,
+            "daylight" : 65,
+            "h" : 4,
+            "id" : "350716D5-FE3C-48EE-B3F3-6FB0C3583934",
+            "kind" : "Window",
+            "p" : {
+              "x" : 0.1,
+              "z" : 7.7
+            },
+            "sill" : 3.25,
+            "w" : 5,
+            "yaw" : 90
+          },
+          {
+            "d" : 5,
+            "h" : 0.04,
+            "id" : "4A9CACF1-61D1-4A78-B756-4DAB1E800B46",
+            "kind" : "Rug",
+            "p" : {
+              "x" : 7.5,
+              "z" : 6.3
+            },
+            "w" : 7,
+            "yaw" : 0
+          }
+        ],
+        "paint" : "cream",
+        "pan" : 0,
+        "seated" : true,
+        "sensor" : 94,
+        "tilt" : 3,
+        "width" : 15
+      }
+    },
+    {
+      "id" : "8D3A142D-E6FE-41C1-80C3-E551DC82A0C4",
+      "name" : "05 · Blinds + haze",
+      "setup" : {
+        "ambient" : 7,
+        "atmosphere" : {
+          "bounce" : 40,
+          "fog" : 7,
+          "sun" : {
+            "amount" : 55,
+            "enabled" : true,
+            "instant" : 803778420,
+            "latitude" : 41.88,
+            "longitude" : -87.63,
+            "planBearing" : 44.1541085625862,
+            "zone" : "America\/Chicago"
+          }
+        },
+        "ceiling" : 9,
+        "depth" : 12,
+        "faceCamera" : true,
+        "focal" : 50,
+        "grids" : false,
+        "items" : [
+          {
+            "d" : 2.3,
+            "h" : 4.45,
+            "id" : "221532B0-8912-4B27-AC76-8A029B41DCB0",
+            "kind" : "Canon R6",
+            "p" : {
+              "x" : 7.5,
+              "z" : 10.6
+            },
+            "w" : 2.3,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 6.7,
+            "id" : "4AC9B5C1-C925-4135-9155-F1350A4E74A9",
+            "keyLight" : {
+              "diameter" : 36,
+              "kelvin" : 4300,
+              "power" : 12
+            },
+            "kind" : "FS-300B",
+            "p" : {
+              "x" : 3.5,
+              "z" : 7.25
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.2,
+            "h" : 5.8,
+            "id" : "C2BE2228-3183-4746-A4BD-53BB4E0D50EE",
+            "kind" : "Subject",
+            "p" : {
+              "x" : 7.5,
+              "z" : 4.308
+            },
+            "w" : 1.5,
+            "yaw" : 0
+          },
+          {
+            "d" : 2.8,
+            "h" : 2.9,
+            "id" : "7B2D5384-B1BB-4B16-9788-DF68AFEECC4E",
+            "kind" : "Sofa",
+            "p" : {
+              "x" : 7.5,
+              "z" : 4
+            },
+            "w" : 7,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.12,
+            "h" : 2.3,
+            "id" : "C0CEE1F1-E4AB-4A84-A825-C3AF39F667C7",
+            "kind" : "Artwork",
+            "p" : {
+              "x" : 6.1,
+              "z" : 0.1
+            },
+            "w" : 3.2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.6,
+            "h" : 4.8,
+            "id" : "916FE07A-5E55-4F31-9584-130D6D675066",
+            "kind" : "Plant",
+            "p" : {
+              "x" : 8.65,
+              "z" : 1.45
+            },
+            "w" : 1.6,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15,
+            "daylight" : 65,
+            "h" : 4,
+            "id" : "350716D5-FE3C-48EE-B3F3-6FB0C3583934",
+            "kind" : "Window",
+            "opening" : 48,
+            "p" : {
+              "x" : 0.1,
+              "z" : 7.7
+            },
+            "shade" : "Blinds",
+            "sill" : 3.25,
+            "w" : 5,
+            "yaw" : 90
+          },
+          {
+            "d" : 5,
+            "h" : 0.04,
+            "id" : "4A9CACF1-61D1-4A78-B756-4DAB1E800B46",
+            "kind" : "Rug",
+            "p" : {
+              "x" : 7.5,
+              "z" : 6.3
+            },
+            "w" : 7,
+            "yaw" : 0
+          }
+        ],
+        "paint" : "cream",
+        "pan" : 0,
+        "seated" : true,
+        "sensor" : 94,
+        "tilt" : 3,
+        "width" : 15
+      }
+    },
+    {
+      "id" : "3877926B-3CCD-4538-9BAB-FB90A75864C8",
+      "name" : "06 · Blue rim",
+      "setup" : {
+        "ambient" : 7,
+        "atmosphere" : {
+          "bounce" : 40,
+          "fog" : 18,
+          "sun" : {
+            "amount" : 55,
+            "enabled" : false,
+            "instant" : 803778420,
+            "latitude" : 41.88,
+            "longitude" : -87.63,
+            "planBearing" : 44.1541085625862,
+            "zone" : "America\/Chicago"
+          }
+        },
+        "ceiling" : 9,
+        "depth" : 12,
+        "faceCamera" : true,
+        "focal" : 50,
+        "grids" : false,
+        "items" : [
+          {
+            "d" : 2.3,
+            "h" : 4.45,
+            "id" : "221532B0-8912-4B27-AC76-8A029B41DCB0",
+            "kind" : "Canon R6",
+            "p" : {
+              "x" : 7.5,
+              "z" : 10.6
+            },
+            "w" : 2.3,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 6.7,
+            "id" : "4AC9B5C1-C925-4135-9155-F1350A4E74A9",
+            "keyLight" : {
+              "diameter" : 36,
+              "kelvin" : 2900,
+              "power" : 42
+            },
+            "kind" : "FS-300B",
+            "p" : {
+              "x" : 3.5,
+              "z" : 7.25
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.2,
+            "h" : 5.8,
+            "id" : "C2BE2228-3183-4746-A4BD-53BB4E0D50EE",
+            "kind" : "Subject",
+            "p" : {
+              "x" : 7.5,
+              "z" : 4.308
+            },
+            "w" : 1.5,
+            "yaw" : 0
+          },
+          {
+            "d" : 2.8,
+            "h" : 2.9,
+            "id" : "7B2D5384-B1BB-4B16-9788-DF68AFEECC4E",
+            "kind" : "Sofa",
+            "p" : {
+              "x" : 7.5,
+              "z" : 4
+            },
+            "w" : 7,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.12,
+            "h" : 2.3,
+            "id" : "C0CEE1F1-E4AB-4A84-A825-C3AF39F667C7",
+            "kind" : "Artwork",
+            "p" : {
+              "x" : 6.1,
+              "z" : 0.1
+            },
+            "w" : 3.2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.6,
+            "h" : 4.8,
+            "id" : "916FE07A-5E55-4F31-9584-130D6D675066",
+            "kind" : "Plant",
+            "p" : {
+              "x" : 8.65,
+              "z" : 1.45
+            },
+            "w" : 1.6,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15,
+            "daylight" : 65,
+            "h" : 4,
+            "id" : "350716D5-FE3C-48EE-B3F3-6FB0C3583934",
+            "kind" : "Window",
+            "opening" : 8,
+            "p" : {
+              "x" : 0.1,
+              "z" : 7.7
+            },
+            "shade" : "Curtains",
+            "sill" : 3.25,
+            "w" : 5,
+            "yaw" : 90
+          },
+          {
+            "d" : 5,
+            "h" : 0.04,
+            "id" : "4A9CACF1-61D1-4A78-B756-4DAB1E800B46",
+            "kind" : "Rug",
+            "p" : {
+              "x" : 7.5,
+              "z" : 6.3
+            },
+            "w" : 7,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 5.3,
+            "id" : "1E38E65F-6662-4DED-87D4-D609B4E09AB4",
+            "keyLight" : {
+              "diameter" : 36,
+              "kelvin" : 4300,
+              "power" : 98,
+              "rgb" : {
+                "hue" : 213,
+                "saturation" : 90
+              }
+            },
+            "kind" : "FS-300B",
+            "p" : {
+              "x" : 12.4,
+              "z" : 4.65
+            },
+            "w" : 2,
+            "yaw" : 0
+          }
+        ],
+        "paint" : "cream",
+        "pan" : 0,
+        "seated" : true,
+        "sensor" : 94,
+        "tilt" : 3,
+        "width" : 15
+      }
+    }
+  ],
+  "version" : 2
+}

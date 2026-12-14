@@ -1,0 +1,901 @@
+{
+  "live" : {
+    "ambient" : 8,
+    "ceiling" : 9,
+    "depth" : 12,
+    "exposure" : {
+      "iso" : 800,
+      "kelvin" : 5600,
+      "manual" : true,
+      "shutter" : 50
+    },
+    "faceCamera" : true,
+    "focal" : 50,
+    "grids" : false,
+    "items" : [
+      {
+        "d" : 2.3,
+        "h" : 4.1,
+        "id" : "7499E3EE-506E-49F6-B1A4-9E3039DDC7FD",
+        "kind" : "Canon R6",
+        "p" : {
+          "x" : 2.65,
+          "z" : 10
+        },
+        "w" : 2.3,
+        "yaw" : 0
+      },
+      {
+        "d" : 2,
+        "h" : 6.7,
+        "id" : "A9B6EA09-A1C5-4840-8762-70B61F94ED15",
+        "keyLight" : {
+          "diameter" : 36,
+          "kelvin" : 4300,
+          "power" : 5
+        },
+        "kind" : "FS-300B",
+        "p" : {
+          "x" : 7.9,
+          "z" : 7.3
+        },
+        "w" : 2,
+        "yaw" : 0
+      },
+      {
+        "d" : 1.2,
+        "h" : 5.8,
+        "id" : "65089862-5D6B-4BA1-975A-625E48EC188B",
+        "kind" : "Subject",
+        "p" : {
+          "x" : 2.48,
+          "z" : 1.808
+        },
+        "w" : 1.5,
+        "yaw" : 0
+      },
+      {
+        "d" : 2.8,
+        "h" : 2.9,
+        "id" : "5C0FF0D2-0C6A-49BB-AE3B-5EE5F750A327",
+        "kind" : "Sofa",
+        "p" : {
+          "x" : 2.3,
+          "z" : 1.5
+        },
+        "w" : 4,
+        "yaw" : 0
+      },
+      {
+        "d" : 0.15,
+        "daylight" : 18,
+        "h" : 4,
+        "id" : "17BC3593-A9DC-445D-85CC-CE5639E1EA15",
+        "kind" : "Window",
+        "p" : {
+          "x" : 10.8,
+          "z" : 0.12
+        },
+        "w" : 5,
+        "yaw" : -0
+      },
+      {
+        "d" : 5,
+        "h" : 0.04,
+        "id" : "157B36B2-C10B-451A-A5AC-2B44F4C33E12",
+        "kind" : "Rug",
+        "p" : {
+          "x" : 4.25,
+          "z" : 6.8
+        },
+        "w" : 7,
+        "yaw" : 0
+      },
+      {
+        "d" : 1.6,
+        "h" : 4.8,
+        "id" : "DE983ED6-B243-46E0-8AC3-22B3A02869FB",
+        "kind" : "Plant",
+        "p" : {
+          "x" : 8,
+          "z" : 1.2
+        },
+        "w" : 1.6,
+        "yaw" : 0
+      },
+      {
+        "d" : 0.12,
+        "h" : 2.3,
+        "id" : "C867D200-5C38-4E92-8E82-9D334CDC2040",
+        "kind" : "Artwork",
+        "p" : {
+          "x" : 5.15,
+          "z" : 0.1
+        },
+        "w" : 3.2,
+        "yaw" : 0
+      },
+      {
+        "d" : 2,
+        "h" : 2.45,
+        "id" : "5D6DC431-124F-43D6-BF31-BAE11AA1B041",
+        "kind" : "Side table",
+        "p" : {
+          "x" : 5.4,
+          "z" : 1.6
+        },
+        "w" : 2,
+        "yaw" : 0
+      },
+      {
+        "d" : 0.15600000000000003,
+        "h" : 2.28846,
+        "id" : "FA82DB19-5173-4945-9477-7D4E5BBB83CC",
+        "kind" : "Wall TV",
+        "p" : {
+          "x" : 0.07800000000000001,
+          "z" : 5.15
+        },
+        "practical" : {
+          "dimmer" : 85,
+          "on" : true,
+          "tone" : "Cool"
+        },
+        "sill" : 3,
+        "w" : 4.2,
+        "yaw" : 90
+      },
+      {
+        "d" : 1.12,
+        "h" : 1.68,
+        "id" : "B14DB9BB-7999-4DFE-98E4-CA7AA04AC3B4",
+        "kind" : "Lamp",
+        "p" : {
+          "x" : 5.08,
+          "z" : 1.88
+        },
+        "parent" : "5D6DC431-124F-43D6-BF31-BAE11AA1B041",
+        "practical" : {
+          "dimmer" : 55,
+          "on" : true,
+          "tone" : "Warm"
+        },
+        "w" : 1.12,
+        "yaw" : 0
+      }
+    ],
+    "lens" : {
+      "aperture" : 4,
+      "manualFeet" : 6,
+      "mode" : "Subject"
+    },
+    "pan" : -2.2,
+    "seated" : true,
+    "sensor" : 94,
+    "tilt" : 0,
+    "width" : 15
+  },
+  "shots" : [
+    {
+      "id" : "28166121-DF9C-4DD9-96E9-3F3D9F49061C",
+      "name" : "ISO 800",
+      "setup" : {
+        "ambient" : 8,
+        "ceiling" : 9,
+        "depth" : 12,
+        "exposure" : {
+          "iso" : 800,
+          "kelvin" : 5600,
+          "manual" : true,
+          "shutter" : 50
+        },
+        "faceCamera" : true,
+        "focal" : 50,
+        "grids" : false,
+        "items" : [
+          {
+            "d" : 2.3,
+            "h" : 4.1,
+            "id" : "7499E3EE-506E-49F6-B1A4-9E3039DDC7FD",
+            "kind" : "Canon R6",
+            "p" : {
+              "x" : 2.65,
+              "z" : 10
+            },
+            "w" : 2.3,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 6.7,
+            "id" : "A9B6EA09-A1C5-4840-8762-70B61F94ED15",
+            "keyLight" : {
+              "diameter" : 36,
+              "kelvin" : 4300,
+              "power" : 5
+            },
+            "kind" : "FS-300B",
+            "p" : {
+              "x" : 7.9,
+              "z" : 7.3
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.2,
+            "h" : 5.8,
+            "id" : "65089862-5D6B-4BA1-975A-625E48EC188B",
+            "kind" : "Subject",
+            "p" : {
+              "x" : 2.48,
+              "z" : 1.808
+            },
+            "w" : 1.5,
+            "yaw" : 0
+          },
+          {
+            "d" : 2.8,
+            "h" : 2.9,
+            "id" : "5C0FF0D2-0C6A-49BB-AE3B-5EE5F750A327",
+            "kind" : "Sofa",
+            "p" : {
+              "x" : 2.3,
+              "z" : 1.5
+            },
+            "w" : 4,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15,
+            "daylight" : 18,
+            "h" : 4,
+            "id" : "17BC3593-A9DC-445D-85CC-CE5639E1EA15",
+            "kind" : "Window",
+            "p" : {
+              "x" : 10.8,
+              "z" : 0.12
+            },
+            "w" : 5,
+            "yaw" : -0
+          },
+          {
+            "d" : 5,
+            "h" : 0.04,
+            "id" : "157B36B2-C10B-451A-A5AC-2B44F4C33E12",
+            "kind" : "Rug",
+            "p" : {
+              "x" : 4.25,
+              "z" : 6.8
+            },
+            "w" : 7,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.6,
+            "h" : 4.8,
+            "id" : "DE983ED6-B243-46E0-8AC3-22B3A02869FB",
+            "kind" : "Plant",
+            "p" : {
+              "x" : 8,
+              "z" : 1.2
+            },
+            "w" : 1.6,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.12,
+            "h" : 2.3,
+            "id" : "C867D200-5C38-4E92-8E82-9D334CDC2040",
+            "kind" : "Artwork",
+            "p" : {
+              "x" : 5.15,
+              "z" : 0.1
+            },
+            "w" : 3.2,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 2.45,
+            "id" : "5D6DC431-124F-43D6-BF31-BAE11AA1B041",
+            "kind" : "Side table",
+            "p" : {
+              "x" : 5.4,
+              "z" : 1.6
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15600000000000003,
+            "h" : 2.28846,
+            "id" : "FA82DB19-5173-4945-9477-7D4E5BBB83CC",
+            "kind" : "Wall TV",
+            "p" : {
+              "x" : 0.07800000000000001,
+              "z" : 5.15
+            },
+            "practical" : {
+              "dimmer" : 85,
+              "on" : true,
+              "tone" : "Cool"
+            },
+            "sill" : 3,
+            "w" : 4.2,
+            "yaw" : 90
+          },
+          {
+            "d" : 1.12,
+            "h" : 1.68,
+            "id" : "B14DB9BB-7999-4DFE-98E4-CA7AA04AC3B4",
+            "kind" : "Lamp",
+            "p" : {
+              "x" : 5.08,
+              "z" : 1.88
+            },
+            "parent" : "5D6DC431-124F-43D6-BF31-BAE11AA1B041",
+            "practical" : {
+              "dimmer" : 55,
+              "on" : true,
+              "tone" : "Warm"
+            },
+            "w" : 1.12,
+            "yaw" : 0
+          }
+        ],
+        "lens" : {
+          "aperture" : 4,
+          "manualFeet" : 6,
+          "mode" : "Subject"
+        },
+        "pan" : -2.2,
+        "seated" : true,
+        "sensor" : 94,
+        "tilt" : 0,
+        "width" : 15
+      }
+    },
+    {
+      "id" : "DE692CDF-3D3A-4A94-8583-A97F8F6BF372",
+      "name" : "ISO 1600",
+      "setup" : {
+        "ambient" : 8,
+        "ceiling" : 9,
+        "depth" : 12,
+        "exposure" : {
+          "iso" : 1600,
+          "kelvin" : 5600,
+          "manual" : true,
+          "shutter" : 50
+        },
+        "faceCamera" : true,
+        "focal" : 50,
+        "grids" : false,
+        "items" : [
+          {
+            "d" : 2.3,
+            "h" : 4.1,
+            "id" : "7499E3EE-506E-49F6-B1A4-9E3039DDC7FD",
+            "kind" : "Canon R6",
+            "p" : {
+              "x" : 2.65,
+              "z" : 10
+            },
+            "w" : 2.3,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 6.7,
+            "id" : "A9B6EA09-A1C5-4840-8762-70B61F94ED15",
+            "keyLight" : {
+              "diameter" : 36,
+              "kelvin" : 4300,
+              "power" : 5
+            },
+            "kind" : "FS-300B",
+            "p" : {
+              "x" : 7.9,
+              "z" : 7.3
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.2,
+            "h" : 5.8,
+            "id" : "65089862-5D6B-4BA1-975A-625E48EC188B",
+            "kind" : "Subject",
+            "p" : {
+              "x" : 2.48,
+              "z" : 1.808
+            },
+            "w" : 1.5,
+            "yaw" : 0
+          },
+          {
+            "d" : 2.8,
+            "h" : 2.9,
+            "id" : "5C0FF0D2-0C6A-49BB-AE3B-5EE5F750A327",
+            "kind" : "Sofa",
+            "p" : {
+              "x" : 2.3,
+              "z" : 1.5
+            },
+            "w" : 4,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15,
+            "daylight" : 18,
+            "h" : 4,
+            "id" : "17BC3593-A9DC-445D-85CC-CE5639E1EA15",
+            "kind" : "Window",
+            "p" : {
+              "x" : 10.8,
+              "z" : 0.12
+            },
+            "w" : 5,
+            "yaw" : -0
+          },
+          {
+            "d" : 5,
+            "h" : 0.04,
+            "id" : "157B36B2-C10B-451A-A5AC-2B44F4C33E12",
+            "kind" : "Rug",
+            "p" : {
+              "x" : 4.25,
+              "z" : 6.8
+            },
+            "w" : 7,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.6,
+            "h" : 4.8,
+            "id" : "DE983ED6-B243-46E0-8AC3-22B3A02869FB",
+            "kind" : "Plant",
+            "p" : {
+              "x" : 8,
+              "z" : 1.2
+            },
+            "w" : 1.6,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.12,
+            "h" : 2.3,
+            "id" : "C867D200-5C38-4E92-8E82-9D334CDC2040",
+            "kind" : "Artwork",
+            "p" : {
+              "x" : 5.15,
+              "z" : 0.1
+            },
+            "w" : 3.2,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 2.45,
+            "id" : "5D6DC431-124F-43D6-BF31-BAE11AA1B041",
+            "kind" : "Side table",
+            "p" : {
+              "x" : 5.4,
+              "z" : 1.6
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15600000000000003,
+            "h" : 2.28846,
+            "id" : "FA82DB19-5173-4945-9477-7D4E5BBB83CC",
+            "kind" : "Wall TV",
+            "p" : {
+              "x" : 0.07800000000000001,
+              "z" : 5.15
+            },
+            "practical" : {
+              "dimmer" : 85,
+              "on" : true,
+              "tone" : "Cool"
+            },
+            "sill" : 3,
+            "w" : 4.2,
+            "yaw" : 90
+          },
+          {
+            "d" : 1.12,
+            "h" : 1.68,
+            "id" : "B14DB9BB-7999-4DFE-98E4-CA7AA04AC3B4",
+            "kind" : "Lamp",
+            "p" : {
+              "x" : 5.08,
+              "z" : 1.88
+            },
+            "parent" : "5D6DC431-124F-43D6-BF31-BAE11AA1B041",
+            "practical" : {
+              "dimmer" : 55,
+              "on" : true,
+              "tone" : "Warm"
+            },
+            "w" : 1.12,
+            "yaw" : 0
+          }
+        ],
+        "lens" : {
+          "aperture" : 4,
+          "manualFeet" : 6,
+          "mode" : "Subject"
+        },
+        "pan" : -2.2,
+        "seated" : true,
+        "sensor" : 94,
+        "tilt" : 0,
+        "width" : 15
+      }
+    },
+    {
+      "id" : "D7ED4A8A-BFFF-4D80-A4B7-07F993C71C6F",
+      "name" : "1\/100 s",
+      "setup" : {
+        "ambient" : 8,
+        "ceiling" : 9,
+        "depth" : 12,
+        "exposure" : {
+          "iso" : 800,
+          "kelvin" : 5600,
+          "manual" : true,
+          "shutter" : 100
+        },
+        "faceCamera" : true,
+        "focal" : 50,
+        "grids" : false,
+        "items" : [
+          {
+            "d" : 2.3,
+            "h" : 4.1,
+            "id" : "7499E3EE-506E-49F6-B1A4-9E3039DDC7FD",
+            "kind" : "Canon R6",
+            "p" : {
+              "x" : 2.65,
+              "z" : 10
+            },
+            "w" : 2.3,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 6.7,
+            "id" : "A9B6EA09-A1C5-4840-8762-70B61F94ED15",
+            "keyLight" : {
+              "diameter" : 36,
+              "kelvin" : 4300,
+              "power" : 5
+            },
+            "kind" : "FS-300B",
+            "p" : {
+              "x" : 7.9,
+              "z" : 7.3
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.2,
+            "h" : 5.8,
+            "id" : "65089862-5D6B-4BA1-975A-625E48EC188B",
+            "kind" : "Subject",
+            "p" : {
+              "x" : 2.48,
+              "z" : 1.808
+            },
+            "w" : 1.5,
+            "yaw" : 0
+          },
+          {
+            "d" : 2.8,
+            "h" : 2.9,
+            "id" : "5C0FF0D2-0C6A-49BB-AE3B-5EE5F750A327",
+            "kind" : "Sofa",
+            "p" : {
+              "x" : 2.3,
+              "z" : 1.5
+            },
+            "w" : 4,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15,
+            "daylight" : 18,
+            "h" : 4,
+            "id" : "17BC3593-A9DC-445D-85CC-CE5639E1EA15",
+            "kind" : "Window",
+            "p" : {
+              "x" : 10.8,
+              "z" : 0.12
+            },
+            "w" : 5,
+            "yaw" : -0
+          },
+          {
+            "d" : 5,
+            "h" : 0.04,
+            "id" : "157B36B2-C10B-451A-A5AC-2B44F4C33E12",
+            "kind" : "Rug",
+            "p" : {
+              "x" : 4.25,
+              "z" : 6.8
+            },
+            "w" : 7,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.6,
+            "h" : 4.8,
+            "id" : "DE983ED6-B243-46E0-8AC3-22B3A02869FB",
+            "kind" : "Plant",
+            "p" : {
+              "x" : 8,
+              "z" : 1.2
+            },
+            "w" : 1.6,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.12,
+            "h" : 2.3,
+            "id" : "C867D200-5C38-4E92-8E82-9D334CDC2040",
+            "kind" : "Artwork",
+            "p" : {
+              "x" : 5.15,
+              "z" : 0.1
+            },
+            "w" : 3.2,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 2.45,
+            "id" : "5D6DC431-124F-43D6-BF31-BAE11AA1B041",
+            "kind" : "Side table",
+            "p" : {
+              "x" : 5.4,
+              "z" : 1.6
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15600000000000003,
+            "h" : 2.28846,
+            "id" : "FA82DB19-5173-4945-9477-7D4E5BBB83CC",
+            "kind" : "Wall TV",
+            "p" : {
+              "x" : 0.07800000000000001,
+              "z" : 5.15
+            },
+            "practical" : {
+              "dimmer" : 85,
+              "on" : true,
+              "tone" : "Cool"
+            },
+            "sill" : 3,
+            "w" : 4.2,
+            "yaw" : 90
+          },
+          {
+            "d" : 1.12,
+            "h" : 1.68,
+            "id" : "B14DB9BB-7999-4DFE-98E4-CA7AA04AC3B4",
+            "kind" : "Lamp",
+            "p" : {
+              "x" : 5.08,
+              "z" : 1.88
+            },
+            "parent" : "5D6DC431-124F-43D6-BF31-BAE11AA1B041",
+            "practical" : {
+              "dimmer" : 55,
+              "on" : true,
+              "tone" : "Warm"
+            },
+            "w" : 1.12,
+            "yaw" : 0
+          }
+        ],
+        "lens" : {
+          "aperture" : 4,
+          "manualFeet" : 6,
+          "mode" : "Subject"
+        },
+        "pan" : -2.2,
+        "seated" : true,
+        "sensor" : 94,
+        "tilt" : 0,
+        "width" : 15
+      }
+    },
+    {
+      "id" : "2CEA0672-F92C-4EB9-A185-D66F1B596F9C",
+      "name" : "WB 3200 K",
+      "setup" : {
+        "ambient" : 8,
+        "ceiling" : 9,
+        "depth" : 12,
+        "exposure" : {
+          "iso" : 800,
+          "kelvin" : 3200,
+          "manual" : true,
+          "shutter" : 50
+        },
+        "faceCamera" : true,
+        "focal" : 50,
+        "grids" : false,
+        "items" : [
+          {
+            "d" : 2.3,
+            "h" : 4.1,
+            "id" : "7499E3EE-506E-49F6-B1A4-9E3039DDC7FD",
+            "kind" : "Canon R6",
+            "p" : {
+              "x" : 2.65,
+              "z" : 10
+            },
+            "w" : 2.3,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 6.7,
+            "id" : "A9B6EA09-A1C5-4840-8762-70B61F94ED15",
+            "keyLight" : {
+              "diameter" : 36,
+              "kelvin" : 4300,
+              "power" : 5
+            },
+            "kind" : "FS-300B",
+            "p" : {
+              "x" : 7.9,
+              "z" : 7.3
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.2,
+            "h" : 5.8,
+            "id" : "65089862-5D6B-4BA1-975A-625E48EC188B",
+            "kind" : "Subject",
+            "p" : {
+              "x" : 2.48,
+              "z" : 1.808
+            },
+            "w" : 1.5,
+            "yaw" : 0
+          },
+          {
+            "d" : 2.8,
+            "h" : 2.9,
+            "id" : "5C0FF0D2-0C6A-49BB-AE3B-5EE5F750A327",
+            "kind" : "Sofa",
+            "p" : {
+              "x" : 2.3,
+              "z" : 1.5
+            },
+            "w" : 4,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15,
+            "daylight" : 18,
+            "h" : 4,
+            "id" : "17BC3593-A9DC-445D-85CC-CE5639E1EA15",
+            "kind" : "Window",
+            "p" : {
+              "x" : 10.8,
+              "z" : 0.12
+            },
+            "w" : 5,
+            "yaw" : -0
+          },
+          {
+            "d" : 5,
+            "h" : 0.04,
+            "id" : "157B36B2-C10B-451A-A5AC-2B44F4C33E12",
+            "kind" : "Rug",
+            "p" : {
+              "x" : 4.25,
+              "z" : 6.8
+            },
+            "w" : 7,
+            "yaw" : 0
+          },
+          {
+            "d" : 1.6,
+            "h" : 4.8,
+            "id" : "DE983ED6-B243-46E0-8AC3-22B3A02869FB",
+            "kind" : "Plant",
+            "p" : {
+              "x" : 8,
+              "z" : 1.2
+            },
+            "w" : 1.6,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.12,
+            "h" : 2.3,
+            "id" : "C867D200-5C38-4E92-8E82-9D334CDC2040",
+            "kind" : "Artwork",
+            "p" : {
+              "x" : 5.15,
+              "z" : 0.1
+            },
+            "w" : 3.2,
+            "yaw" : 0
+          },
+          {
+            "d" : 2,
+            "h" : 2.45,
+            "id" : "5D6DC431-124F-43D6-BF31-BAE11AA1B041",
+            "kind" : "Side table",
+            "p" : {
+              "x" : 5.4,
+              "z" : 1.6
+            },
+            "w" : 2,
+            "yaw" : 0
+          },
+          {
+            "d" : 0.15600000000000003,
+            "h" : 2.28846,
+            "id" : "FA82DB19-5173-4945-9477-7D4E5BBB83CC",
+            "kind" : "Wall TV",
+            "p" : {
+              "x" : 0.07800000000000001,
+              "z" : 5.15
+            },
+            "practical" : {
+              "dimmer" : 85,
+              "on" : true,
+              "tone" : "Cool"
+            },
+            "sill" : 3,
+            "w" : 4.2,
+            "yaw" : 90
+          },
+          {
+            "d" : 1.12,
+            "h" : 1.68,
+            "id" : "B14DB9BB-7999-4DFE-98E4-CA7AA04AC3B4",
+            "kind" : "Lamp",
+            "p" : {
+              "x" : 5.08,
+              "z" : 1.88
+            },
+            "parent" : "5D6DC431-124F-43D6-BF31-BAE11AA1B041",
+            "practical" : {
+              "dimmer" : 55,
+              "on" : true,
+              "tone" : "Warm"
+            },
+            "w" : 1.12,
+            "yaw" : 0
+          }
+        ],
+        "lens" : {
+          "aperture" : 4,
+          "manualFeet" : 6,
+          "mode" : "Subject"
+        },
+        "pan" : -2.2,
+        "seated" : true,
+        "sensor" : 94,
+        "tilt" : 0,
+        "width" : 15
+      }
+    }
+  ],
+  "version" : 2
+}
