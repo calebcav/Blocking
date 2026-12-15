@@ -30,10 +30,14 @@ private func enlarged(_ base:Setup)throws->Setup {
 // never overwrite a hardware report with a later CPU-only run.
 @main struct Review {
     static func main()throws {
-        let root=URL(fileURLWithPath:FileManager.default.currentDirectoryPath)
+        guard CommandLine.arguments.count==2 else {
+            throw GPUError.failed("Start the benchmark using Review GPU.command.")
+        }
+        let root=URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
         let folder=root.appendingPathComponent(".build/gpu-review",isDirectory:true)
         let url=root.appendingPathComponent("Examples/Apartment.json")
-        let shader=folder.appendingPathComponent("Room.metal")
+        let shader=URL(fileURLWithPath:"Room.metal")
+        guard FileManager.default.fileExists(atPath:shader.path) else {throw GPUError.missingShader}
         let installed=root.appendingPathComponent("Blocking.app/Contents/Resources/Room.metal")
         let big=try enlarged(Project.read(Data(contentsOf:url)).live)
         let bigURL=folder.appendingPathComponent("Expanded.json")
@@ -49,6 +53,11 @@ private func enlarged(_ base:Setup)throws->Setup {
            let type=IOPSGetProvidingPowerSourceType(info)?.takeUnretainedValue() {log(type as String)}
         log("Metal devices visible    "+String(cards.count))
         for card in cards {log(card.name)}
+        switch gpu {
+        case .success(let device):log("Metal pipeline ready on "+device.name)
+        case .failure where !cards.isEmpty:log("Metal initialization failed. Only CPU results are available. See the error below.")
+        default:break
+        }
         if !FileManager.default.contentsEqual(atPath:shader.path,andPath:installed.path) {
             log("Testing the project shader. The installed app has a different shader or is absent.")
         }

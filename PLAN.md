@@ -2,7 +2,7 @@
 
 Use Blocking to answer three questions before moving gear around the apartment. Where can the tripod fit? What will the Canon R6 see through the 24–105 mm lens? Where should the Nanlite FS-300B and softbox go?
 
-**Phase 4 camera rendering is implemented.** [Cinematic rendering](README.md#cinematic-rendering) adds global illumination, reflections and PNGs up to 4K. Metal hardware review remains open. The [user guide](README.md) covers the current build.
+**Phase 5 is implemented.** [Shoot Plan](README.md#plan-the-shoot) organizes scenes and shots, previews a sequence and exports storyboards, setup sheets and movies. [Cinematic rendering](README.md#cinematic-rendering) adds global illumination, reflections and PNGs up to 4K. The [M5 Pro hardware review](Benchmarks/README.md#m5-pro-hardware-results) confirmed that Metal passed the moving preview checks on both sets. The [user guide](README.md) covers the current build.
 
 ## Rendering and lighting checkpoint
 
@@ -10,14 +10,13 @@ Use Blocking to answer three questions before moving gear around the apartment. 
 - [x] Add a Metal moving preview with an automatic CPU fallback. Keep the stationary image, camera monitor and exports on the CPU.
 - [x] Check the preview buffers, silhouettes and picking on the CPU. Compare the original studio, set lighting, Two-shot and Morgan frames. One channel of one Morgan pixel changed by 1 out of 255.
 - [x] Light a seated subject with a wall TV and table lamp. Compare [four matched frames](Examples/Practical-lights.png) with the camera, key and daylight held fixed.
-- [ ] Confirm shader compilation, image agreement and orbit timings on a Mac with a Metal device. No GPU was available in the development session.
+- [x] Confirm shader compilation, image agreement and orbit timings on the M5 Pro. All 539 object picks matched. Both sets passed the image checks and stayed within the 16.7 ms target at the 95th percentile.
 
 ## Recommended next steps
 
-1. Run [Review GPU.command](Review%20GPU.command) on the filming Mac. Review both the apartment and the eight-room set against the [CPU reference](Benchmarks/README.md#check-gpu-hardware) before expanding Metal beyond movement. The in-app **3D renderer…** panel also has **Copy results** for the apartment.
-2. Recreate **Example TV and lamp** with the R6. Hold exposure and white balance fixed and compare the face with each source on and off. Adjust the relative output model using those observations.
+1. Try the [six-shot plan](Examples/Shoot-plan.json) on the filming Mac. Compare the printed positions with the room and check the equipment counts against the kit you actually bring.
+2. Choose **File → Open Example → TV and Lamp** and recreate the lighting with the R6. Hold exposure and white balance fixed and compare the face with each source on and off. Adjust the relative output model using those observations.
 3. Measure the FS-300B with the actual softbox at two distances. Enter the lux readings and check a third distance. Compare the direct-light estimate with the R6 and a real meter.
-4. Start Phase 5 by grouping saved setups into scenes and an ordered shot list.
 
 ## Phase 1 — Build and dress the set
 
@@ -44,7 +43,7 @@ Use Blocking to answer three questions before moving gear around the apartment. 
 
 ## Phase 3 — Simulate lighting
 
-Open **Blocking → Example Light Lab** for [six matched frames](Examples/Lighting-lab.png) and [the editable project](Examples/Lighting-lab.json). Existing projects keep relative output until you select a reference or measured profile.
+Open **File → Open Example → Light Lab** for [six matched frames](Examples/Lighting-lab.png) and [the editable project](Examples/Lighting-lab.json). Existing projects keep relative output until you select a reference or measured profile.
 
 - [x] Let lamps and TVs illuminate nearby people, furniture and walls.
 - [x] Model one diffuse bounce, including color reflected from painted walls.
@@ -60,7 +59,7 @@ Open **Blocking → Example Light Lab** for [six matched frames](Examples/Lighti
 
 - [x] Add automatic preview resolution, a CPU override and a measured comparison with a Metal moving preview.
 - [x] Skip superseded orbit positions, interrupt still renders and adapt the preview size to the current room.
-- [ ] Review the results on GPU hardware before moving more rendering to Metal.
+- [x] Review both sets on the M5 Pro. Keep Metal for moving previews. The sharp view, camera monitor and exports remain on the CPU.
 - [x] Trace two diffuse bounces for high-quality camera stills and keep the fast preview during edits and playback.
 - [x] Keep single-bounce mirror reflections live in Standard, including the filming camera and tripod. Reserve indirect light, glossy surfaces and repeated reflections for Cinematic.
 - [x] Show the [active camera mode](README.md#camera-render-modes) and explain the performance and battery default. Use Standard on battery, allow a manual override and restore saved settings when power returns.
@@ -69,15 +68,17 @@ Open **Blocking → Example Light Lab** for [six matched frames](Examples/Lighti
 
 ## Phase 5 — Plan the shoot
 
-Saved shots already capture the set, camera and lighting. The next step is turning those setups into a shoot plan.
+Open **View → Shoot Plan** (⌘3) or try **File → Open Example → Shoot Plan**. See [how to plan a shoot](README.md#plan-the-shoot).
 
-- [ ] Organize shots by scene and build shot lists and storyboards.
-- [ ] Overlay reference images and preview animated shots.
-- [ ] Generate measured lighting diagrams and printable setup sheets.
-- [ ] Track available equipment.
-- [ ] Export storyboards as PDF or video.
+- [x] Organize shots by scene, drag to reorder and switch between a shot list and storyboard. Save notes, timing and filmed status.
+- [x] Overlay embedded references in the camera monitors and preview timed sequences with animated camera moves.
+- [x] Generate measured lighting diagrams and [printable setup sheets](Examples/Setup-sheets.pdf).
+- [x] Track available equipment and show shortages per shot and across the selected scenes.
+- [x] Export a [storyboard PDF](Examples/Storyboard.pdf) or a silent QuickTime movie.
 
 ## Real-world checks
+
+- [ ] Test dragging cards between scenes, comparing a reference in both monitors, cancelling an export and playing the result in QuickTime Player on the filming Mac.
 
 These can run alongside any phase.
 

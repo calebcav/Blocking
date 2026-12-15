@@ -1,6 +1,7 @@
 import Foundation
 import CoreGraphics
 import ImageIO
+import AVFoundation
 
 var checks=0
 func check(_ condition:Bool,_ label:String){
@@ -1694,4 +1695,114 @@ do {
     modes.update(onBattery:true)
     check(!modes.cinematic(scene),"a new battery session forgets earlier opt-ins")
     print("\(checks) checks passed including Standard mirrors and battery-aware rendering")
+}
+
+
+do {
+    let sample=try Project.read(Data(contentsOf:URL(fileURLWithPath:"Examples/Shoot-plan.json")))
+    let seq=ShotSequence(sample)
+    check(seq.clips.count==6 && seq.duration==18,"shoot plan duration")
+    check(seq.at(0)?.number==1 && seq.at(3)?.number==2 && seq.at(18)?.number==6,"hard cuts and last frame")
+    let clip=seq.clips[2]
+    check(clip.shot.moving && clip.sample(at:clip.start+2)==clip.shot.setup.frame(at:0.5),"retime motion across shot duration")
+    check(seq.clips[1].sample(at:4)==sample.shots[1].setup,"static shot holds")
+    check(seq.peak[.camera]==2 && seq.peak[.lens]==2 && seq.peak[.key]==1 && seq.peak[.stand]==2 && seq.peak[.rgb]==1,"maximum simultaneous gear count")
+    check(sample.kit.missing(for:sample.shots[0]).isEmpty && sample.kit.missing(for:clip.shot).count==3,"kit defaults and second camera shortage")
+    let a=sample.scenes![0].id,b=sample.scenes![1].id
+    check(ShotSequence(sample,group:.scene(a)).duration==9.5,"filter by scene")
+    check(ShotSequence(sample,group:.unassigned).clips.isEmpty,"empty group")
+    let legacy=try Project.read(Data(contentsOf:URL(fileURLWithPath:"Examples/Apartment.json")))
+    check(ShotSequence(legacy,group:.unassigned).clips.count==2 && legacy.shots[0].seconds==3,"legacy setup available without a scene")
+    let oldMove=try Project.read(Data(contentsOf:URL(fileURLWithPath:"Examples/Camera-moves.json"))).shots[0]
+    check(oldMove.seconds==oldMove.setup.cameraMove.seconds,"legacy duration uses camera move")
+    var p=sample
+    p.scenes?.swapAt(0,1)
+    check(ShotSequence(p).clips.first?.id==sample.shots[3].id,"scene order controls cuts")
+    let first=p.shots[0].id
+    p.assign(first,to:b)
+    check(ShotSequence(p,group:.scene(b)).clips.last?.id==first,"assign at end of scene")
+    p.shift(first,by:-1)
+    check(ShotSequence(p,group:.scene(b)).clips[2].id==first,"nudge within scene")
+    p.move(first,before:sample.shots[1].id)
+    check(ShotSequence(p,group:.scene(a)).clips.first?.id==first,"drag across scenes")
+    p.removeScene(a)
+    check(ShotSequence(p,group:.unassigned).clips.count==3 && p.shots.count==6,"remove scene keeps shots")
+    let c=p.addScene("  Kitchen  ")
+    p.assign(first,to:c)
+    check(p.scenes?.last?.name=="Kitchen","named scene")
+    p.kit[.tripod]=2
+    check(p.kit.missing(for:clip.shot).count==2,"change available equipment")
+    let tmp=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at:tmp,withIntermediateDirectories:true)
+    defer {try? FileManager.default.removeItem(at:tmp)}
+    let imageURL=tmp.appendingPathComponent("ref.jpg")
+    try encodeJPEG(s.render(width:128,samples:1)).write(to:imageURL)
+    p.shots[0].reference=try ShotReference.read(imageURL)
+    p.shots[0].reference?.opacity=0.35
+    p.shots[0].notes="First take"
+    try FileManager.default.removeItem(at:imageURL)
+    let roundTrip=try Project.read(JSONEncoder().encode(p))
+    check(roundTrip==p && roundTrip.shots[0].reference?.image?.width==128,"embedded reference survives source removal")
+    var undo=History()
+    undo.record(sample,p,now:1,gesture:false)
+    check(undo.restore(p,redo:false)==sample && undo.restore(sample,redo:true)==p,"shoot plan undo and redo")
+    var merged=legacy
+    merged.mergePlan(p)
+    let original=merged
+    let planned=ShotSequence(merged,group:.planned)
+    check(planned.clips.count==4 && planned.clips.allSatisfy{$0.shot.sceneID != nil},"all scenes excludes unassigned takes")
+    merged.mergePlan(p)
+    check(original==merged && merged.planValid && merged.shots.count==8 && merged.kit==p.kit,"merging preserves scenes, references and gear")
+    var dupe=p.shots[0]
+    dupe.id=UUID()
+    p.shots.append(dupe)
+    merged.mergePlan(p)
+    check(merged.shots.count==9,"intentional repeated take survives import")
+    var changed=p
+    changed.shots[0].notes="Another take"
+    merged.mergePlan(changed)
+    check(merged.shots.count==10 && Set(merged.shots.map(\.id)).count==10,"conflicting shot UUIDs remapped")
+    for i in 0..<6 {
+        var bad=p
+        switch i {
+        case 0:bad.shots[0].duration=0
+        case 1:bad.shots[0].sceneID=UUID()
+        case 2:bad.scenes?.append(p.scenes![0])
+        case 3:bad.shots[0].reference?.opacity=2
+        case 4:bad.shots[0].reference?.jpeg=Data([0])
+        default:bad.kit[.lens] = -1
+        }
+        check((try? Project.read(JSONEncoder().encode(bad)))==nil,"invalid plan metadata \(i)")
+    }
+    var mini=Project(shots:[sample.shots[0],sample.shots[2]],scenes:sample.scenes)
+    mini.shots[0].duration=1.5
+    mini.shots[1].duration=0.5
+    let sequence=ShotSequence(mini)
+    for output in PlanOutput.allCases {
+        let url=tmp.appendingPathComponent(output.filename)
+        try Data("previous file".utf8).write(to:url)
+        try await output.write(sequence,kit:mini.kit,to:url){_ in }
+        if output == .movie {
+            let asset=AVURLAsset(url:url)
+            let seconds=try await asset.load(.duration).seconds
+            let tracks=try await asset.loadTracks(withMediaType:.video)
+            check(abs(seconds-2)<0.001 && tracks.count==1,"mixed static and moving movie duration")
+            let size=try await tracks[0].load(.naturalSize)
+            check(size.width==960 && size.height==540,"movie frame bounds")
+        } else {
+            let pdf=CGPDFDocument(url as CFURL)
+            check(pdf?.numberOfPages==(output == .boards ? 1:2),"readable printable \(output.rawValue)")
+        }
+    }
+    let originalURL=tmp.appendingPathComponent("existing.pdf")
+    let sentinel=Data("existing work".utf8)
+    try sentinel.write(to:originalURL)
+    let cancel=Task {
+        try await PlanOutput.boards.write(sequence,kit:mini.kit,to:originalURL){_ in
+            withUnsafeCurrentTask{$0?.cancel()}
+        }
+    }
+    do {try await cancel.value;check(false,"export cancelled")} catch is CancellationError {}
+    check((try? Data(contentsOf:originalURL))==sentinel,"cancelled PDF export preserves existing file")
+    print("\(checks) checks passed including scenes, shot order, gear, references, PDFs and QuickTime")
 }

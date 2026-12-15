@@ -1,0 +1,2057 @@
+{
+  "version": 2,
+  "live": {
+    "faceCamera": true,
+    "items": [
+      {
+        "yaw": 0,
+        "id": "9132854E-4FAC-44E9-90E3-2A81E471C89D",
+        "h": 4.25,
+        "kind": "Canon R6",
+        "w": 2.3,
+        "d": 2.3,
+        "p": {
+          "z": 9.8,
+          "x": 7.5
+        }
+      },
+      {
+        "yaw": 0,
+        "id": "81DFC366-B733-45A5-9185-E5F3404D61B4",
+        "h": 6.7,
+        "kind": "FS-300B",
+        "w": 2,
+        "d": 2,
+        "p": {
+          "z": 6,
+          "x": 3
+        },
+        "keyLight": {
+          "power": 55,
+          "kelvin": 4300,
+          "diameter": 36
+        }
+      },
+      {
+        "yaw": 0,
+        "id": "E25DF903-563D-4336-9BA6-62935A2B8454",
+        "h": 5.8,
+        "kind": "Subject",
+        "w": 1.5,
+        "label": "Avery",
+        "d": 1.2,
+        "p": {
+          "z": 1.9,
+          "x": 6.25
+        }
+      },
+      {
+        "yaw": 0,
+        "id": "0E4A4485-EE41-4C97-84A0-3DDCE422374D",
+        "h": 2.9,
+        "kind": "Sofa",
+        "w": 7,
+        "d": 2.8,
+        "texture": "Linen",
+        "p": {
+          "z": 1.5,
+          "x": 7.1
+        }
+      },
+      {
+        "yaw": 0,
+        "id": "671F3299-5788-4787-BD47-DC71E0EA12C4",
+        "h": 2.3,
+        "kind": "Artwork",
+        "w": 3.2,
+        "d": 0.12,
+        "p": {
+          "z": 0.1,
+          "x": 5.35
+        }
+      },
+      {
+        "yaw": 0,
+        "id": "E22AE009-6BCD-4D10-B82C-E54B133A89CC",
+        "h": 4.8,
+        "kind": "Plant",
+        "w": 1.6,
+        "d": 1.6,
+        "p": {
+          "z": 1.45,
+          "x": 12.35
+        }
+      },
+      {
+        "yaw": 90,
+        "id": "B2269C64-FB40-46BA-A5D6-545069391CD4",
+        "h": 4,
+        "kind": "Window",
+        "w": 5,
+        "d": 0.15,
+        "p": {
+          "z": 4,
+          "x": 0.1
+        }
+      },
+      {
+        "yaw": 0,
+        "id": "42642005-DBF9-473E-9261-83536A62E50E",
+        "h": 0.04,
+        "kind": "Rug",
+        "w": 7,
+        "d": 5,
+        "p": {
+          "z": 6.3,
+          "x": 7.5
+        }
+      },
+      {
+        "individualPose": "Sitting",
+        "yaw": 30,
+        "id": "232D2B24-D486-459B-B77C-A4E02A43CC34",
+        "h": 5.8,
+        "tracks": true,
+        "kind": "Person",
+        "w": 1.5,
+        "label": "Morgan",
+        "d": 1.2,
+        "look": {
+          "skin": "brown",
+          "hair": "Bun",
+          "outfit": "Jacket",
+          "top": "clay",
+          "bottom": "walnut"
+        },
+        "p": {
+          "z": 1.9,
+          "x": 8.45
+        }
+      },
+      {
+        "yaw": -90,
+        "id": "DD043F55-7603-4232-B83F-AF1EBC2D2E35",
+        "h": 6.8,
+        "kind": "Door",
+        "w": 3,
+        "swing": 75,
+        "d": 0.19,
+        "p": {
+          "z": 6,
+          "x": 14
+        }
+      },
+      {
+        "yaw": 0,
+        "id": "305D711C-F5DA-4EBD-8A0D-7C7C1C7A88C1",
+        "h": 3,
+        "kind": "Counter",
+        "w": 5,
+        "d": 2,
+        "p": {
+          "x": 17,
+          "z": 1.1
+        }
+      },
+      {
+        "yaw": 0,
+        "id": "33EFD672-5982-47C4-AD8F-57A88E321A31",
+        "h": 6.25,
+        "kind": "Fridge",
+        "w": 2.8,
+        "d": 2.45,
+        "p": {
+          "z": 2.7,
+          "x": 20.95
+        }
+      },
+      {
+        "yaw": -90,
+        "id": "C426FBD6-8A0F-4EAA-8885-78669F6AC1CC",
+        "h": 3.05,
+        "kind": "Range",
+        "w": 2.5,
+        "d": 2.26,
+        "p": {
+          "z": 5.35,
+          "x": 21.8
+        }
+      },
+      {
+        "yaw": 0,
+        "id": "D808A7AC-675A-4882-9EF0-C458C09E4B44",
+        "h": 0.99,
+        "kind": "Microwave",
+        "parent": "305D711C-F5DA-4EBD-8A0D-7C7C1C7A88C1",
+        "w": 1.66,
+        "d": 1.22,
+        "p": {
+          "z": 1.15,
+          "x": 15.8
+        }
+      },
+      {
+        "yaw": 0,
+        "id": "BE3EC6C8-0C6F-43BE-A533-E0736B47DD66",
+        "h": 1.1,
+        "kind": "Vase",
+        "parent": "305D711C-F5DA-4EBD-8A0D-7C7C1C7A88C1",
+        "w": 0.61,
+        "d": 0.61,
+        "p": {
+          "z": 1.25,
+          "x": 18.5
+        }
+      },
+      {
+        "yaw": 0,
+        "id": "1E5BB698-A4CF-4FDB-9876-3298E6E9148E",
+        "h": 2.5,
+        "kind": "Table",
+        "w": 4,
+        "d": 2.4,
+        "p": {
+          "z": 8,
+          "x": 18.5
+        }
+      },
+      {
+        "yaw": 0,
+        "id": "A093EA9C-A4C9-4C8B-874F-1E4ED8C09232",
+        "h": 3,
+        "kind": "Chair",
+        "w": 1.7,
+        "d": 1.8,
+        "p": {
+          "z": 6.2,
+          "x": 18.25
+        }
+      },
+      {
+        "id": "BBCB8252-C963-4861-9450-B6793D4AA234",
+        "d": 1.8,
+        "h": 3,
+        "kind": "Chair",
+        "yaw": 180,
+        "w": 1.7,
+        "p": {
+          "z": 9.85,
+          "x": 18.25
+        }
+      },
+      {
+        "id": "008A4386-B058-4C70-87B4-4DF4DA5A9F82",
+        "d": 0.87,
+        "h": 0.82,
+        "kind": "Laptop",
+        "parent": "1E5BB698-A4CF-4FDB-9876-3298E6E9148E",
+        "yaw": 12,
+        "w": 1.2,
+        "p": {
+          "z": 7.9,
+          "x": 18.6
+        }
+      },
+      {
+        "id": "3DF4F803-535D-467B-9BBA-0F8099463C5A",
+        "d": 0.3,
+        "h": 0.35,
+        "kind": "Mug",
+        "parent": "1E5BB698-A4CF-4FDB-9876-3298E6E9148E",
+        "yaw": 0,
+        "w": 0.39,
+        "p": {
+          "z": 8.25,
+          "x": 17.4
+        }
+      },
+      {
+        "id": "13118D37-93A8-4816-951B-1F7228B17B50",
+        "d": 2,
+        "h": 1.93,
+        "kind": "Side table",
+        "yaw": 0,
+        "w": 2,
+        "p": {
+          "z": 1.45,
+          "x": 2.1
+        }
+      },
+      {
+        "id": "0B1DAB61-0ED7-45CD-8BA4-46B4ED9B8C3E",
+        "d": 1.12,
+        "h": 1.68,
+        "kind": "Lamp",
+        "parent": "13118D37-93A8-4816-951B-1F7228B17B50",
+        "yaw": 0,
+        "w": 1.12,
+        "p": {
+          "z": 1.45,
+          "x": 2.1
+        }
+      },
+      {
+        "id": "E380656A-59EC-48C1-8F65-8BAC70C0F633",
+        "d": 1.6,
+        "h": 1.65,
+        "kind": "Bench",
+        "yaw": 0,
+        "w": 4,
+        "p": {
+          "z": 5,
+          "x": 7.5
+        }
+      },
+      {
+        "id": "191A1074-CAE8-48BC-9D8D-48A4496FE98D",
+        "d": 0.61,
+        "h": 0.34,
+        "kind": "Books",
+        "parent": "E380656A-59EC-48C1-8F65-8BAC70C0F633",
+        "yaw": 0,
+        "w": 0.88,
+        "p": {
+          "z": 5,
+          "x": 6.5
+        }
+      },
+      {
+        "label": "Gem",
+        "id": "8CF5971E-0223-41F5-AF83-E81D40EA10ED",
+        "d": 0.6,
+        "h": 0.46,
+        "kind": "OBJ model",
+        "mesh": {
+          "coordinates": "AIAAAACA//8NpgCA/78Npv//AIAAAACA/78Npv//AEANpv//AIAAAACAAEANpv//AAANpgCAAIAAAACAAAANpgCAAEANpgAAAIAAAACAAEANpgAA/78NpgAAAIAAAACA/78NpgAA//8NpgCA//8NpgCA/78Npv//7p7//4m9//8NpgCA7p7//4m93b3//wCA/78Npv//AEANpv//EWH//4m9/78Npv//EWH//4m97p7//4m9AEANpv//AAANpgCAIkL//wCAAEANpv//IkL//wCAEWH//4m9AAANpgCAAEANpgAAEWH//3ZCAAANpgCAEWH//3ZCIkL//wCAAEANpgAA/78NpgAA7p7//3ZCAEANpgAA7p7//3ZCEWH//3ZC/78NpgAA//8NpgCA3b3//wCA/78NpgAA3b3//wCA7p7//3ZC3b3//wCA7p7//4m9EWH//4m93b3//wCAEWH//4m9IkL//wCA3b3//wCAIkL//wCAEWH//3ZC3b3//wCAEWH//3ZC7p7//3ZC"
+        },
+        "parent": "E380656A-59EC-48C1-8F65-8BAC70C0F633",
+        "yaw": 0,
+        "w": 0.7,
+        "finish": "lagoon",
+        "p": {
+          "z": 5,
+          "x": 8.5
+        }
+      }
+    ],
+    "paint": "cream",
+    "width": 23,
+    "sensor": 94,
+    "rooms": [
+      {
+        "id": "8566EDDA-BDAC-421A-83BE-4DCA58444272",
+        "name": "Lounge",
+        "points": [
+          {
+            "x": 0,
+            "z": 0
+          },
+          {
+            "x": 14,
+            "z": 0
+          },
+          {
+            "x": 14,
+            "z": 12
+          },
+          {
+            "x": 4,
+            "z": 12
+          },
+          {
+            "x": 4,
+            "z": 10
+          },
+          {
+            "x": 0,
+            "z": 10
+          }
+        ]
+      },
+      {
+        "id": "DB896004-8B88-490C-991C-663F6150FDFF",
+        "name": "Kitchen",
+        "points": [
+          {
+            "x": 14,
+            "z": 0
+          },
+          {
+            "x": 14,
+            "z": 12
+          },
+          {
+            "x": 23,
+            "z": 12
+          },
+          {
+            "x": 23,
+            "z": 2
+          },
+          {
+            "x": 21,
+            "z": 0
+          }
+        ]
+      }
+    ],
+    "focal": 35,
+    "ambient": 22,
+    "ceiling": 9,
+    "flooring": "oak",
+    "grids": true,
+    "pan": -6,
+    "tilt": 0,
+    "depth": 12,
+    "seated": true
+  },
+  "shots": [
+    {
+      "id": "09248008-01e7-4c84-b574-6b466ac5f84b",
+      "sceneID": "e7376df2-6f5d-4019-9556-5ea244d1e9a2",
+      "setup": {
+        "faceCamera": true,
+        "items": [
+          {
+            "yaw": 0,
+            "id": "9132854E-4FAC-44E9-90E3-2A81E471C89D",
+            "h": 4.25,
+            "kind": "Canon R6",
+            "w": 2.3,
+            "d": 2.3,
+            "p": {
+              "z": 9.8,
+              "x": 7.5
+            }
+          },
+          {
+            "yaw": 0,
+            "id": "81DFC366-B733-45A5-9185-E5F3404D61B4",
+            "h": 6.7,
+            "kind": "FS-300B",
+            "w": 2,
+            "d": 2,
+            "p": {
+              "z": 6,
+              "x": 3
+            },
+            "keyLight": {
+              "power": 55,
+              "kelvin": 4300,
+              "diameter": 36
+            }
+          },
+          {
+            "yaw": 0,
+            "id": "E25DF903-563D-4336-9BA6-62935A2B8454",
+            "h": 5.8,
+            "kind": "Subject",
+            "w": 1.5,
+            "label": "Avery",
+            "d": 1.2,
+            "p": {
+              "z": 1.9,
+              "x": 6.25
+            }
+          },
+          {
+            "yaw": 0,
+            "id": "0E4A4485-EE41-4C97-84A0-3DDCE422374D",
+            "h": 2.9,
+            "kind": "Sofa",
+            "w": 7,
+            "d": 2.8,
+            "texture": "Linen",
+            "p": {
+              "z": 1.5,
+              "x": 7.1
+            }
+          },
+          {
+            "yaw": 0,
+            "id": "671F3299-5788-4787-BD47-DC71E0EA12C4",
+            "h": 2.3,
+            "kind": "Artwork",
+            "w": 3.2,
+            "d": 0.12,
+            "p": {
+              "z": 0.1,
+              "x": 5.35
+            }
+          },
+          {
+            "yaw": 0,
+            "id": "E22AE009-6BCD-4D10-B82C-E54B133A89CC",
+            "h": 4.8,
+            "kind": "Plant",
+            "w": 1.6,
+            "d": 1.6,
+            "p": {
+              "z": 1.45,
+              "x": 12.35
+            }
+          },
+          {
+            "yaw": 90,
+            "id": "B2269C64-FB40-46BA-A5D6-545069391CD4",
+            "h": 4,
+            "kind": "Window",
+            "w": 5,
+            "d": 0.15,
+            "p": {
+              "z": 4,
+              "x": 0.1
+            }
+          },
+          {
+            "yaw": 0,
+            "id": "42642005-DBF9-473E-9261-83536A62E50E",
+            "h": 0.04,
+            "kind": "Rug",
+            "w": 7,
+            "d": 5,
+            "p": {
+              "z": 6.3,
+              "x": 7.5
+            }
+          },
+          {
+            "individualPose": "Sitting",
+            "yaw": 30,
+            "id": "232D2B24-D486-459B-B77C-A4E02A43CC34",
+            "h": 5.8,
+            "tracks": true,
+            "kind": "Person",
+            "w": 1.5,
+            "label": "Morgan",
+            "d": 1.2,
+            "look": {
+              "skin": "brown",
+              "hair": "Bun",
+              "outfit": "Jacket",
+              "top": "clay",
+              "bottom": "walnut"
+            },
+            "p": {
+              "z": 1.9,
+              "x": 8.45
+            }
+          },
+          {
+            "yaw": -90,
+            "id": "DD043F55-7603-4232-B83F-AF1EBC2D2E35",
+            "h": 6.8,
+            "kind": "Door",
+            "w": 3,
+            "swing": 75,
+            "d": 0.19,
+            "p": {
+              "z": 6,
+              "x": 14
+            }
+          },
+          {
+            "yaw": 0,
+            "id": "305D711C-F5DA-4EBD-8A0D-7C7C1C7A88C1",
+            "h": 3,
+            "kind": "Counter",
+            "w": 5,
+            "d": 2,
+            "p": {
+              "x": 17,
+              "z": 1.1
+            }
+          },
+          {
+            "yaw": 0,
+            "id": "33EFD672-5982-47C4-AD8F-57A88E321A31",
+            "h": 6.25,
+            "kind": "Fridge",
+            "w": 2.8,
+            "d": 2.45,
+            "p": {
+              "z": 2.7,
+              "x": 20.95
+            }
+          },
+          {
+            "yaw": -90,
+            "id": "C426FBD6-8A0F-4EAA-8885-78669F6AC1CC",
+            "h": 3.05,
+            "kind": "Range",
+            "w": 2.5,
+            "d": 2.26,
+            "p": {
+              "z": 5.35,
+              "x": 21.8
+            }
+          },
+          {
+            "yaw": 0,
+            "id": "D808A7AC-675A-4882-9EF0-C458C09E4B44",
+            "h": 0.99,
+            "kind": "Microwave",
+            "parent": "305D711C-F5DA-4EBD-8A0D-7C7C1C7A88C1",
+            "w": 1.66,
+            "d": 1.22,
+            "p": {
+              "z": 1.15,
+              "x": 15.8
+            }
+          },
+          {
+            "yaw": 0,
+            "id": "BE3EC6C8-0C6F-43BE-A533-E0736B47DD66",
+            "h": 1.1,
+            "kind": "Vase",
+            "parent": "305D711C-F5DA-4EBD-8A0D-7C7C1C7A88C1",
+            "w": 0.61,
+            "d": 0.61,
+            "p": {
+              "z": 1.25,
+              "x": 18.5
+            }
+          },
+          {
+            "yaw": 0,
+            "id": "1E5BB698-A4CF-4FDB-9876-3298E6E9148E",
+            "h": 2.5,
+            "kind": "Table",
+            "w": 4,
+            "d": 2.4,
+            "p": {
+              "z": 8,
+              "x": 18.5
+            }
+          },
+          {
+            "yaw": 0,
+            "id": "A093EA9C-A4C9-4C8B-874F-1E4ED8C09232",
+            "h": 3,
+            "kind": "Chair",
+            "w": 1.7,
+            "d": 1.8,
+            "p": {
+              "z": 6.2,
+              "x": 18.25
+            }
+          },
+          {
+            "id": "BBCB8252-C963-4861-9450-B6793D4AA234",
+            "d": 1.8,
+            "h": 3,
+            "kind": "Chair",
+            "yaw": 180,
+            "w": 1.7,
+            "p": {
+              "z": 9.85,
+              "x": 18.25
+            }
+          },
+          {
+            "id": "008A4386-B058-4C70-87B4-4DF4DA5A9F82",
+            "d": 0.87,
+            "h": 0.82,
+            "kind": "Laptop",
+            "parent": "1E5BB698-A4CF-4FDB-9876-3298E6E9148E",
+            "yaw": 12,
+            "w": 1.2,
+            "p": {
+              "z": 7.9,
+              "x": 18.6
+            }
+          },
+          {
+            "id": "3DF4F803-535D-467B-9BBA-0F8099463C5A",
+            "d": 0.3,
+            "h": 0.35,
+            "kind": "Mug",
+            "parent": "1E5BB698-A4CF-4FDB-9876-3298E6E9148E",
+            "yaw": 0,
+            "w": 0.39,
+            "p": {
+              "z": 8.25,
+              "x": 17.4
+            }
+          },
+          {
+            "id": "13118D37-93A8-4816-951B-1F7228B17B50",
+            "d": 2,
+            "h": 1.93,
+            "kind": "Side table",
+            "yaw": 0,
+            "w": 2,
+            "p": {
+              "z": 1.45,
+              "x": 2.1
+            }
+          },
+          {
+            "id": "0B1DAB61-0ED7-45CD-8BA4-46B4ED9B8C3E",
+            "d": 1.12,
+            "h": 1.68,
+            "kind": "Lamp",
+            "parent": "13118D37-93A8-4816-951B-1F7228B17B50",
+            "yaw": 0,
+            "w": 1.12,
+            "p": {
+              "z": 1.45,
+              "x": 2.1
+            }
+          },
+          {
+            "id": "E380656A-59EC-48C1-8F65-8BAC70C0F633",
+            "d": 1.6,
+            "h": 1.65,
+            "kind": "Bench",
+            "yaw": 0,
+            "w": 4,
+            "p": {
+              "z": 5,
+              "x": 7.5
+            }
+          },
+          {
+            "id": "191A1074-CAE8-48BC-9D8D-48A4496FE98D",
+            "d": 0.61,
+            "h": 0.34,
+            "kind": "Books",
+            "parent": "E380656A-59EC-48C1-8F65-8BAC70C0F633",
+            "yaw": 0,
+            "w": 0.88,
+            "p": {
+              "z": 5,
+              "x": 6.5
+            }
+          },
+          {
+            "label": "Gem",
+            "id": "8CF5971E-0223-41F5-AF83-E81D40EA10ED",
+            "d": 0.6,
+            "h": 0.46,
+            "kind": "OBJ model",
+            "mesh": {
+              "coordinates": "AIAAAACA//8NpgCA/78Npv//AIAAAACA/78Npv//AEANpv//AIAAAACAAEANpv//AAANpgCAAIAAAACAAAANpgCAAEANpgAAAIAAAACAAEANpgAA/78NpgAAAIAAAACA/78NpgAA//8NpgCA//8NpgCA/78Npv//7p7//4m9//8NpgCA7p7//4m93b3//wCA/78Npv//AEANpv//EWH//4m9/78Npv//EWH//4m97p7//4m9AEANpv//AAANpgCAIkL//wCAAEANpv//IkL//wCAEWH//4m9AAANpgCAAEANpgAAEWH//3ZCAAANpgCAEWH//3ZCIkL//wCAAEANpgAA/78NpgAA7p7//3ZCAEANpgAA7p7//3ZCEWH//3ZC/78NpgAA//8NpgCA3b3//wCA/78NpgAA3b3//wCA7p7//3ZC3b3//wCA7p7//4m9EWH//4m93b3//wCAEWH//4m9IkL//wCA3b3//wCAIkL//wCAEWH//3ZC3b3//wCAEWH//3ZC7p7//3ZC"
+            },
+            "parent": "E380656A-59EC-48C1-8F65-8BAC70C0F633",
+            "yaw": 0,
+            "w": 0.7,
+            "finish": "lagoon",
+            "p": {
+              "z": 5,
+              "x": 8.5
+            }
+          }
+        ],
+        "paint": "cream",
+        "width": 23,
+        "sensor": 94,
+        "rooms": [
+          {
+            "id": "8566EDDA-BDAC-421A-83BE-4DCA58444272",
+            "name": "Lounge",
+            "points": [
+              {
+                "x": 0,
+                "z": 0
+              },
+              {
+                "x": 14,
+                "z": 0
+              },
+              {
+                "x": 14,
+                "z": 12
+              },
+              {
+                "x": 4,
+                "z": 12
+              },
+              {
+                "x": 4,
+                "z": 10
+              },
+              {
+                "x": 0,
+                "z": 10
+              }
+            ]
+          },
+          {
+            "id": "DB896004-8B88-490C-991C-663F6150FDFF",
+            "name": "Kitchen",
+            "points": [
+              {
+                "x": 14,
+                "z": 0
+              },
+              {
+                "x": 14,
+                "z": 12
+              },
+              {
+                "x": 23,
+                "z": 12
+              },
+              {
+                "x": 23,
+                "z": 2
+              },
+              {
+                "x": 21,
+                "z": 0
+              }
+            ]
+          }
+        ],
+        "focal": 35,
+        "ambient": 22,
+        "ceiling": 9,
+        "flooring": "oak",
+        "grids": true,
+        "pan": -6,
+        "tilt": 0,
+        "depth": 12,
+        "seated": true
+      },
+      "name": "Across the room",
+      "duration": 3,
+      "notes": "Establish both seats and hold for the first line.",
+      "filmed": true
+    },
+    {
+      "id": "f13324a0-4b74-4442-9a1e-3eeac092e149",
+      "sceneID": "e7376df2-6f5d-4019-9556-5ea244d1e9a2",
+      "setup": {
+        "faceCamera": true,
+        "items": [
+          {
+            "h": 4.25,
+            "d": 2.3,
+            "id": "9132854E-4FAC-44E9-90E3-2A81E471C89D",
+            "kind": "Canon R6",
+            "yaw": 0,
+            "w": 2.3,
+            "p": {
+              "x": 7.5,
+              "z": 9.8
+            }
+          },
+          {
+            "h": 6.7,
+            "d": 2,
+            "id": "81DFC366-B733-45A5-9185-E5F3404D61B4",
+            "kind": "FS-300B",
+            "yaw": 0,
+            "w": 2,
+            "p": {
+              "x": 3,
+              "z": 6
+            },
+            "keyLight": {
+              "power": 55,
+              "kelvin": 4300,
+              "diameter": 36
+            }
+          },
+          {
+            "label": "Morgan",
+            "h": 5.8,
+            "d": 1.2,
+            "id": "232D2B24-D486-459B-B77C-A4E02A43CC34",
+            "kind": "Subject",
+            "yaw": 30,
+            "w": 1.5,
+            "look": {
+              "skin": "brown",
+              "top": "clay",
+              "outfit": "Jacket",
+              "bottom": "walnut",
+              "hair": "Bun"
+            },
+            "p": {
+              "x": 8.45,
+              "z": 1.9
+            }
+          },
+          {
+            "id": "0E4A4485-EE41-4C97-84A0-3DDCE422374D",
+            "d": 2.8,
+            "h": 2.9,
+            "kind": "Sofa",
+            "texture": "Linen",
+            "yaw": 0,
+            "w": 7,
+            "p": {
+              "z": 1.5,
+              "x": 7.1
+            }
+          },
+          {
+            "h": 2.3,
+            "d": 0.12,
+            "id": "671F3299-5788-4787-BD47-DC71E0EA12C4",
+            "kind": "Artwork",
+            "yaw": 0,
+            "w": 3.2,
+            "p": {
+              "x": 5.35,
+              "z": 0.1
+            }
+          },
+          {
+            "h": 4.8,
+            "d": 1.6,
+            "id": "E22AE009-6BCD-4D10-B82C-E54B133A89CC",
+            "kind": "Plant",
+            "yaw": 0,
+            "w": 1.6,
+            "p": {
+              "x": 12.35,
+              "z": 1.45
+            }
+          },
+          {
+            "d": 0.15,
+            "h": 4,
+            "id": "B2269C64-FB40-46BA-A5D6-545069391CD4",
+            "kind": "Window",
+            "yaw": 90,
+            "w": 5,
+            "p": {
+              "x": 0.1,
+              "z": 4
+            }
+          },
+          {
+            "d": 5,
+            "h": 0.04,
+            "id": "42642005-DBF9-473E-9261-83536A62E50E",
+            "kind": "Rug",
+            "yaw": 0,
+            "w": 7,
+            "p": {
+              "x": 7.5,
+              "z": 6.3
+            }
+          },
+          {
+            "label": "Avery",
+            "tracks": true,
+            "d": 1.2,
+            "h": 5.8,
+            "id": "E25DF903-563D-4336-9BA6-62935A2B8454",
+            "kind": "Person",
+            "yaw": 0,
+            "individualPose": "Sitting",
+            "w": 1.5,
+            "p": {
+              "x": 6.25,
+              "z": 1.9
+            }
+          },
+          {
+            "d": 0.19,
+            "h": 6.8,
+            "id": "DD043F55-7603-4232-B83F-AF1EBC2D2E35",
+            "kind": "Door",
+            "swing": 75,
+            "yaw": -90,
+            "w": 3,
+            "p": {
+              "x": 14,
+              "z": 6
+            }
+          },
+          {
+            "d": 2,
+            "h": 3,
+            "id": "305D711C-F5DA-4EBD-8A0D-7C7C1C7A88C1",
+            "kind": "Counter",
+            "yaw": 0,
+            "w": 5,
+            "p": {
+              "x": 17,
+              "z": 1.1
+            }
+          },
+          {
+            "d": 2.45,
+            "h": 6.25,
+            "id": "33EFD672-5982-47C4-AD8F-57A88E321A31",
+            "kind": "Fridge",
+            "yaw": 0,
+            "w": 2.8,
+            "p": {
+              "x": 20.95,
+              "z": 2.7
+            }
+          },
+          {
+            "d": 2.26,
+            "h": 3.05,
+            "id": "C426FBD6-8A0F-4EAA-8885-78669F6AC1CC",
+            "kind": "Range",
+            "yaw": -90,
+            "w": 2.5,
+            "p": {
+              "x": 21.8,
+              "z": 5.35
+            }
+          },
+          {
+            "id": "D808A7AC-675A-4882-9EF0-C458C09E4B44",
+            "p": {
+              "x": 15.8,
+              "z": 1.15
+            },
+            "h": 0.99,
+            "kind": "Microwave",
+            "d": 1.22,
+            "w": 1.66,
+            "yaw": 0,
+            "parent": "305D711C-F5DA-4EBD-8A0D-7C7C1C7A88C1"
+          },
+          {
+            "id": "BE3EC6C8-0C6F-43BE-A533-E0736B47DD66",
+            "p": {
+              "x": 18.5,
+              "z": 1.25
+            },
+            "h": 1.1,
+            "kind": "Vase",
+            "d": 0.61,
+            "w": 0.61,
+            "yaw": 0,
+            "parent": "305D711C-F5DA-4EBD-8A0D-7C7C1C7A88C1"
+          },
+          {
+            "id": "1E5BB698-A4CF-4FDB-9876-3298E6E9148E",
+            "p": {
+              "x": 18.5,
+              "z": 8
+            },
+            "h": 2.5,
+            "kind": "Table",
+            "d": 2.4,
+            "w": 4,
+            "yaw": 0
+          },
+          {
+            "id": "A093EA9C-A4C9-4C8B-874F-1E4ED8C09232",
+            "p": {
+              "x": 18.25,
+              "z": 6.2
+            },
+            "h": 3,
+            "kind": "Chair",
+            "d": 1.8,
+            "w": 1.7,
+            "yaw": 0
+          },
+          {
+            "id": "BBCB8252-C963-4861-9450-B6793D4AA234",
+            "p": {
+              "x": 18.25,
+              "z": 9.85
+            },
+            "h": 3,
+            "kind": "Chair",
+            "d": 1.8,
+            "w": 1.7,
+            "yaw": 180
+          },
+          {
+            "id": "008A4386-B058-4C70-87B4-4DF4DA5A9F82",
+            "p": {
+              "x": 18.6,
+              "z": 7.9
+            },
+            "h": 0.82,
+            "kind": "Laptop",
+            "d": 0.87,
+            "w": 1.2,
+            "yaw": 12,
+            "parent": "1E5BB698-A4CF-4FDB-9876-3298E6E9148E"
+          },
+          {
+            "id": "3DF4F803-535D-467B-9BBA-0F8099463C5A",
+            "p": {
+              "x": 17.4,
+              "z": 8.25
+            },
+            "h": 0.35,
+            "kind": "Mug",
+            "d": 0.3,
+            "w": 0.39,
+            "yaw": 0,
+            "parent": "1E5BB698-A4CF-4FDB-9876-3298E6E9148E"
+          },
+          {
+            "id": "13118D37-93A8-4816-951B-1F7228B17B50",
+            "p": {
+              "x": 2.1,
+              "z": 1.45
+            },
+            "h": 1.93,
+            "kind": "Side table",
+            "d": 2,
+            "w": 2,
+            "yaw": 0
+          },
+          {
+            "id": "0B1DAB61-0ED7-45CD-8BA4-46B4ED9B8C3E",
+            "p": {
+              "x": 2.1,
+              "z": 1.45
+            },
+            "h": 1.68,
+            "kind": "Lamp",
+            "d": 1.12,
+            "w": 1.12,
+            "yaw": 0,
+            "parent": "13118D37-93A8-4816-951B-1F7228B17B50"
+          },
+          {
+            "id": "E380656A-59EC-48C1-8F65-8BAC70C0F633",
+            "p": {
+              "x": 7.5,
+              "z": 5
+            },
+            "h": 1.65,
+            "kind": "Bench",
+            "d": 1.6,
+            "w": 4,
+            "yaw": 0
+          },
+          {
+            "id": "191A1074-CAE8-48BC-9D8D-48A4496FE98D",
+            "p": {
+              "x": 6.5,
+              "z": 5
+            },
+            "h": 0.34,
+            "kind": "Books",
+            "d": 0.61,
+            "w": 0.88,
+            "yaw": 0,
+            "parent": "E380656A-59EC-48C1-8F65-8BAC70C0F633"
+          },
+          {
+            "id": "8CF5971E-0223-41F5-AF83-E81D40EA10ED",
+            "finish": "lagoon",
+            "p": {
+              "x": 8.5,
+              "z": 5
+            },
+            "label": "Gem",
+            "h": 0.46,
+            "kind": "OBJ model",
+            "d": 0.6,
+            "w": 0.7,
+            "yaw": 0,
+            "mesh": {
+              "coordinates": "AIAAAACA//8NpgCA/78Npv//AIAAAACA/78Npv//AEANpv//AIAAAACAAEANpv//AAANpgCAAIAAAACAAAANpgCAAEANpgAAAIAAAACAAEANpgAA/78NpgAAAIAAAACA/78NpgAA//8NpgCA//8NpgCA/78Npv//7p7//4m9//8NpgCA7p7//4m93b3//wCA/78Npv//AEANpv//EWH//4m9/78Npv//EWH//4m97p7//4m9AEANpv//AAANpgCAIkL//wCAAEANpv//IkL//wCAEWH//4m9AAANpgCAAEANpgAAEWH//3ZCAAANpgCAEWH//3ZCIkL//wCAAEANpgAA/78NpgAA7p7//3ZCAEANpgAA7p7//3ZCEWH//3ZC/78NpgAA//8NpgCA3b3//wCA/78NpgAA3b3//wCA7p7//3ZC3b3//wCA7p7//4m9EWH//4m93b3//wCAEWH//4m9IkL//wCA3b3//wCAIkL//wCAEWH//3ZC3b3//wCAEWH//3ZC7p7//3ZC"
+            },
+            "parent": "E380656A-59EC-48C1-8F65-8BAC70C0F633"
+          }
+        ],
+        "paint": "cream",
+        "width": 23,
+        "sensor": 94,
+        "rooms": [
+          {
+            "points": [
+              {
+                "z": 0,
+                "x": 0
+              },
+              {
+                "z": 0,
+                "x": 14
+              },
+              {
+                "z": 12,
+                "x": 14
+              },
+              {
+                "z": 12,
+                "x": 4
+              },
+              {
+                "z": 10,
+                "x": 4
+              },
+              {
+                "z": 10,
+                "x": 0
+              }
+            ],
+            "name": "Lounge",
+            "id": "8566EDDA-BDAC-421A-83BE-4DCA58444272"
+          },
+          {
+            "points": [
+              {
+                "x": 14,
+                "z": 0
+              },
+              {
+                "x": 14,
+                "z": 12
+              },
+              {
+                "x": 23,
+                "z": 12
+              },
+              {
+                "x": 23,
+                "z": 2
+              },
+              {
+                "x": 21,
+                "z": 0
+              }
+            ],
+            "name": "Kitchen",
+            "id": "DB896004-8B88-490C-991C-663F6150FDFF"
+          }
+        ],
+        "focal": 65,
+        "ambient": 22,
+        "ceiling": 9,
+        "flooring": "oak",
+        "grids": true,
+        "pan": 0,
+        "tilt": 0,
+        "depth": 12,
+        "seated": true
+      },
+      "name": "Morgan listens",
+      "duration": 2.5,
+      "notes": "Match the eyeline from the wide."
+    },
+    {
+      "id": "0655e5e8-cd9c-49f4-a50f-cb0d45c75664",
+      "sceneID": "e7376df2-6f5d-4019-9556-5ea244d1e9a2",
+      "setup": {
+        "ambient": 22,
+        "ceiling": 9,
+        "depth": 12,
+        "faceCamera": true,
+        "focal": 32,
+        "grids": true,
+        "items": [
+          {
+            "d": 2.3,
+            "framing": {
+              "center": false,
+              "matte": false,
+              "ratio": "2.39:1",
+              "safe": false
+            },
+            "h": 3.82,
+            "id": "221532B0-8912-4B27-AC76-8A029B41DCB0",
+            "kind": "Canon R6",
+            "motion": {
+              "keys": [
+                {
+                  "focal": 32,
+                  "following": true,
+                  "height": 3.82,
+                  "p": {
+                    "x": 5.4,
+                    "z": 10.82
+                  },
+                  "pan": 0,
+                  "pitch": 3.144758690846855,
+                  "tilt": 2.5,
+                  "time": 0,
+                  "yaw": 162.12644499030313
+                },
+                {
+                  "focal": 38,
+                  "following": true,
+                  "height": 4.5,
+                  "p": {
+                    "x": 8.25,
+                    "z": 8
+                  },
+                  "pan": 0,
+                  "pitch": -3.2934605999283866,
+                  "tilt": 5.8,
+                  "time": 1,
+                  "yaw": -168.51707715045015
+                }
+              ],
+              "seconds": 5,
+              "style": "Smooth"
+            },
+            "p": {
+              "x": 5.4,
+              "z": 10.82
+            },
+            "w": 2.3,
+            "yaw": 0
+          },
+          {
+            "d": 2,
+            "h": 6.7,
+            "id": "4AC9B5C1-C925-4135-9155-F1350A4E74A9",
+            "keyLight": {
+              "diameter": 36,
+              "kelvin": 4300,
+              "power": 55
+            },
+            "kind": "FS-300B",
+            "p": {
+              "x": 3.5,
+              "z": 7.25
+            },
+            "w": 2,
+            "yaw": 0
+          },
+          {
+            "d": 1.2,
+            "h": 5.8,
+            "id": "C2BE2228-3183-4746-A4BD-53BB4E0D50EE",
+            "kind": "Subject",
+            "p": {
+              "x": 7.5,
+              "z": 4.308
+            },
+            "w": 1.5,
+            "yaw": 0
+          },
+          {
+            "d": 2.8,
+            "h": 2.9,
+            "id": "7B2D5384-B1BB-4B16-9788-DF68AFEECC4E",
+            "kind": "Sofa",
+            "p": {
+              "x": 7.5,
+              "z": 4
+            },
+            "w": 7,
+            "yaw": 0
+          },
+          {
+            "d": 0.12,
+            "h": 2.3,
+            "id": "C0CEE1F1-E4AB-4A84-A825-C3AF39F667C7",
+            "kind": "Artwork",
+            "p": {
+              "x": 6.1,
+              "z": 0.1
+            },
+            "w": 3.2,
+            "yaw": 0
+          },
+          {
+            "d": 1.6,
+            "h": 4.8,
+            "id": "916FE07A-5E55-4F31-9584-130D6D675066",
+            "kind": "Plant",
+            "p": {
+              "x": 9.5,
+              "z": 1.45
+            },
+            "w": 1.6,
+            "yaw": 0
+          },
+          {
+            "d": 0.15,
+            "h": 4,
+            "id": "350716D5-FE3C-48EE-B3F3-6FB0C3583934",
+            "kind": "Window",
+            "p": {
+              "x": 0.1,
+              "z": 4
+            },
+            "w": 5,
+            "yaw": 90
+          },
+          {
+            "d": 5,
+            "h": 0.04,
+            "id": "4A9CACF1-61D1-4A78-B756-4DAB1E800B46",
+            "kind": "Rug",
+            "p": {
+              "x": 7.5,
+              "z": 6.3
+            },
+            "w": 7,
+            "yaw": 0
+          },
+          {
+            "d": 2.3,
+            "framing": {
+              "center": false,
+              "matte": false,
+              "ratio": "9:16",
+              "safe": true
+            },
+            "h": 4.8,
+            "id": "BEA76010-CABE-4D81-A900-F6746279F317",
+            "inactive": {
+              "exposure": {
+                "iso": 2000,
+                "kelvin": 5600,
+                "manual": true,
+                "shutter": 50
+              },
+              "focal": 28,
+              "grids": false,
+              "lens": {
+                "aperture": 4,
+                "manualFeet": 6,
+                "mode": "Subject"
+              },
+              "pan": 0,
+              "sensor": 94,
+              "tilt": 0
+            },
+            "kind": "Canon R6",
+            "motion": {
+              "keys": [
+                {
+                  "focal": 28,
+                  "following": true,
+                  "height": 4.8,
+                  "p": {
+                    "x": 11.6,
+                    "z": 7.3
+                  },
+                  "pan": 0,
+                  "pitch": -10.087874684021541,
+                  "tilt": 0,
+                  "time": 0,
+                  "yaw": -126.12032665116087
+                },
+                {
+                  "focal": 35,
+                  "following": true,
+                  "height": 4.8,
+                  "p": {
+                    "x": 10.9,
+                    "z": 6.7
+                  },
+                  "pan": 0,
+                  "pitch": -11.255268908648315,
+                  "tilt": 1,
+                  "time": 1,
+                  "yaw": -125.12751367019922
+                }
+              ],
+              "seconds": 5,
+              "style": "Handheld"
+            },
+            "p": {
+              "x": 11.6,
+              "z": 7.3
+            },
+            "slot": 1,
+            "w": 2.3,
+            "yaw": 0
+          }
+        ],
+        "lens": {
+          "aperture": 4,
+          "manualFeet": 6,
+          "mode": "Subject"
+        },
+        "pan": 0,
+        "seated": true,
+        "sensor": 94,
+        "tilt": 2.5,
+        "width": 15
+      },
+      "name": "A moment alone",
+      "duration": 4,
+      "notes": "Push in as the conversation ends."
+    },
+    {
+      "id": "edb3de6d-24e4-4054-aedf-e830219db262",
+      "sceneID": "9df63462-307e-40ef-8256-61313972f255",
+      "setup": {
+        "ceiling": 9,
+        "seated": true,
+        "tilt": 0,
+        "grids": true,
+        "faceCamera": true,
+        "items": [
+          {
+            "p": {
+              "z": 10,
+              "x": 2.65
+            },
+            "h": 4.1,
+            "kind": "Canon R6",
+            "w": 2.3,
+            "yaw": 0,
+            "d": 2.3,
+            "id": "7499E3EE-506E-49F6-B1A4-9E3039DDC7FD"
+          },
+          {
+            "p": {
+              "z": 7.3,
+              "x": 7.9
+            },
+            "h": 6.7,
+            "kind": "FS-300B",
+            "w": 2,
+            "yaw": 0,
+            "d": 2,
+            "id": "A9B6EA09-A1C5-4840-8762-70B61F94ED15",
+            "keyLight": {
+              "power": 5,
+              "kelvin": 4300,
+              "diameter": 36
+            }
+          },
+          {
+            "p": {
+              "z": 1.808,
+              "x": 2.48
+            },
+            "h": 5.8,
+            "kind": "Subject",
+            "w": 1.5,
+            "yaw": 0,
+            "d": 1.2,
+            "id": "65089862-5D6B-4BA1-975A-625E48EC188B"
+          },
+          {
+            "p": {
+              "z": 1.5,
+              "x": 2.3
+            },
+            "h": 2.9,
+            "kind": "Sofa",
+            "w": 4,
+            "yaw": 0,
+            "d": 2.8,
+            "id": "5C0FF0D2-0C6A-49BB-AE3B-5EE5F750A327"
+          },
+          {
+            "daylight": 18,
+            "p": {
+              "z": 0.12,
+              "x": 10.8
+            },
+            "h": 4,
+            "kind": "Window",
+            "w": 5,
+            "yaw": 0,
+            "d": 0.15,
+            "id": "17BC3593-A9DC-445D-85CC-CE5639E1EA15"
+          },
+          {
+            "p": {
+              "z": 6.8,
+              "x": 4.25
+            },
+            "h": 0.04,
+            "kind": "Rug",
+            "w": 7,
+            "yaw": 0,
+            "d": 5,
+            "id": "157B36B2-C10B-451A-A5AC-2B44F4C33E12"
+          },
+          {
+            "p": {
+              "z": 1.2,
+              "x": 8
+            },
+            "h": 4.8,
+            "kind": "Plant",
+            "w": 1.6,
+            "yaw": 0,
+            "d": 1.6,
+            "id": "DE983ED6-B243-46E0-8AC3-22B3A02869FB"
+          },
+          {
+            "p": {
+              "z": 0.1,
+              "x": 5.15
+            },
+            "h": 2.3,
+            "kind": "Artwork",
+            "w": 3.2,
+            "yaw": 0,
+            "d": 0.12,
+            "id": "C867D200-5C38-4E92-8E82-9D334CDC2040"
+          },
+          {
+            "p": {
+              "z": 1.6,
+              "x": 5.4
+            },
+            "h": 2.45,
+            "kind": "Side table",
+            "w": 2,
+            "yaw": 0,
+            "d": 2,
+            "id": "5D6DC431-124F-43D6-BF31-BAE11AA1B041"
+          },
+          {
+            "sill": 3,
+            "p": {
+              "z": 5.15,
+              "x": 0.07800000000000001
+            },
+            "practical": {
+              "dimmer": 85,
+              "on": true,
+              "tone": "Cool"
+            },
+            "h": 2.28846,
+            "kind": "Wall TV",
+            "w": 4.2,
+            "yaw": 90,
+            "d": 0.15600000000000003,
+            "id": "FA82DB19-5173-4945-9477-7D4E5BBB83CC"
+          },
+          {
+            "p": {
+              "z": 1.88,
+              "x": 5.08
+            },
+            "practical": {
+              "dimmer": 55,
+              "on": false,
+              "tone": "Warm"
+            },
+            "h": 1.68,
+            "kind": "Lamp",
+            "w": 1.12,
+            "yaw": 0,
+            "parent": "5D6DC431-124F-43D6-BF31-BAE11AA1B041",
+            "d": 1.12,
+            "id": "B14DB9BB-7999-4DFE-98E4-CA7AA04AC3B4"
+          }
+        ],
+        "ambient": 8,
+        "pan": -2.2,
+        "width": 15,
+        "sensor": 94,
+        "focal": 50,
+        "depth": 12
+      },
+      "name": "TV glow",
+      "duration": 2,
+      "notes": "Let the screen light the shadow side."
+    },
+    {
+      "id": "5bc8cc13-83e6-475c-931d-63bbc500ed73",
+      "sceneID": "9df63462-307e-40ef-8256-61313972f255",
+      "setup": {
+        "ambient": 7,
+        "atmosphere": {
+          "bounce": 40,
+          "fog": 18,
+          "sun": {
+            "amount": 55,
+            "enabled": false,
+            "instant": 803778420,
+            "latitude": 41.88,
+            "longitude": -87.63,
+            "planBearing": 44.1541085625862,
+            "zone": "America/Chicago"
+          }
+        },
+        "ceiling": 9,
+        "depth": 12,
+        "faceCamera": true,
+        "focal": 50,
+        "grids": false,
+        "items": [
+          {
+            "d": 2.3,
+            "h": 4.45,
+            "id": "221532B0-8912-4B27-AC76-8A029B41DCB0",
+            "kind": "Canon R6",
+            "p": {
+              "x": 7.5,
+              "z": 10.6
+            },
+            "w": 2.3,
+            "yaw": 0
+          },
+          {
+            "d": 2,
+            "h": 6.7,
+            "id": "4AC9B5C1-C925-4135-9155-F1350A4E74A9",
+            "keyLight": {
+              "diameter": 36,
+              "kelvin": 2900,
+              "power": 42
+            },
+            "kind": "FS-300B",
+            "p": {
+              "x": 3.5,
+              "z": 7.25
+            },
+            "w": 2,
+            "yaw": 0
+          },
+          {
+            "d": 1.2,
+            "h": 5.8,
+            "id": "C2BE2228-3183-4746-A4BD-53BB4E0D50EE",
+            "kind": "Subject",
+            "p": {
+              "x": 7.5,
+              "z": 4.308
+            },
+            "w": 1.5,
+            "yaw": 0
+          },
+          {
+            "d": 2.8,
+            "h": 2.9,
+            "id": "7B2D5384-B1BB-4B16-9788-DF68AFEECC4E",
+            "kind": "Sofa",
+            "p": {
+              "x": 7.5,
+              "z": 4
+            },
+            "w": 7,
+            "yaw": 0
+          },
+          {
+            "d": 0.12,
+            "h": 2.3,
+            "id": "C0CEE1F1-E4AB-4A84-A825-C3AF39F667C7",
+            "kind": "Artwork",
+            "p": {
+              "x": 6.1,
+              "z": 0.1
+            },
+            "w": 3.2,
+            "yaw": 0
+          },
+          {
+            "d": 1.6,
+            "h": 4.8,
+            "id": "916FE07A-5E55-4F31-9584-130D6D675066",
+            "kind": "Plant",
+            "p": {
+              "x": 8.65,
+              "z": 1.45
+            },
+            "w": 1.6,
+            "yaw": 0
+          },
+          {
+            "d": 0.15,
+            "daylight": 65,
+            "h": 4,
+            "id": "350716D5-FE3C-48EE-B3F3-6FB0C3583934",
+            "kind": "Window",
+            "opening": 8,
+            "p": {
+              "x": 0.1,
+              "z": 7.7
+            },
+            "shade": "Curtains",
+            "sill": 3.25,
+            "w": 5,
+            "yaw": 90
+          },
+          {
+            "d": 5,
+            "h": 0.04,
+            "id": "4A9CACF1-61D1-4A78-B756-4DAB1E800B46",
+            "kind": "Rug",
+            "p": {
+              "x": 7.5,
+              "z": 6.3
+            },
+            "w": 7,
+            "yaw": 0
+          },
+          {
+            "d": 2,
+            "h": 5.3,
+            "id": "1E38E65F-6662-4DED-87D4-D609B4E09AB4",
+            "keyLight": {
+              "diameter": 36,
+              "kelvin": 4300,
+              "power": 98,
+              "rgb": {
+                "hue": 213,
+                "saturation": 90
+              }
+            },
+            "kind": "FS-300B",
+            "p": {
+              "x": 12.4,
+              "z": 4.65
+            },
+            "w": 2,
+            "yaw": 0
+          }
+        ],
+        "paint": "cream",
+        "pan": 0,
+        "seated": true,
+        "sensor": 94,
+        "tilt": 3,
+        "width": 15
+      },
+      "name": "The door opens",
+      "duration": 3,
+      "notes": "Bring up the blue edge on the cue."
+    },
+    {
+      "id": "a3126f71-34a4-4b26-90d4-4c0744f75fd4",
+      "sceneID": "9df63462-307e-40ef-8256-61313972f255",
+      "setup": {
+        "ambient": 22,
+        "ceiling": 9,
+        "depth": 12,
+        "exposure": {
+          "iso": 2000,
+          "kelvin": 5600,
+          "manual": true,
+          "shutter": 50
+        },
+        "faceCamera": true,
+        "focal": 28,
+        "grids": false,
+        "items": [
+          {
+            "d": 2.3,
+            "framing": {
+              "center": false,
+              "matte": false,
+              "ratio": "9:16",
+              "safe": true
+            },
+            "h": 4.8,
+            "id": "BEA76010-CABE-4D81-A900-F6746279F317",
+            "kind": "Canon R6",
+            "motion": {
+              "keys": [
+                {
+                  "focal": 28,
+                  "following": true,
+                  "height": 4.8,
+                  "p": {
+                    "x": 11.6,
+                    "z": 7.3
+                  },
+                  "pan": 0,
+                  "pitch": -10.087874684021541,
+                  "tilt": 0,
+                  "time": 0,
+                  "yaw": -126.12032665116087
+                },
+                {
+                  "focal": 35,
+                  "following": true,
+                  "height": 4.8,
+                  "p": {
+                    "x": 10.9,
+                    "z": 6.7
+                  },
+                  "pan": 0,
+                  "pitch": -11.255268908648315,
+                  "tilt": 1,
+                  "time": 1,
+                  "yaw": -125.12751367019922
+                }
+              ],
+              "seconds": 5,
+              "style": "Handheld"
+            },
+            "p": {
+              "x": 11.6,
+              "z": 7.3
+            },
+            "slot": 1,
+            "w": 2.3,
+            "yaw": 0
+          },
+          {
+            "d": 2,
+            "h": 6.7,
+            "id": "4AC9B5C1-C925-4135-9155-F1350A4E74A9",
+            "keyLight": {
+              "diameter": 36,
+              "kelvin": 4300,
+              "power": 55
+            },
+            "kind": "FS-300B",
+            "p": {
+              "x": 3.5,
+              "z": 7.25
+            },
+            "w": 2,
+            "yaw": 0
+          },
+          {
+            "d": 1.2,
+            "h": 5.8,
+            "id": "C2BE2228-3183-4746-A4BD-53BB4E0D50EE",
+            "kind": "Subject",
+            "p": {
+              "x": 7.5,
+              "z": 4.308
+            },
+            "w": 1.5,
+            "yaw": 0
+          },
+          {
+            "d": 2.8,
+            "h": 2.9,
+            "id": "7B2D5384-B1BB-4B16-9788-DF68AFEECC4E",
+            "kind": "Sofa",
+            "p": {
+              "x": 7.5,
+              "z": 4
+            },
+            "w": 7,
+            "yaw": 0
+          },
+          {
+            "d": 0.12,
+            "h": 2.3,
+            "id": "C0CEE1F1-E4AB-4A84-A825-C3AF39F667C7",
+            "kind": "Artwork",
+            "p": {
+              "x": 6.1,
+              "z": 0.1
+            },
+            "w": 3.2,
+            "yaw": 0
+          },
+          {
+            "d": 1.6,
+            "h": 4.8,
+            "id": "916FE07A-5E55-4F31-9584-130D6D675066",
+            "kind": "Plant",
+            "p": {
+              "x": 9.5,
+              "z": 1.45
+            },
+            "w": 1.6,
+            "yaw": 0
+          },
+          {
+            "d": 0.15,
+            "h": 4,
+            "id": "350716D5-FE3C-48EE-B3F3-6FB0C3583934",
+            "kind": "Window",
+            "p": {
+              "x": 0.1,
+              "z": 4
+            },
+            "w": 5,
+            "yaw": 90
+          },
+          {
+            "d": 5,
+            "h": 0.04,
+            "id": "4A9CACF1-61D1-4A78-B756-4DAB1E800B46",
+            "kind": "Rug",
+            "p": {
+              "x": 7.5,
+              "z": 6.3
+            },
+            "w": 7,
+            "yaw": 0
+          },
+          {
+            "d": 2.3,
+            "framing": {
+              "center": false,
+              "matte": false,
+              "ratio": "2.39:1",
+              "safe": false
+            },
+            "h": 3.82,
+            "id": "221532B0-8912-4B27-AC76-8A029B41DCB0",
+            "inactive": {
+              "focal": 32,
+              "grids": true,
+              "lens": {
+                "aperture": 4,
+                "manualFeet": 6,
+                "mode": "Subject"
+              },
+              "pan": 0,
+              "sensor": 94,
+              "tilt": 2.5
+            },
+            "kind": "Canon R6",
+            "motion": {
+              "keys": [
+                {
+                  "focal": 32,
+                  "following": true,
+                  "height": 3.82,
+                  "p": {
+                    "x": 5.4,
+                    "z": 10.82
+                  },
+                  "pan": 0,
+                  "pitch": 3.144758690846855,
+                  "tilt": 2.5,
+                  "time": 0,
+                  "yaw": 162.12644499030313
+                },
+                {
+                  "focal": 38,
+                  "following": true,
+                  "height": 4.5,
+                  "p": {
+                    "x": 8.25,
+                    "z": 8
+                  },
+                  "pan": 0,
+                  "pitch": -3.2934605999283866,
+                  "tilt": 5.8,
+                  "time": 1,
+                  "yaw": -168.51707715045015
+                }
+              ],
+              "seconds": 5,
+              "style": "Smooth"
+            },
+            "p": {
+              "x": 5.4,
+              "z": 10.82
+            },
+            "w": 2.3,
+            "yaw": 0
+          }
+        ],
+        "lens": {
+          "aperture": 4,
+          "manualFeet": 6,
+          "mode": "Subject"
+        },
+        "pan": 0,
+        "seated": true,
+        "sensor": 94,
+        "tilt": 0,
+        "width": 15
+      },
+      "name": "Last look",
+      "duration": 3.5,
+      "notes": "Pick up a vertical version for the cutdown."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "e7376df2-6f5d-4019-9556-5ea244d1e9a2",
+      "name": "01   The visit"
+    },
+    {
+      "id": "9df63462-307e-40ef-8256-61313972f255",
+      "name": "02   After dark"
+    }
+  ]
+}

@@ -3,11 +3,21 @@ import AppKit
 import UniformTypeIdentifiers
 
 @main struct BlockingApp: App {
+    private let renderer=RendererSettings()
+    @AppStorage("blocking.motionMode") private var motionMode=MotionMode.automatic
+
     var body:some Scene {
         Window("Blocking",id:"workspace"){
-            Workspace().preferredColorScheme(.dark).tint(butter)
+            Workspace(renderer:renderer,motionMode:motionMode).preferredColorScheme(.dark).tint(butter)
                 .frame(minWidth:1050,minHeight:700)
         }.defaultSize(width:1380,height:860)
+        .commands {BlockingCommands()}
+
+        Settings {
+            RendererPanel(mode:$motionMode,renderer:renderer)
+                .preferredColorScheme(.dark).tint(butter)
+                .onAppear {renderer.compare()}
+        }.windowResizability(.contentSize)
     }
 }
 
@@ -18,15 +28,18 @@ struct Workspace:View {
     @LocalState private var powerNote=false
     @LocalState private var selected:UUID?
     @LocalState private var is3D=true
-    @AppStorage("blocking.motionMode") private var motionMode=MotionMode.automatic
-    @LocalState private var report:RenderReport?
-    @LocalState private var lastRoomTiming:RoomTiming?
-    @LocalState private var showRenderer=false
-    @LocalState private var trial=0
+    @ObservedObject var renderer:RendererSettings
+    let motionMode:MotionMode
     @LocalState private var editingLayout=false
     @LocalState private var category=Library.Group.furniture
     @LocalState private var pending:Kind?
     @LocalState private var history=History()
+    @LocalState private var planning=false
+    @LocalState private var planExporting=false
+    @LocalState private var planGroup=ShotGroup.all
+    @LocalState private var planSelection:UUID?
+    @LocalState private var workingShot:UUID?
+    @LocalState private var showReference=true
     @LocalState private var showShots=false
     @LocalState private var showMoves=false
     @LocalState private var transport=MoveTransport()
@@ -50,7 +63,9 @@ struct Workspace:View {
     @LocalState private var exportStop:StillStop?
     @LocalState private var progress=0.0
     @LocalState private var recovery=false
-    init(){
+    init(renderer:RendererSettings,motionMode:MotionMode){
+        self.renderer=renderer
+        self.motionMode=motionMode
         let previous=UserDefaults.standard.data(forKey:Self.key)
         let decoded=previous.flatMap{try? Project.read($0)}
         let initial=decoded ?? Project()
@@ -157,13 +172,43 @@ struct Workspace:View {
         stage.wrappedValue=next;return true
     }
     var issues:[String] {s.issues}
-    func remember(_ title:String,preview:Bool=false) {
-        project.shots.append(Shot(name:title.isEmpty ? "Shot \(project.shots.count+1)":title,setup:preview ? transport.sample(s):s))
+    private var working:Shot? {
+        guard let workingShot else {return nil}
+        return project.shots.first{$0.id==workingShot}
+    }
+    private func setPlanner(_ value:Bool) {
+        guard !planExporting else {return}
+        if value {
+            transport.pause();pending=nil;largeMonitor=false
+        }
+        planning=value
+    }
+    func remember(_ title:String,preview:Bool=false,backup:Bool=false) {
+        let source=backup ? nil:working
+        let trimmed=title.trimmingCharacters(in:.whitespacesAndNewlines)
+        let shot=Shot(name:trimmed.isEmpty ? "Shot \(project.shots.count+1)":trimmed,
+                      setup:preview ? transport.sample(s):s,sceneID:source?.sceneID,reference:source?.reference)
+        project.shots.append(shot)
+        if !backup {
+            workingShot=shot.id;planSelection=shot.id
+            if planGroup != .all {planGroup=shot.sceneID.map(ShotGroup.scene) ?? .unassigned}
+        }
+    }
+    private func recall(_ shot:Shot) {
+        let previous=orbit
+        let samePlan=s.width==shot.setup.width && s.depth==shot.setup.depth && s.rooms==shot.setup.rooms
+        use(shot.setup)
+        if samePlan {orbit=previous} else {orbit.lit=previous.lit}
+        workingShot=shot.id;planSelection=shot.id;showReference=true
+        if planGroup != .all && !(planGroup == .planned && shot.sceneID != nil) {
+            planGroup=shot.sceneID.map(ShotGroup.scene) ?? .unassigned
+        }
+        planning=false;showShots=true;expanded=false
     }
     func use(_ scene:Setup){
         transport.live(reset:true);showMoves=false
-        if scene != s && !project.shots.contains(where:{$0.setup==s}) {remember("Previous setup")}
-        mix = .all;mutePracticals=false;project.live=scene;selected=scene.cam.id;search=0;pending=nil;orbit=Orbit()
+        if scene != s && !project.shots.contains(where:{$0.setup==s}) {remember("Previous setup",backup:true)}
+        workingShot=nil;mix = .all;mutePracticals=false;project.live=scene;selected=scene.cam.id;search=0;pending=nil;orbit=Orbit()
     }
     func save(_ png:Bool) {
         guard !exporting else {return}
@@ -213,14 +258,18 @@ struct Workspace:View {
 
     func merge(_ saved:Project) {
         use(saved.live)
-        for var shot in saved.shots where !project.shots.contains(where:{$0.setup==shot.setup && $0.name==shot.name}) {
-            shot.id=UUID();project.shots.append(shot)
-        }
+        planSelection=project.mergePlan(saved)
+        planGroup = .all
+        workingShot=planSelection;showReference=true
     }
     func example(_ file:String){
         guard let url=Bundle.main.url(forResource:file,withExtension:"json"),
               let saved=try? Project.read(Data(contentsOf:url)) else {error="Could not load this example.";return}
         merge(saved);showShots=true
+        if file=="Shoot-plan" {
+            planGroup = .planned
+            setPlanner(true)
+        }
         if file=="Camera-moves" {
             showMoves=true;showShots=false;expanded=false
             orbit=Orbit(yaw:24,elevation:38,zoom:1.03)
@@ -247,47 +296,52 @@ struct Workspace:View {
         pending=nil
         if !s.items.contains(where:{$0.id==selected}) {selected=nil}
     }
+    private var workspaceMenu:WorkspaceMenu? {
+        guard !editingLayout,!planExporting,error==nil else {return nil}
+        let item=s.items.first{$0.id==selected}
+        return WorkspaceMenu(canSave:!exporting,canDuplicate:item.map(s.canDuplicate) ?? false,
+                             canRotate:item?.rotatable==true,canAddCamera:s.canAddCamera,canAddKey:s.items.count<180,
+                             planning:planning,is3D:is3D,monitor:largeMonitor,cinematic:cameraMode.wrappedValue,perform:perform)
+    }
+    private func perform(_ action:WorkspaceAction) {
+        switch action {
+        case .newRoom:
+            var clean=s
+            clean.rooms=nil
+            clean.items=s.items.filter{$0.kind.rig}
+            use(clean)
+            selected=nil
+        case .livingRoom:use(Setup())
+        case .example(let file):example(file)
+        case .open:load()
+        case .importModel:importObject()
+        case .save:save(false)
+        case .export:save(true)
+        case .duplicate:
+            if let o=s.items.first(where:{$0.id==selected}),let id=stage.wrappedValue.duplicate(o){selected=id}
+        case .rotate:
+            if let i=s.items.firstIndex(where:{$0.id==selected && $0.rotatable}){stage.wrappedValue.quarterTurn(i)}
+        case .roomSettings:pending=nil;selected=nil;expanded=false
+        case .editRooms:pending=nil;editingLayout=true
+        case .addCamera:
+            if let id=stage.wrappedValue.addCamera(){selectCamera(id)}
+        case .addKey:addKey()
+        case .saveShot:remember(name,preview:true);name="";transport.live();showMoves=false;showShots=true
+        case .shootPlan:setPlanner(!planning)
+        case .floorPlan:is3D=false
+        case .room3D:is3D=true
+        case .resetView:orbit=Orbit(lit:orbit.lit)
+        case .zoomIn:orbit.zoom=min(4,orbit.zoom*1.2)
+        case .zoomOut:orbit.zoom=max(0.5,orbit.zoom/1.2)
+        case .monitor:largeMonitor.toggle()
+        case .cinematic:cameraMode.wrappedValue.toggle()
+        }
+    }
     var top:some View {
         HStack(spacing:9){
             Image(systemName:"cube.fill").font(.system(size:19,weight:.bold)).foregroundStyle(ink)
                 .frame(width:35,height:35).background(butter,in:RoundedRectangle(cornerRadius:11))
             Text("Blocking").font(.system(size:19,weight:.bold,design:.rounded))
-            Menu{
-                Button("Room settings"){selected=nil;expanded=false}
-                Button("New empty room"){
-                    var clean=s;clean.rooms=nil;clean.items=s.items.filter{$0.kind.rig};use(clean);selected=nil
-                }
-                Button("Example living room"){use(Setup())}
-                Button("Example apartment"){example("Apartment")}
-                Button("Example TV and lamp"){example("Practical-lights")}
-                Button("Example focus study"){example("Focus")}
-                Button("Example exposure study"){example("Exposure")}
-                Button("Example camera moves"){example("Camera-moves")}
-                Button("Example Light Lab"){example("Lighting-lab")}
-                Button("Example cinematic rendering"){example("Cinematic")}
-                Divider()
-                Button("Import 3D model…"){importObject()}.keyboardShortcut("i")
-                Button("Import scan or project…"){load()}.keyboardShortcut("o")
-                Button("Save project as…"){save(false)}.keyboardShortcut("s")
-                Divider()
-                Button("Add camera"){if let id=stage.wrappedValue.addCamera(){selectCamera(id)}}.disabled(!s.canAddCamera)
-                Button("Camera monitor"){largeMonitor.toggle()}.keyboardShortcut("m",modifiers:[.command,.shift])
-                Button("Add key light"){addKey()}.disabled(s.items.count>=180)
-                Button("Duplicate selection"){
-                    if let o=s.items.first(where:{$0.id==selected}),let id=stage.wrappedValue.duplicate(o){selected=id}
-                }.keyboardShortcut("d",modifiers:[.command,.shift])
-                Button("Rotate 90°"){
-                    if let i=s.items.firstIndex(where:{$0.id==selected && $0.rotatable}){
-                        stage.wrappedValue.quarterTurn(i)
-                    }
-                }.keyboardShortcut("r")
-                Button("Cinematic camera render"){cameraMode.wrappedValue.toggle()}
-                    .keyboardShortcut("r",modifiers:[.command,.shift])
-                Button("3D renderer…"){showRenderer=true}
-                Button("Reset 3D view"){orbit=Orbit(lit:orbit.lit)}.keyboardShortcut("0")
-                Button("Zoom in"){orbit.zoom=min(4,orbit.zoom*1.2)}.keyboardShortcut("=")
-                Button("Zoom out"){orbit.zoom=max(0.5,orbit.zoom/1.2)}.keyboardShortcut("-")
-            }label:{Image(systemName:"chevron.down")}.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Project menu")
             Divider().frame(height:20).padding(.horizontal,4)
             ToolIcon(icon:"arrow.uturn.backward",title:"Undo") {restore(false)}
                 .disabled(history.past.isEmpty).keyboardShortcut("z")
@@ -295,13 +349,13 @@ struct Workspace:View {
                 .disabled(history.future.isEmpty).keyboardShortcut("z",modifiers:[.command,.shift])
             Spacer()
             HStack(spacing:3){
-                Button{is3D=true}label:{Label("3D room",systemImage:"cube")}.buttonStyle(StudioButton(active:is3D)).keyboardShortcut("2")
-                Button{is3D=false}label:{Label("Floor plan",systemImage:"square.grid.2x2")}.buttonStyle(StudioButton(active:!is3D)).keyboardShortcut("1")
-                Button{pending=nil;editingLayout=true}label:{Label("Rooms",systemImage:"square.dashed")}.buttonStyle(StudioButton()).keyboardShortcut("l").help("Draw and edit room outlines")
+                Button{perform(.room3D)}label:{Label("3D room",systemImage:"cube")}.buttonStyle(StudioButton(active:is3D)).help("3D room (⌘2)")
+                Button{perform(.floorPlan)}label:{Label("Floor plan",systemImage:"square.grid.2x2")}.buttonStyle(StudioButton(active:!is3D)).help("Floor plan (⌘1)")
+                Button{perform(.editRooms)}label:{Label("Rooms",systemImage:"square.dashed")}.buttonStyle(StudioButton()).help("Draw and edit room outlines (⌘L)")
             }.padding(4).background(shelfColor,in:RoundedRectangle(cornerRadius:13))
             Spacer()
-            Button {remember(name,preview:true);name="";transport.live();showMoves=false;showShots=true}label:{Label("Save shot",systemImage:"camera.fill")}
-                .buttonStyle(StudioButton(active:true)).keyboardShortcut("d")
+            Button{perform(.saveShot)}label:{Label("Save shot",systemImage:"camera.fill")}
+                .buttonStyle(StudioButton(active:true)).help("Save shot (⌘D)")
             if let stop=exportStop {
                 HStack(spacing:8){
                     ProgressView(value:progress).progressViewStyle(.linear).frame(width:79)
@@ -310,9 +364,9 @@ struct Workspace:View {
                 }.padding(.leading,10).background(shelfColor,in:RoundedRectangle(cornerRadius:11))
             } else {
                 RenderButton(s:stage,cinema:cameraMode,onBattery:power.policy.onBattery)
-                Button{save(true)}label:{Label(exporting ? "Saving…":"Export",systemImage:"square.and.arrow.up")}
+                Button{perform(.export)}label:{Label(exporting ? "Saving…":"Export",systemImage:"square.and.arrow.up")}
                     .buttonStyle(StudioButton(bold:true)).disabled(exporting)
-                    .help("Save the current camera frame as a PNG with all lights")
+                    .help("Save the current camera frame as a PNG with all lights (⇧⌘E)")
             }
         }.padding(.horizontal,20).frame(height:64)
     }
@@ -337,8 +391,8 @@ struct Workspace:View {
         VStack(spacing:0){
             ZStack{
                 if is3D {
-                    Dollhouse(mode:report?.resolve(motionMode) ?? .cpu,adaptive:motionMode == .automatic,failed:{message in report?.note=message},
-                              measured:{lastRoomTiming=$0},scene:stage,selection:selection,orbit:$orbit,search:$search,pending:$pending,snap:snap,moves:showMoves ? transport:nil)
+                    Dollhouse(mode:renderer.report?.resolve(motionMode) ?? .cpu,adaptive:motionMode == .automatic,failed:{message in renderer.report?.note=message},
+                              measured:{renderer.latest=$0},scene:stage,selection:selection,orbit:$orbit,search:$search,pending:$pending,snap:snap,moves:showMoves ? transport:nil)
                 } else {
                     Plan(s:stage,selection:selection,search:$search,pending:$pending,snap:snap,moves:showMoves ? transport:nil)
                 }
@@ -449,7 +503,7 @@ struct Workspace:View {
                     }
                     ToolIcon(icon:"xmark",title:"Close monitor"){largeMonitor=false}
                 }
-                Preview(setup:monitorScene,transport:transport,enlarged:true,
+                Preview(setup:monitorScene,transport:transport,reference:working?.reference,showReference:$showReference,enlarged:true,
                         onHistogram:full && showTools ? {histogram=$0}:nil,onFocus:focusMonitor)
                 if full && showTools {
                     HStack(alignment:.top,spacing:15){
@@ -475,6 +529,7 @@ struct Workspace:View {
                 }
             }.padding(.horizontal,full ? 18:9).padding(.vertical,10)
         }.background(ink).environment(\.colorScheme,.dark).tint(butter)
+        .focusedSceneValue(\.workspaceMenu,workspaceMenu)
     }
     var side:some View {
         VStack(spacing:10){
@@ -491,7 +546,7 @@ struct Workspace:View {
                         .font(.caption.monospacedDigit()).foregroundStyle(soft).lineLimit(1)
                     ToolIcon(icon:"arrow.up.left.and.arrow.down.right",title:"Enlarge camera preview"){histogram=nil;largeMonitor=true}
                 }.frame(height:22)
-                Preview(setup:monitorScene,transport:transport,onFocus:focusMonitor)
+                Preview(setup:monitorScene,transport:transport,reference:working?.reference,showReference:$showReference,onFocus:focusMonitor)
                     .aspectRatio(16.0/9,contentMode:.fit)
                 mixControls
                 HStack{
@@ -576,6 +631,13 @@ struct Workspace:View {
                 Button{showMoves=true;showShots=false;pending=nil;expanded=false;search=0;selected=s.cam.id}label:{
                     Label("Moves",systemImage:"point.topleft.down.to.point.bottomright.curvepath")
                 }.buttonStyle(StudioButton(active:showMoves))
+                Button{setPlanner(true)}label:{Label("Shoot plan",systemImage:"rectangle.grid.2x2")}
+                    .buttonStyle(StudioButton(bold:true)).help("Organize scenes and export a storyboard (⌘3)")
+                if showShots,let shot=working,shot.setup != s {
+                    Button("Update shot"){
+                        if let i=project.shots.firstIndex(where:{$0.id==shot.id}) {project.shots[i].setup=s}
+                    }.buttonStyle(StudioButton(bold:true)).help("Replace the setup for "+shot.displayTitle)
+                }
                 if !showShots && !showMoves {
                     Divider().frame(height:17).padding(.horizontal,6)
                     ForEach(Library.Group.allCases,id:\.self){group in
@@ -613,13 +675,14 @@ struct Workspace:View {
             ScrollView(.horizontal,showsIndicators:false){
                 LazyHStack(spacing:10){
                     ForEach(project.shots){shot in
-                        Button{
-                            let previous=orbit
-                            let samePlan=s.width==shot.setup.width && s.depth==shot.setup.depth && s.rooms==shot.setup.rooms
-                            use(shot.setup)
-                            if samePlan {orbit=previous} else {orbit.lit=previous.lit}
-                        }label:{ShotTile(name:shot.name,active:shot.setup==s,setup:power.policy.frame(shot.setup,thumbnail:true))}
+                        Button{recall(shot)}label:{
+                            ShotTile(name:shot.displayTitle,active:shot.setup==s && (working==nil || workingShot==shot.id),
+                                     setup:power.policy.frame(shot.setup,thumbnail:true))
+                        }
                             .buttonStyle(.plain).contextMenu{
+                                Button("Show in Shoot Plan"){
+                                    setPlanner(true);planGroup = .all;planSelection=shot.id
+                                }
                                 Button("Remove saved shot",role:.destructive){project.shots.removeAll{$0.id==shot.id}}
                             }
                     }
@@ -627,7 +690,7 @@ struct Workspace:View {
             }
         }
     }
-    var body:some View {
+    private var editor:some View {
         VStack(spacing:0){
             top
             HStack(spacing:12){
@@ -637,6 +700,14 @@ struct Workspace:View {
             dock.padding(15)
         }.background(ink)
         .onExitCommand{pending=nil;search=0}
+    }
+    var body:some View {
+        Group {
+            if planning {
+                ShootPlanner(project:$project,group:$planGroup,selected:$planSelection,exporting:$planExporting,
+                             policy:power.policy,history:history,undo:restore,back:{setPlanner(false)},open:recall)
+            } else {editor}
+        }.focusedSceneValue(\.workspaceMenu,workspaceMenu)
         .onReceive(NotificationCenter.default.publisher(for:NSApplication.didBecomeActiveNotification)){_ in power.refresh()}
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for:NSWorkspace.didWakeNotification)){_ in power.refresh()}
         .task(id:power.policy.onBattery) {
@@ -644,15 +715,6 @@ struct Workspace:View {
             guard powerNote else {return}
             do {try await Task.sleep(for:.seconds(6))} catch {return}
             withAnimation(.easeOut(duration:0.25)){powerNote=false}
-        }
-        .sheet(isPresented:$showRenderer) {
-            RendererPanel(mode:$motionMode,report:report,latest:lastRoomTiming){report=nil;trial+=1}
-        }
-        .task(id:trial) {
-            let result=await Task.detached(priority:.utility) {
-                RenderReport.run(url:Bundle.main.url(forResource:"Apartment",withExtension:"json"),gpu:MetalRoom.shared)
-            }.value
-            if !Task.isCancelled {report=result}
         }
         .sheet(isPresented:$editingLayout){
             LayoutEditor(s){next in
@@ -683,7 +745,7 @@ struct Workspace:View {
             while !Task.isCancelled {
                 do {try await Task.sleep(for:.seconds(2))} catch {return}
                 guard let installed=LocalUpdate.installedID(at:app),installed != lastAttempt,
-                      !showRenderer,!editingLayout,!exporting,!transport.playing,error==nil,NSApp.modalWindow==nil,
+                      !editingLayout,!exporting,!planExporting,!transport.playing,error==nil,NSApp.modalWindow==nil,
                       NSEvent.pressedMouseButtons==0,project.live.valid else {continue}
                 if let window=NSApp.keyWindow,window.firstResponder is NSTextView {
                     _=window.makeFirstResponder(nil)
@@ -697,6 +759,7 @@ struct Workspace:View {
             }
         }
         .onAppear{
+            renderer.compare()
             if recovery {
                 UserDefaults.standard.set(UserDefaults.standard.data(forKey:Self.key),forKey:"blocking.recovery.\(Date().timeIntervalSince1970)")
                 error="The last workspace could not be read. A recovery copy was kept in preferences."

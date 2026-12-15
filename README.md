@@ -10,16 +10,50 @@ On an Apple Silicon Mac with the Xcode command line tools installed, double-clic
 
 ## Build your first set
 
-Open **Blocking.app** from Finder. If necessary, **Launch Blocking.command** runs the executable directly. The chevron beside Blocking opens the project menu. Use **Import scan or project…** (⌘O) for [three example shots](Examples/Three-looks.json), or start with **New empty room**. The home icon under the monitor opens the room dimensions, wall and floor swatches, and object list. Enter lengths in feet and inches. Type `12 6`, `12' 6"` or `150"` for **12′ 6″**. A single number without a unit is feet. Decimal feet and fractional inches such as `12' 6 1/2"` also work. Press Return or Tab to commit an edit. Escape cancels it.
+Open **Blocking.app** from Finder. If necessary, **Launch Blocking.command** runs the executable directly. In the macOS menu bar, choose **File → Open Example → Apartment** to explore a furnished set, or **File → New Empty Room** (⌘N) to build your own. To try a saved project, choose **File → Import Scan or Project…** (⌘O) and select [Three-looks.json](Examples/Three-looks.json).
+
+Use **Scene → Room Settings** or the home icon under the monitor to edit room dimensions, wall and floor swatches, and the object list. Enter lengths in feet and inches. Type `12 6`, `12' 6"` or `150"` for **12′ 6″**. A single number without a unit is feet. Decimal feet and fractional inches such as `12' 6 1/2"` also work. Press Return or Tab to commit an edit. Escape cancels it.
 
 ![Workspace preview with a sofa selected](Examples/Workspace.png)
 
 1. Drag a miniature from **Build** into the room, or select it and click to place. In 3D the model follows the pointer before placement. Esc cancels. Place artwork and windows on a visible wall.
-2. Drag a piece to move it. Drag its gold handle to turn or click for a quarter turn. Snap uses 3-inch steps and 15° turns. Turn off Snap to move windows away from walls. Use the right panel for finishes, precise dimensions, duplicate and remove. Undo and redo use ⌘Z and ⇧⌘Z.
+2. Drag a piece to move it. Drag its gold handle to turn or click for a quarter turn. Snap uses 3-inch steps and 15° turns. Turn off Snap to move windows away from walls. Use the right panel for finishes, precise dimensions, duplicate and remove. The **Edit** menu also offers **Duplicate Selection** and **Rotate 90°**. Undo and redo use ⌘Z and ⇧⌘Z.
 3. Use the camera icon for your R6. The default is 40 mm on the 24–105 mm lens. The original R6 4K preset uses 94% of a 35.9 mm sensor width. Digital stabilization and lens distortion can change framing.
 4. Choose the sun icon for the FS-300B. Set your diffuser diameter (36 inches in the example), center height, dimmer and Kelvin. Try **Front left** and **Side right**. The presets look for a clear position near the current distance. Use the person icon for height, seated pose and facing.
 5. Toggle **Set lighting** in 3D for light and shadow from the keys, windows, TVs and lamps. Select a window to adjust **Daylight**. New windows, scans and older windows with no saved value start at 55%. An explicit 0% stays off. Compare **Windows only**, **No daylight**, and **All lights** in the monitor controls. These modes affect only the preview. Exports and saved shots always use the actual light settings. Click the diagonal arrows above the camera monitor to enlarge it. Click anywhere in the image to focus. **Export** writes a clean PNG in the selected aspect ratio. The default is 1280 × 720. Open [Render](#render-and-export) for Cinematic mode and sizes up to 4K.
-6. **Save shot** (⌘D) captures the room, props, gear and every camera’s settings and keyframes. Select **Shots** to compare saved frames, or type a name and choose **Capture setup**. Right-click a thumbnail to remove it. Restoring a shot preserves an unsaved setup. The workspace autosaves in local preferences. Use **Save project as…** (⌘S) for a portable JSON backup. Importing merges shots into the workspace.
+6. **Save shot** (⌘D) captures the room, props, gear and every camera’s settings and keyframes. Select **Shots** to compare saved frames, or type a name and choose **Capture setup**. Right-click a thumbnail to remove it. Restoring a shot preserves an unsaved setup. The workspace autosaves in local preferences. Use **File → Save Project As…** (⌘S) for a portable JSON backup. Importing merges shots into the workspace.
+
+## Plan the shoot
+
+Click **Shoot plan** in the bottom bar or choose **View → Shoot Plan** (⌘3). Try **File → Open Example → Shoot Plan** for [two scenes and six shots](Examples/Shoot-plan.json). The example runs 18 seconds on its own. Examples merge into your workspace, so earlier scenes may also appear.
+
+1. **Organize the shots.** Choose **New scene**, name it, and use **Capture setup** to add the editor’s current setup. For an existing shot, open **All shots** and drag its card onto the scene in the sidebar. You can also use the **Scene** picker on the right. Older shots and automatic backups start in **Unassigned**.
+2. **Put the sequence in order.** Drag a card before another shot or use the left and right arrows in the details panel. Right-click a scene to change its order or name. Removing a scene returns its shots to **Unassigned**. Right-click a shot to duplicate or remove it. Undo and redo are available in the toolbar.
+3. **Choose what to review.** **All shots** includes unassigned takes. **All scenes** plays the scenes in order and leaves out unassigned takes. Select a single scene to focus on it. The shot numbers, total duration, equipment counts, playback and exports follow this selection.
+4. **Plan the take.** Switch between **Storyboard** and **Shot list**. Click a shot to edit the title, notes, duration and filmed status. A still starts at three seconds. A move uses its saved duration. Changing the duration retimes the preview and movie while keeping the original keyframes intact.
+5. **Refine a shot.** Double-click a card or choose **Open in editor**. Adjust the set, then use **Shots → Update shot** to keep its name, notes, scene and reference. **Save shot** creates a separate take in the same scene. Press ⌘3 to return to the plan.
+
+### Compare a reference
+
+Select a shot and use **Reference overlay → Add image…**. Adjust opacity, then open the shot in the editor. The photo button on either camera monitor toggles the overlay. The project embeds an oriented JPEG copy up to 1280 pixels on its long edge. The original file can stay on another device. Reference images are visible in the saved project, so remove any private references before sharing the JSON. The reference stays out of PNGs, PDFs and movies.
+
+### Check the gear
+
+**Equipment** compares your available counts with the largest simultaneous requirement for each item across the selected shots. A single camera used in six shots counts once. Two tripods in the same setup count twice, even if one camera is inactive. Each camera uses a body, lens and tripod. Each FS-300B uses a stand and softbox. RGB fixtures use a stand. Flags, diffusion and reflectors count individually.
+
+The starting kit includes one Canon R6, 24–105 mm lens, tripod, FS-300B, light stand and softbox. Adjust the counts for your kit. The bag icon on a shot marks missing gear. Counts travel with the project. Importing into a workspace with customized counts keeps those local counts.
+
+### Play and export
+
+Choose **Play** to preview the sequence. Space pauses or resumes. Scrub the timeline or step between shots. Use **Reference** to compare any attached images during playback. Escape returns to the plan.
+
+The **Export** menu offers three outputs. All use Standard preview rendering, with clean frames and the active camera’s aspect ratio. Use the editor’s **Export** button for a full-quality Cinematic still.
+
+- **Storyboard PDF** groups up to six frames on a US Letter page, with scene and shot names, camera, lens, duration and a short note. [View the example storyboard](Examples/Storyboard.pdf).
+- **Setup sheets PDF** gives each shot a frame and measured lighting plan. Moving shots show the first frame and camera path. The grid is one foot. X goes right and Y goes down from the upper-left corner of the plan bounds. Heights are measured from the floor. Yaw is zero toward the bottom of the plan and positive toward the right. Dashed lines run to the subject’s eyes. The tables include camera, light, clearance and missing gear details. [View the example setup sheets](Examples/Setup-sheets.pdf).
+- **QuickTime movie** creates a silent 960 × 540 Motion JPEG file. Moves render at 24 frames per second. Stills hold for the chosen time. A portrait or wide frame fits inside the 16:9 movie without stretching.
+
+Use **File → Save Project As…** (⌘S) for an editable JSON copy of the whole plan.
 
 ## Camera render modes
 
@@ -29,7 +63,7 @@ Open **Blocking.app** from Finder. If necessary, **Launch Blocking.command** run
 
 ## Cinematic rendering
 
-Open **Blocking → Example cinematic rendering**. On external power, compare the [six setups](Examples/Cinematic.json) in pairs from **Shots**. On battery, switch the camera to Cinematic manually for shots 02–06. The camera stays fixed within each pair.
+Open **File → Open Example → Cinematic Rendering**. On external power, compare the [six setups](Examples/Cinematic.json) in pairs from **Shots**. On battery, switch the camera to Cinematic manually for shots 02–06. The camera stays fixed within each pair.
 
 ![Matched camera views showing light bounced onto a face, a softbox reflected in a mirror, and the effects of gloss and metal on still life props](Examples/Cinematic.png)
 
@@ -49,7 +83,7 @@ Select a prop or partition and open **Reflection** in the inspector. The home ic
 
 ### Render and export
 
-Click **Standard** or **Cinematic** beside **Export** to choose the camera mode and PNG size. Use ⇧⌘R to switch modes. The enlarged monitor has the same controls under the photo, leaf or sparkles icon.
+Click **Standard** or **Cinematic** beside **Export** to choose the camera mode and PNG size. Use **Scene → Cinematic Rendering** (⇧⌘R) to switch modes. The enlarged monitor has the same controls under the photo, leaf or sparkles icon.
 
 The camera uses a fast preview during edits and playback. Pause and wait for **REFINING** to change to **CINEMATIC**. The moving and stationary 3D editor keeps its usual lighting so orbiting stays responsive. Camera quality and PNG size follow the selected tripod and stay in saved shots. Older projects without render settings open in Standard at HD.
 
@@ -64,7 +98,7 @@ The selected size sets the long edge for any crop. **Add bars to fit 16:9** puts
 
 ## Light Lab
 
-Open the chevron beside **Blocking** and choose **Example Light Lab**. The [project](Examples/Lighting-lab.json) loads six shots with the same 50 mm framing. It opens on the blinds. Switch between **04** and **05** to see the pattern on the face. Compare **01**, **02** and **03** to see how the shadow cheek responds to wall paint. Switch to **06** for a warm key and a blue rim.
+Choose **File → Open Example → Light Lab**. The [project](Examples/Lighting-lab.json) loads six shots with the same 50 mm framing. It opens on the blinds. Switch between **04** and **05** to see the pattern on the face. Compare **01**, **02** and **03** to see how the shadow cheek responds to wall paint. Switch to **06** for a warm key and a blue rim.
 
 ![Six camera frames showing wall bounce, sunlight, blinds, haze and a blue rim](Examples/Lighting-lab.png)
 
@@ -100,7 +134,7 @@ The suggested f-number uses the [incident exposure equation](https://en.wikipedi
 
 ## Frame and preview camera moves
 
-From the chevron beside Blocking, choose **Example camera moves** and hit **Play** in the **Moves** tab. The first camera pushes in on the sofa. Select **Cam B** from the menu above the monitor and press Play again to see the handheld portrait.
+Choose **File → Open Example → Camera Moves** and hit **Play** in the **Moves** tab. The first camera pushes in on the sofa. Select **Cam B** from the menu above the monitor and press Play again to see the handheld portrait.
 
 ![The two cameras playing their five-second moves side by side](Examples/Camera-moves.gif)
 
@@ -110,12 +144,12 @@ Click the aspect ratio beside **Cam A**. Choose 16:9, 2.39:1, 1.85:1, 4:3, 1:1, 
 
 Toggle **Rule of thirds**, **Center mark** and **Safe areas** separately for each camera. The solid and dashed rectangles mark 90% and 80% of the picture. Black bars show the unused part of the monitor. Click-to-focus only responds inside the picture.
 
-- Open the floating monitor with the diagonal arrows or ⇧⌘M. Drag its edges or corners to resize it while editing the set. The sliders button hides the lower controls. A narrow or short window automatically collapses them. See the [widescreen](Examples/Scope-monitor.png) and [portrait](Examples/Vertical-monitor.png) layouts.
+- Open the floating monitor with **View → Camera Monitor** (⇧⌘M) or the diagonal arrows. Drag its edges or corners to resize it while editing the set. The sliders button hides the lower controls. A narrow or short window automatically collapses them. See the [widescreen](Examples/Scope-monitor.png) and [portrait](Examples/Vertical-monitor.png) layouts.
 - **Export** uses the selected crop and [PNG size](#render-and-export). The default HD size gives 1280 × 536 for 2.39:1 and 720 × 1280 for 9:16. At HD, **Export with bars in 16:9** uses a 1280 × 720 canvas. Guides, the timeline and the histogram stay out of the PNG.
 
 ### Place and switch cameras
 
-Use **Cam A → Add camera** to find a nearby angle, or drag the **Canon R6** from **Build → Lighting** to a specific spot. Click a tripod in either editor or use the camera menu to switch. A new camera starts with the active lens and exposure, points toward the tracked person and gets an empty timeline.
+Use **Scene → Add Camera** or **Cam A → Add camera** to find a nearby angle, or drag the **Canon R6** from **Build → Lighting** to a specific spot. Click a tripod in either editor or use the camera menu to switch. A new camera starts with the active lens and exposure, points toward the tracked person and gets an empty timeline.
 
 The tripods share the same room, cast and lighting. Each keeps its own aim, height, zoom, focus, exposure, crop, guides and moves. Other tripods can appear in the shot. If **Face camera** is enabled, the stand-in turns toward the active camera. Turn it off for a fixed eyeline across angles. Use **Remove camera** or Delete to remove a selected tripod. The final camera stays in the scene.
 
@@ -134,7 +168,7 @@ The playhead previews the move without recording edits into the project. **Save 
 
 ## Set focus and depth of field
 
-Open **Example focus study** from the chevron beside Blocking. The four shots keep the tripod, lighting and seated subject in place. Compare the edges of the wall art at 35 mm and 85 mm. Stay at 85 mm and switch between f/4 and f/11, then click the art to pull focus away from the eyes.
+Choose **File → Open Example → Focus Study**. The four shots keep the tripod, lighting and seated subject in place. Compare the edges of the wall art at 35 mm and 85 mm. Stay at 85 mm and switch between f/4 and f/11, then click the art to pull focus away from the eyes.
 
 ![Four seated portraits comparing zoom, aperture and focus on the eyes or the art](Examples/Focus.png)
 
@@ -150,7 +184,7 @@ The monitor and PNG export simulate a thin lens with a round aperture. Exposure 
 
 ## Compare exposure and white balance
 
-Choose **Example exposure study** from the chevron beside Blocking. Enlarge the monitor with the diagonal arrows. The four shots show the same 50 mm portrait lit by a key, window, TV and table lamp. Watch the face and lampshade as you change settings.
+Choose **File → Open Example → Exposure Study**. Enlarge the monitor with the diagonal arrows. The four shots show the same 50 mm portrait lit by a key, window, TV and table lamp. Watch the face and lampshade as you change settings.
 
 ![Exposure study comparing sensitivity, shutter time and white balance](Examples/Exposure.png)
 
@@ -180,14 +214,14 @@ Select the R6 in **3D room** and drag the turquoise height badge up or down. The
 
 ### Manage key lights
 
-- Drag **Build → Lighting → Key light** into either view to place a new FS-300B. **Add key light** in the project menu tries a clear angle. If the set is crowded, check the placement warnings.
+- Drag **Build → Lighting → Key light** into either view to place a new FS-300B. **Scene → Add Key Light** tries a clear angle. If the set is crowded, check the placement warnings.
 - Click the sun icon or a light stand. **Add key** adds another. Select a numbered key from the inspector menu or click its marker in the floor plan. Change dimmer, temperature, softbox size, stand height and position independently. New keys start aimed at the tracked face. Ambient fill applies to the whole room.
 - Select a key and use the trash button or **Delete** to remove it. You can remove the last one. The **+ Key** shortcut brings a light back. To keep a stand in the room with its light off, set its dimmer to zero.
 - Opening a version 1 project transfers the original key settings for each shot. New saves use version 2 and need this build or newer.
 
 ## Explore the apartment
 
-Open the chevron beside **Blocking** and choose **Example apartment**. The current setup is kept in Shots when you switch. Compare **Two-shot** with **Morgan**. Both use the same two rooms and seated subjects. Try moving the key or changing the window sill and watch the light on both faces.
+Choose **File → Open Example → Apartment**. The current setup is kept in Shots when you switch. Compare **Two-shot** with **Morgan**. Both use the same two rooms and seated subjects. Try moving the key or changing the window sill and watch the light on both faces.
 
 [Apartment project](Examples/Apartment.json) · [Floor plan](Examples/Floor-plan.png) · [Camera frame](Examples/Two-shot.png)
 
@@ -195,7 +229,7 @@ Open the chevron beside **Blocking** and choose **Example apartment**. The curre
 
 ### Compare TV and lamp light
 
-Choose **Example TV and lamp** from the chevron beside **Blocking**. The [example project](Examples/Practical-lights.json) adds four setups to **Shots**. Switch from **Key + window** to **TV on** to see the cool light on the left cheek. Compare **Lamp on** and **TV + lamp** for the warm light on the right. All four use the same 50 mm framing, key and daylight.
+Choose **File → Open Example → TV and Lamp**. The [example project](Examples/Practical-lights.json) adds four setups to **Shots**. Switch from **Key + window** to **TV on** to see the cool light on the left cheek. Compare **Lamp on** and **TV + lamp** for the warm light on the right. All four use the same 50 mm framing, key and daylight.
 
 ![Four matched camera frames of a seated subject lit by a TV and lamp](Examples/Practical-lights.png)
 
@@ -219,7 +253,7 @@ From **Structure**, place a **Door** on a wall. Set its size and swing in the in
 - Select a **TV** and choose **Wall** to mount it on the nearest wall that fits. Or drag **Wall TV** from Furniture or Structure onto a visible wall. Drag along the wall or up and down in 3D. Set **Bottom from floor** to enter a precise height. In the floor plan the small triangle points toward the viewer side of the screen. Choose **Stand** to put the TV back on furniture or the floor.
 - Drop a small prop on a table, cabinet, counter, bench, box, fridge, stack of books or imported model. The **On** menu also lets you pick a support or return to the floor. Moving or rotating a support carries the stack. Removing it drops its contents to floor level. Placement uses the object's center and a flat top at the support's bounding height. Check uneven models visually.
 - In the inspector, combine a palette color with **Grain**, **Linen**, **Stone** or **Tiles**. The home panel sets the floor and walls for the entire layout.
-- Choose **OBJ** (⌘I) to add a Y-up Wavefront mesh. Try the [sample gem](Examples/Gem.obj). The longest side starts at 3 ft. Set the actual width, depth and height in the inspector. The importer reads vertices and faces, including negative indices, and embeds the geometry in saved shots. Use triangles or convex faces. UVs, material files, rigs and animations are ignored. Use up to 10 MB and 20,000 triangles per file, 60,000 imported triangles per setup and 180 total objects including the gear.
+- Choose **File → Import 3D Model…** (⌘I) or the **OBJ** button to add a Y-up Wavefront mesh. Try the [sample gem](Examples/Gem.obj). The longest side starts at 3 ft. Set the actual width, depth and height in the inspector. The importer reads vertices and faces, including negative indices, and embeds the geometry in saved shots. Use triangles or convex faces. UVs, material files, rigs and animations are ignored. Use up to 10 MB and 20,000 triangles per file, 60,000 imported triangles per setup and 180 total objects including the gear.
 
 ### Cast a scene
 
@@ -237,7 +271,10 @@ Turning a standing or seated person switches off **Face camera** for that person
 
 | Keys | Action |
 | --- | --- |
+| ⌘, | Open Settings for the 3D renderer and benchmark results |
+| ⌘N | Start a new empty room |
 | ⌘1 / ⌘2 | Floor plan / 3D room |
+| ⌘3 | Open or close the shoot plan |
 | ⇧⌘M | Open or close the floating camera monitor |
 | ⇧⌘R | Switch between Standard and Cinematic |
 | ⌘L / ⌘I | Draw rooms / import OBJ |
@@ -249,6 +286,7 @@ Turning a standing or seated person switches off **Face camera** for that person
 | ⌘= / ⌘− / ⌘0 | Zoom in / zoom out / reset the 3D view |
 | ⌘Z / ⇧⌘Z | Undo / redo |
 | ⌘D / ⌘S / ⌘O | Save a shot / save a project / import a scan or project |
+| ⇧⌘E | Export the current camera frame as a PNG |
 
 ## Navigate
 
@@ -261,7 +299,7 @@ Switch between **3D room** and **Floor plan** above the scene. Both edit the sam
 
 ## Tune the moving 3D preview
 
-Choose **3D renderer…** from the project menu. **Automatic** times the example apartment on this Mac in the background. When the faster preview is available, Automatic adapts the long edge between 464 and 928 pixels as the render time changes. Selecting a specific renderer fixes its size limit. Metal becomes available after the image, picking and timing tests finish successfully. Use **Copy results** for the device, frame timings, comparison statistics and automatic choice. You can choose either CPU size or run the comparison again. If a particularly large set feels slow, choose **CPU · 464 px**.
+Open **Blocking → Settings…** (⌘,) to choose a 3D room renderer and see frame timings. Changes apply immediately and persist across launches. **Automatic** times the example apartment on this Mac in the background. When the faster preview is available, Automatic adapts the long edge between 464 and 928 pixels as the render time changes. Selecting a specific renderer fixes its size limit. Metal becomes available after the image, picking and timing tests finish successfully. Use **Copy results** for the device, frame timings, comparison statistics and automatic choice. You can choose either CPU size or run the comparison again. If a particularly large set feels slow, choose **CPU · 464 px**.
 
 **Last room update** shows how quickly the most recent moving frame and the sharp still became available. Blocking waits 145 ms after the last moving image before refining the still. If you move again, the still render stops and the newest orbit position takes priority. The camera monitor, stationary image and exports always use the CPU. See the [benchmark notes](Benchmarks/README.md) for details.
 
@@ -269,7 +307,7 @@ Choose **3D renderer…** from the project menu. **Automatic** times the example
 
 Open [BlockingScan.xcodeproj](Phone/BlockingScan.xcodeproj) in Xcode. Select the BlockingScan target and choose your own team under Signing & Capabilities. If necessary change the bundle identifier to one available to your account. Select your connected LiDAR iPhone running iOS 17 or later and press Run. Approve camera access on the phone.
 
-Use **Start scan**, walk around one room, then **Finish scan → Share room**. AirDrop the JSON to your Mac. Open it with **Blocking → Import scan or project…**. Review placements before shooting. The import aligns to the longest wall and estimates a rectangular footprint from wall bounds. It includes walls, window markers and supported furniture. It omits door openings, multi-room connectivity and fine detail. For irregular rooms, check corners and remove or resize wall segments as needed. The Mac reads this companion's JSON, not arbitrary USDZ files.
+Use **Start scan**, walk around one room, then **Finish scan → Share room**. AirDrop the JSON to your Mac. Open it with **File → Import Scan or Project…**. Review placements before shooting. The import aligns to the longest wall and estimates a rectangular footprint from wall bounds. It includes walls, window markers and supported furniture. It omits door openings, multi-room connectivity and fine detail. For irregular rooms, check corners and remove or resize wall segments as needed. The Mac reads this companion's JSON, not arbitrary USDZ files.
 
 ## What to trust
 

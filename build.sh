@@ -9,7 +9,7 @@ mkdir -p "$app/Contents/"{MacOS,Resources}
 clang++ -std=c++20 -O3 -ffast-math -c Sources/Trace.cpp -o "$stage/Trace.o"
 swiftc -O -module-cache-path "$PWD/.build/modules" -import-objc-header Sources/Bridge.h Sources/*.swift "$stage/Trace.o" -lc++ -o "$app/Contents/MacOS/Blocking"
 cp Info.plist "$app/Contents/"
-cp Examples/Apartment.json Examples/Practical-lights.json Examples/Focus.json Examples/Exposure.json Examples/Camera-moves.json Examples/Lighting-lab.json Examples/Cinematic.json "$app/Contents/Resources/"
+cp Examples/Apartment.json Examples/Practical-lights.json Examples/Focus.json Examples/Exposure.json Examples/Camera-moves.json Examples/Lighting-lab.json Examples/Cinematic.json Examples/Shoot-plan.json "$app/Contents/Resources/"
 ./shader.sh > "$app/Contents/Resources/Room.metal"
 plutil -insert BlockingLocalBuild -string "$(uuidgen)" "$app/Contents/Info.plist"
 codesign -f -s - "$app"

@@ -391,15 +391,22 @@ struct Setup: Codable, Equatable, Sendable {
         }
     }
 }
-struct Shot: Codable, Identifiable, Equatable {
+struct Shot: Codable, Identifiable, Equatable, Sendable {
     var id=UUID()
     var name: String
     var setup:Setup
+    var sceneID:UUID?
+    var notes:String?
+    var duration:Double?
+    var filmed:Bool?
+    var reference:ShotReference?
 }
-struct Project: Codable, Equatable {
+struct Project: Codable, Equatable, Sendable {
     var version=2
     var live=Setup()
     var shots:[Shot]=[]
+    var scenes:[ShootScene]?
+    var inventory:Inventory?
     static func read(_ data:Data) throws -> Project {
         let decoder=JSONDecoder()
         var p=try decoder.decode(Project.self,from:data)
@@ -419,7 +426,7 @@ struct Project: Codable, Equatable {
             for i in p.shots.indices {try migrate(&p.shots[i].setup,legacy.shots[i].setup)}
             p.version=2
         }
-        guard p.version==2,p.live.valid,p.shots.allSatisfy({$0.setup.valid}),Set(p.shots.map(\.id)).count==p.shots.count else {throw CocoaError(.fileReadCorruptFile)}
+        guard p.version==2,p.planValid,p.live.valid,p.shots.allSatisfy({$0.setup.valid}),Set(p.shots.map(\.id)).count==p.shots.count else {throw CocoaError(.fileReadCorruptFile)}
         return p
     }
 }
@@ -549,7 +556,7 @@ struct History {
         guard old != new else {return}
         let sameObjects=old.live.items.map(\.id)==new.live.items.map(\.id)
         var field:String?
-        if sameObjects && old.shots==new.shots && gesture {
+        if sameObjects && old.shots==new.shots && old.scenes==new.scenes && old.inventory==new.inventory && gesture {
             let parents=zip(old.live.items,new.live.items).filter{$0 != $1 && $1.parent==nil}
             if parents.count==1,let root=parents.first,root.0.p != root.1.p || root.0.yaw != root.1.yaw {
                 field=root.0.id.uuidString+(root.0.p != root.1.p ? "move":"turn")

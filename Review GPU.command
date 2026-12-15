@@ -1,9 +1,10 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-folder="$PWD/.build/gpu-review"
+project="$PWD"
+folder="$project/.build/gpu-review"
 mkdir -p "$folder"
-sources=(Sources/{Model,Camera,Cinema,Lighting,Render,Scan,RoomView,Builder,MetalRoom,RoomMotion}.swift Benchmarks/Review.swift)
+sources=(Sources/{Model,ShootPlan,Camera,Cinema,Lighting,Render,Scan,RoomView,Builder,MetalRoom,RoomMotion}.swift Benchmarks/Review.swift)
 for file in "${sources[@]}" Sources/{Trace.cpp,Bridge.h,Kernel.hpp,Cinema.hpp,Forms.hpp} "$0"; do
     if [[ ! -x "$folder/Review" || "$file" -nt "$folder/Review" ]]; then
         echo "Building the 3D renderer comparison…"
@@ -13,6 +14,11 @@ for file in "${sources[@]}" Sources/{Trace.cpp,Bridge.h,Kernel.hpp,Cinema.hpp,Fo
         break
     fi
 done
-./shader.sh > "$folder/Room.metal"
+# Metal may search beside the executable for includes. Keep local headers
+# and old diagnostic files out of both the executable and working directory.
+run=$(mktemp -d "${TMPDIR:-/tmp}/BlockingReview.XXXXXXXX")
+trap 'rm -rf "$run"' EXIT
+cp "$folder/Review" "$run/Review"
+./shader.sh > "$run/Room.metal"
 echo "Testing the example apartment and a larger set…"
-"$folder/Review"
+(cd "$run" && ./Review "$project")

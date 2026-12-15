@@ -274,6 +274,8 @@ struct Preview:View {
     }
     let setup:Setup
     @ObservedObject var transport:MoveTransport
+    let reference:ShotReference?
+    @Binding var showReference:Bool
     var enlarged=false
     var onHistogram:((CameraHistogram)->Void)?
     let onFocus:(Double)->Void
@@ -296,6 +298,9 @@ struct Preview:View {
                 Color.black
                 ZStack {
                     if let image { Image(decorative:image,scale:1).resizable() }
+                    if showReference,let reference {
+                        ReferenceOverlay(reference:reference,ratio:setup.framing.ratio)
+                    }
                     CompositionGuides(framing:setup.framing,thirds:setup.grids)
                 }.frame(width:rect.width,height:rect.height).clipped()
             }
@@ -347,6 +352,15 @@ struct Preview:View {
             guard mark != nil else {return}
             do {try await Task.sleep(for:.milliseconds(1000))} catch {return}
             mark=nil
+        }
+        .overlay(alignment:.topTrailing) {
+            if reference != nil {
+                Button{showReference.toggle()}label:{
+                    Image(systemName:showReference ? "photo.fill":"photo")
+                        .foregroundStyle(showReference ? butter:.white)
+                        .padding(6).background(.black.opacity(0.7),in:RoundedRectangle(cornerRadius:6))
+                }.buttonStyle(.plain).help("Show or hide the reference image").padding(7)
+            }
         }
         .task(id:MonitorDeveloper.Key(frame:sensor?.id,gain:setup.cameraGain,histogram:onHistogram != nil)){
             guard let sensor else {return}

@@ -2,19 +2,32 @@
 
 The test asks whether Blocking can double the long edge during an orbit while keeping the 95th percentile render time within 16.7 ms. The sharper preview has about four times as many pixels. These timings cover frame generation. Display refresh and SwiftUI presentation add time.
 
+## M5 Pro hardware results
+
+**Automatic selected Metal at 928 px for both sets.** The [December 14, 2026 run](M5-Pro-2026-12-14.txt) used an Apple M5 Pro on AC power. Each renderer and size had two warmup frames and 24 measured orbit angles alternating between studio and set lighting.
+
+| Set at 928 px | CPU median | Metal median | Median speedup | CPU 95th percentile | Metal 95th percentile |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Example apartment | 4.24 ms | 1.80 ms | 2.36× | 8.66 ms | 2.87 ms |
+| Eight rooms, 97 items, four key lights | 6.56 ms | 2.93 ms | 2.24× | 14.04 ms | 5.30 ms |
+
+On the larger set, Metal saved 8.74 ms at the 95th percentile. Both renderers met the 16.7 ms target. This run measured moving previews only for the GPU. The sharp still view, camera monitor and exports continue to use the CPU. Battery performance remains untested.
+
+Each set passed seven reference views at 464 × 310. All 140 apartment picks and 399 larger-set picks matched the CPU. Both sets reported 0.000% silhouette mismatch. The worst view in each set had 0.001% of pixels differing by more than 16 levels in a color channel, within the 0.6% limit. The largest individual differences were 38 and 101 levels, respectively.
+
 ## Check GPU hardware
 
-Double-click [Review GPU.command](../Review%20GPU.command) in Finder on the Mac running Blocking. It runs the same comparison as **3D renderer…** on the example apartment, then on a larger eight-room set built from four copies of the apartment. It uses the project shader, reports if the installed shader differs and leaves the app and saved work untouched.
+Double-click [Review GPU.command](../Review%20GPU.command) in Finder on the Mac running Blocking. It runs the same comparison as **Blocking → Settings…** on the example apartment, then on a larger eight-room set built from four copies of the apartment. It uses the project shader, reports if the installed shader differs and leaves the app and saved work untouched.
 
 The report includes the power source, detected devices, image and picking checks, timing for both preview sizes and the recommended mode for each set. The larger set's recommendation is for comparison only. Automatic in Blocking uses the original apartment. Keep the Mac on the same power source and avoid running a second benchmark during the test.
 
-The command saves the latest hardware results locally in `.build/gpu-review/on-mac.txt`. If no device is visible it writes `.build/gpu-review/cpu-only.txt` separately. A CPU-only run leaves Metal verification open. A device listed without GPU timings calls for checking the shader or image comparison message in the report.
+The command saves the latest hardware results locally in `.build/gpu-review/on-mac.txt`. If no device is visible it writes `.build/gpu-review/cpu-only.txt` separately. A CPU-only run leaves Metal verification open. A device name confirms detection. Look for **Metal pipeline ready** to confirm shader compilation and **Metal 928 px** for the measured result. If either is missing, check the error or image comparison in the report. The launcher runs the executable and shader in a fresh temporary folder so files in the results folder cannot shadow Metal headers.
 
 ## Reproduce the comparison
 
 1. Run `./test.sh` for the preview buffer, lighting, picking and renderer selection checks.
 2. Run `./benchmark.sh` from the project folder. It builds optimized Swift and C++ code and assembles the same shader bundled with the app. It writes CPU reference frames to `.build/benchmark/` and prints their SHA-256 hashes and render times. With Metal available it checks the GPU output against the CPU before collecting GPU timings. A missing device is reported separately from a failed compilation or comparison.
-3. In Blocking, choose **3D renderer…** from the project menu to see the results for this Mac. Open **Example apartment**, orbit in both lighting modes and check **Last room update**. This measures the last completed update from the start of the render task through the first preview, the 145 ms pause and the sharp image assignment. It includes time waiting for an in-flight render. It excludes display presentation.
+3. Open **Blocking → Settings…** (⌘,) to see the results for this Mac. Choose **File → Open Example → Apartment**, orbit in both lighting modes and check **Last room update**. This measures the last completed update from the start of the render task through the first preview, the 145 ms pause and the sharp image assignment. It includes time waiting for an in-flight render. It excludes display presentation.
 
 ## CPU results from the development session
 
@@ -40,7 +53,7 @@ After enabling multiple key lights, the moving and stationary room references ma
 
 ## Metal acceptance checks
 
-This session had no Metal device or offline Metal compiler. There is no measured GPU speed or GPU image result yet. The lighting build tests seven input buffers, including a separate array of softboxes. The shared CPU code produced identical silhouettes and 140 matching interior object picks across seven views. The largest channel difference was 1 out of 255.
+The CPU upload test separately checks seven input buffers, including the softbox array. On the example apartment, the shared CPU code produced identical silhouettes and 140 matching interior object picks across seven views. The largest channel difference was 1 out of 255.
 
 On a Mac with Metal, Blocking compiles the shader at runtime. The comparison covers three studio views with different wall cutaways, two lit views, one with two keys, a TV and a lamp, and a seventh with calibrated output, bounce, a reflector, blinds, sun and haze. Each frame must have selectable objects. Each sampled object ID must agree with the CPU picking ray. Per view the average absolute RGB channel difference must be below one byte value, the alpha silhouette mismatch below 0.2%, and fewer than 0.6% of pixels may differ by more than 16 in any RGB channel. These are engineering tolerances for the preview.
 
@@ -85,4 +98,4 @@ Run `./benchmark.sh` to render the [cinematic study](../Examples/Cinematic.json)
 
 Separate PNG checks rendered and decoded the mirror at 3840 × 2160 in 9.3 seconds, the tabletop in a 1080 × 1920 crop in 5.7 seconds and the portrait with scope bars at 2560 × 1440 in 2.7 seconds. Camera settings, focus, area lights, haze and scene complexity affect these times.
 
-The six original apartment reference images matched the Phase 3 images pixel for pixel. The 928 px CPU moving preview took 4.51 ms at the median and 9.45 ms at the 95th percentile. The scheduler delivered all 72 positions in both lighting modes. No Metal device was available here. **3D renderer… → Copy results** collects the local timings and comparison summary on a Mac with Metal.
+The six original apartment reference images matched the Phase 3 images pixel for pixel. The 928 px CPU moving preview took 4.51 ms at the median and 9.45 ms at the 95th percentile. The scheduler delivered all 72 positions in both lighting modes. See the [M5 Pro hardware results](#m5-pro-hardware-results) for the separate GPU comparison.
