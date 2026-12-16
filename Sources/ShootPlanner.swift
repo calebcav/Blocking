@@ -7,18 +7,17 @@ struct ShootPlanner:View {
     @Binding var selected:UUID?
     @Binding var exporting:Bool
     let policy:RenderPolicy
-    let history:History
-    let undo:(Bool)->Void
+    let header:WorkspaceHeader
+    @Binding var tab:Tab
     let back:()->Void
     let open:(Shot)->Void
 
-    private enum Tab:String,CaseIterable {
+    enum Tab:String,CaseIterable {
         case board="Storyboard",list="Shot list",kit="Equipment"
         var icon:String {
             switch self {case .board:return "rectangle.grid.2x2";case .list:return "list.bullet";case .kit:return "bag"}
         }
     }
-    @LocalState private var tab=Tab.board
     @LocalState private var showPlayer=false
     @LocalState private var naming=false
     @LocalState private var renameID:UUID?
@@ -107,21 +106,10 @@ struct ShootPlanner:View {
         }
     }
     private func toolbar(_ seq:ShotSequence)->some View {
-        HStack(spacing:7) {
-            Button(action:back){Label("Editor",systemImage:"chevron.left")}.buttonStyle(StudioButton(bold:true))
-            Text("Shoot plan").font(.system(size:19,weight:.bold,design:.rounded)).padding(.leading,6)
-            ToolIcon(icon:"arrow.uturn.backward",title:"Undo"){undo(false)}
-                .disabled(history.past.isEmpty).keyboardShortcut("z")
-            ToolIcon(icon:"arrow.uturn.forward",title:"Redo"){undo(true)}
-                .disabled(history.future.isEmpty).keyboardShortcut("z",modifiers:[.command,.shift])
-            Spacer()
-            HStack(spacing:3){
-                ForEach(Tab.allCases,id:\.self){type in
-                    Button{tab=type}label:{Label(type.rawValue,systemImage:type.icon)}
-                        .buttonStyle(StudioButton(active:type==tab))
-                }
-            }.padding(4).background(shelfColor,in:RoundedRectangle(cornerRadius:13))
-            Spacer()
+        header.withActions {
+            Button(action:addShot){Label(current == .planned ? "New scene":"Capture setup",systemImage:"plus")}
+                .buttonStyle(StudioButton(bold:true))
+                .help(current == .planned ? "Create a scene":"Save the current editor setup in this scene")
             Button{showPlayer=true}label:{Label("Play",systemImage:"play.fill")}
                 .buttonStyle(StudioButton(bold:true)).disabled(seq.clips.isEmpty)
             Menu {
@@ -132,7 +120,7 @@ struct ShootPlanner:View {
                 .menuStyle(.borderlessButton).fixedSize().padding(.horizontal,12).frame(height:32)
                 .background(raised,in:RoundedRectangle(cornerRadius:10)).disabled(seq.clips.isEmpty)
                 .help("Export the selected scene or all shots")
-        }.padding(.horizontal,18).frame(height:65)
+        }
     }
     private func folder(_ choice:ShotGroup,_ title:String,_ symbol:String,_ count:Int)->some View {
         let active=choice==current
@@ -198,11 +186,16 @@ struct ShootPlanner:View {
             VStack(alignment:.leading,spacing:5){
                 Text(scope).font(.system(size:19,weight:.bold,design:.rounded)).lineLimit(1)
                 Text(String(format:"%d of %d filmed   ·   %.1f s",filmed,sequence.clips.count,sequence.duration))
-                    .font(.callout).foregroundStyle(soft).monospacedDigit()
+                    .font(.callout).foregroundStyle(soft).monospacedDigit().lineLimit(1).minimumScaleFactor(0.85)
             }
             Spacer()
-            Button(action:addShot){Label(current == .planned ? "New scene":"Capture setup",systemImage:"plus")}.buttonStyle(StudioButton(bold:true))
-                .help(current == .planned ? "Create a scene":"Save the current editor setup in this scene")
+            HStack(spacing:3) {
+                ForEach(Tab.allCases,id:\.self){type in
+                    Button{tab=type}label:{Label(type.rawValue,systemImage:type.icon)}
+                        .buttonStyle(StudioButton(bold:type==tab))
+                        .accessibilityAddTraits(type==tab ? .isSelected:[])
+                }
+            }.fixedSize().padding(4).background(shelfColor,in:RoundedRectangle(cornerRadius:13))
         }.padding(.horizontal,3).padding(.top,7)
     }
     private func tile(_ clip:ShotSequence.Clip,active:Bool)->some View {
@@ -257,7 +250,7 @@ struct ShootPlanner:View {
                         LazyVGrid(columns:tab == .list ? [GridItem(.flexible())]:[GridItem(.adaptive(minimum:230),spacing:13)],spacing:12) {
                             ForEach(sequence.clips) {clip in tile(clip,active:clip.id==active?.id).id(clip.id)}
                         }.padding(3)
-                    }.onChange(of:selected) {_,id in if let id {scroll.scrollTo(id)}}
+                    }.onChange(of:selected,initial:true) {_,id in if let id {scroll.scrollTo(id)}}
                 }
                 Text("Drag a shot before another to reorder   ·   Double-click to open")
                     .font(.caption).foregroundStyle(soft)

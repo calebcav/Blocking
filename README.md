@@ -25,7 +25,7 @@ Use **Scene → Room Settings** or the home icon under the monitor to edit room 
 
 ## Plan the shoot
 
-Click **Shoot plan** in the bottom bar or choose **View → Shoot Plan** (⌘3). Try **File → Open Example → Shoot Plan** for [two scenes and six shots](Examples/Shoot-plan.json). The example runs 18 seconds on its own. Examples merge into your workspace, so earlier scenes may also appear.
+Click the **Shoot plan** tab at the top of the window or choose **View → Shoot Plan** (⌘3). Try **File → Open Example → Shoot Plan** for [two scenes and six shots](Examples/Shoot-plan.json). The example runs 18 seconds on its own. Examples merge into your workspace, so earlier scenes may also appear.
 
 1. **Organize the shots.** Choose **New scene**, name it, and use **Capture setup** to add the editor’s current setup. For an existing shot, open **All shots** and drag its card onto the scene in the sidebar. You can also use the **Scene** picker on the right. Older shots and automatic backups start in **Unassigned**.
 2. **Put the sequence in order.** Drag a card before another shot or use the left and right arrows in the details panel. Right-click a scene to change its order or name. Removing a scene returns its shots to **Unassigned**. Right-click a shot to duplicate or remove it. Undo and redo are available in the toolbar.
@@ -239,7 +239,7 @@ Choose **File → Open Example → TV and Lamp**. The [example project](Examples
 
 ### Draw rooms
 
-1. Choose **Rooms** (⌘L). Enter the apartment width and depth in feet and inches. Use the arrows beside each field for one-inch adjustments. The maximum size is 80′ × 80′.
+1. Choose **Rooms** beside **Snap** at the upper left of either editor (⌘L). Enter the apartment width and depth in feet and inches. Use the arrows beside each field for one-inch adjustments. The maximum size is 80′ × 80′.
 2. Click the corners of your first room in order. The grid is one foot with a choice of 1, 3, 6 or 12 inches for snapping. Drag a gold point to adjust it. Click the first point or choose **Close room**. Each finished room shows its area in square feet.
 3. Draw another outline beside it. Shared walls, diagonal walls, partial shared edges and L shapes work. Overlapping floors, holes and crossing edges are unsupported. Each room can have 3–64 corners, with up to 24 rooms and 192 corners in total.
 4. Type a room name in the list. The pencil reopens an outline for editing. **Undo point** removes its latest corner. **Discard** cancels the current outline. Removing every outline restores a full rectangular floor.
@@ -290,7 +290,7 @@ Turning a standing or seated person switches off **Face camera** for that person
 
 ## Navigate
 
-Switch between **3D room** and **Floor plan** above the scene. Both edit the same setup. Use the diagonal arrows on the room to hide or restore the monitor and controls.
+Use the tabs at the top of the window to switch between **Floor plan** (⌘1), **3D room** (⌘2) and **Shoot plan** (⌘3). The gold tab shows the current workspace. Both editors work on the same setup. The planner remembers your scene, selected shot and view as you switch tabs. Press ⌘3 again or Escape to return to the previous editor. Use the diagonal arrows on the room to hide or restore the monitor and controls.
 
 - Drag empty space to orbit, or Option-drag over an object. Shift-drag pans the view. On the trackpad, scroll with two fingers to pan, twist to orbit and pinch or Option-scroll to zoom. A mouse wheel also zooms. The curved arrows orbit 45° at a time. The viewfinder resets navigation.
 - Near walls and attached art cut away automatically. The layers button hides perimeter walls. Use the home panel to select hidden objects.

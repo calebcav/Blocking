@@ -30,8 +30,9 @@ struct BlockingCommands:Commands {
         return Button(title){workspace?.perform(action)}.disabled(workspace==nil || !enabled || !available)
     }
     private func toggle(_ title:String,_ action:WorkspaceAction,checked:Bool)->some View {
-        Toggle(title,isOn:Binding(get:{checked},set:{_ in workspace?.perform(action)}))
-            .disabled(workspace==nil || (workspace?.planning==true && action != .shootPlan))
+        let navigation=action == .floorPlan || action == .room3D || action == .shootPlan
+        return Toggle(title,isOn:Binding(get:{checked},set:{_ in workspace?.perform(action)}))
+            .disabled(workspace==nil || (workspace?.planning==true && !navigation))
     }
 
     var body:some Commands {

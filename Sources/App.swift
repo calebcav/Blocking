@@ -35,6 +35,7 @@ struct Workspace:View {
     @LocalState private var pending:Kind?
     @LocalState private var history=History()
     @LocalState private var planning=false
+    @LocalState private var planTab=ShootPlanner.Tab.board
     @LocalState private var planExporting=false
     @LocalState private var planGroup=ShotGroup.all
     @LocalState private var planSelection:UUID?
@@ -267,7 +268,7 @@ struct Workspace:View {
               let saved=try? Project.read(Data(contentsOf:url)) else {error="Could not load this example.";return}
         merge(saved);showShots=true
         if file=="Shoot-plan" {
-            planGroup = .planned
+            planGroup = .planned;planTab = .board
             setPlanner(true)
         }
         if file=="Camera-moves" {
@@ -328,8 +329,10 @@ struct Workspace:View {
         case .addKey:addKey()
         case .saveShot:remember(name,preview:true);name="";transport.live();showMoves=false;showShots=true
         case .shootPlan:setPlanner(!planning)
-        case .floorPlan:is3D=false
-        case .room3D:is3D=true
+        case .floorPlan,.room3D:
+            guard !planExporting else {return}
+            is3D=action == .room3D
+            setPlanner(false)
         case .resetView:orbit=Orbit(lit:orbit.lit)
         case .zoomIn:orbit.zoom=min(4,orbit.zoom*1.2)
         case .zoomOut:orbit.zoom=max(0.5,orbit.zoom/1.2)
@@ -337,23 +340,13 @@ struct Workspace:View {
         case .cinematic:cameraMode.wrappedValue.toggle()
         }
     }
+    private var header:WorkspaceHeader {
+        WorkspaceHeader(active:planning ? .shootPlan:(is3D ? .room3D:.floorPlan),
+                        canUndo:!history.past.isEmpty,canRedo:!history.future.isEmpty,
+                        undo:restore,perform:perform)
+    }
     var top:some View {
-        HStack(spacing:9){
-            Image(systemName:"cube.fill").font(.system(size:19,weight:.bold)).foregroundStyle(ink)
-                .frame(width:35,height:35).background(butter,in:RoundedRectangle(cornerRadius:11))
-            Text("Blocking").font(.system(size:19,weight:.bold,design:.rounded))
-            Divider().frame(height:20).padding(.horizontal,4)
-            ToolIcon(icon:"arrow.uturn.backward",title:"Undo") {restore(false)}
-                .disabled(history.past.isEmpty).keyboardShortcut("z")
-            ToolIcon(icon:"arrow.uturn.forward",title:"Redo") {restore(true)}
-                .disabled(history.future.isEmpty).keyboardShortcut("z",modifiers:[.command,.shift])
-            Spacer()
-            HStack(spacing:3){
-                Button{perform(.room3D)}label:{Label("3D room",systemImage:"cube")}.buttonStyle(StudioButton(active:is3D)).help("3D room (⌘2)")
-                Button{perform(.floorPlan)}label:{Label("Floor plan",systemImage:"square.grid.2x2")}.buttonStyle(StudioButton(active:!is3D)).help("Floor plan (⌘1)")
-                Button{perform(.editRooms)}label:{Label("Rooms",systemImage:"square.dashed")}.buttonStyle(StudioButton()).help("Draw and edit room outlines (⌘L)")
-            }.padding(4).background(shelfColor,in:RoundedRectangle(cornerRadius:13))
-            Spacer()
+        header.withActions {
             Button{perform(.saveShot)}label:{Label("Save shot",systemImage:"camera.fill")}
                 .buttonStyle(StudioButton(active:true)).help("Save shot (⌘D)")
             if let stop=exportStop {
@@ -368,7 +361,7 @@ struct Workspace:View {
                     .buttonStyle(StudioButton(bold:true)).disabled(exporting)
                     .help("Save the current camera frame as a PNG with all lights (⇧⌘E)")
             }
-        }.padding(.horizontal,20).frame(height:64)
+        }
     }
     var angles:some View {
         VStack(alignment:.leading,spacing:12){
@@ -400,6 +393,8 @@ struct Workspace:View {
             .background(StageInput(onEvent:handle).opacity(0.001))
             .overlay(alignment:.topLeading) {
                 HStack(spacing:4){
+                    Button{perform(.editRooms)}label:{Label("Rooms",systemImage:"square.dashed")}
+                        .buttonStyle(StudioButton(bold:true)).help("Draw and edit room outlines (⌘L)")
                     Button{snap.toggle()}label:{Label(snap ? "Snap 3″":"Free",systemImage:snap ? "grid":"move.3d")}
                         .buttonStyle(StudioButton(bold:snap)).help("Toggle grid snapping")
                     Button{showAngles.toggle()}label:{Label("Find angles",systemImage:"scope")}
@@ -631,8 +626,6 @@ struct Workspace:View {
                 Button{showMoves=true;showShots=false;pending=nil;expanded=false;search=0;selected=s.cam.id}label:{
                     Label("Moves",systemImage:"point.topleft.down.to.point.bottomright.curvepath")
                 }.buttonStyle(StudioButton(active:showMoves))
-                Button{setPlanner(true)}label:{Label("Shoot plan",systemImage:"rectangle.grid.2x2")}
-                    .buttonStyle(StudioButton(bold:true)).help("Organize scenes and export a storyboard (⌘3)")
                 if showShots,let shot=working,shot.setup != s {
                     Button("Update shot"){
                         if let i=project.shots.firstIndex(where:{$0.id==shot.id}) {project.shots[i].setup=s}
@@ -682,6 +675,7 @@ struct Workspace:View {
                             .buttonStyle(.plain).contextMenu{
                                 Button("Show in Shoot Plan"){
                                     setPlanner(true);planGroup = .all;planSelection=shot.id
+                                    if planTab == .kit {planTab = .board}
                                 }
                                 Button("Remove saved shot",role:.destructive){project.shots.removeAll{$0.id==shot.id}}
                             }
@@ -705,7 +699,7 @@ struct Workspace:View {
         Group {
             if planning {
                 ShootPlanner(project:$project,group:$planGroup,selected:$planSelection,exporting:$planExporting,
-                             policy:power.policy,history:history,undo:restore,back:{setPlanner(false)},open:recall)
+                             policy:power.policy,header:header,tab:$planTab,back:{setPlanner(false)},open:recall)
             } else {editor}
         }.focusedSceneValue(\.workspaceMenu,workspaceMenu)
         .onReceive(NotificationCenter.default.publisher(for:NSApplication.didBecomeActiveNotification)){_ in power.refresh()}
@@ -768,6 +762,53 @@ struct Workspace:View {
         .alert("Blocking",isPresented:Binding(get:{error != nil},set:{if !$0 {error=nil}})){
             Button("OK"){error=nil}
         }message:{Text(error ?? "")}
+    }
+}
+
+// Equal space on each side keeps the tabs in the same place when the
+// editor's camera controls change to the planner's playback controls.
+@MainActor struct WorkspaceHeader {
+    let active:WorkspaceAction
+    let canUndo:Bool,canRedo:Bool
+    let undo:(Bool)->Void
+    let perform:(WorkspaceAction)->Void
+
+    func withActions<Actions:View>(@ViewBuilder _ actions:()->Actions)->some View {
+        HStack(spacing:10) {
+            HStack(spacing:9) {
+                Image(systemName:"cube.fill").font(.system(size:19,weight:.bold)).foregroundStyle(ink)
+                    .frame(width:35,height:35).background(butter,in:RoundedRectangle(cornerRadius:11))
+                Text("Blocking").font(.system(size:19,weight:.bold,design:.rounded))
+                Divider().frame(height:20).padding(.horizontal,4)
+                ToolIcon(icon:"arrow.uturn.backward",title:"Undo"){undo(false)}
+                    .disabled(!canUndo).keyboardShortcut("z")
+                ToolIcon(icon:"arrow.uturn.forward",title:"Redo"){undo(true)}
+                    .disabled(!canRedo).keyboardShortcut("z",modifiers:[.command,.shift])
+            }.frame(maxWidth:.infinity,alignment:.leading)
+            HStack(spacing:3) {
+                tab(.floorPlan,"Floor plan","square.grid.2x2","⌘1")
+                tab(.room3D,"3D room","cube","⌘2")
+                tab(.shootPlan,"Shoot plan","movieclapper","⌘3")
+            }.padding(4).background(shelfColor,in:RoundedRectangle(cornerRadius:13))
+                .accessibilityElement(children:.contain).accessibilityLabel("Workspaces")
+            HStack(spacing:8){actions()}.fixedSize(horizontal:true,vertical:false)
+                .frame(maxWidth:.infinity,alignment:.trailing)
+        }.padding(.horizontal,18).frame(height:64)
+    }
+
+    private func tab(_ action:WorkspaceAction,_ label:String,_ icon:String,_ shortcut:String)->some View {
+        Button {
+            // Clicking the current tab stays put. The keyboard shortcut for
+            // Shoot Plan can still toggle back to the previous editor view.
+            if active != action {perform(action)}
+        } label:{
+            HStack(spacing:6) {
+                Image(systemName:icon)
+                Text(label)
+            }.fixedSize().frame(minWidth:86)
+        }.buttonStyle(StudioButton(active:active==action))
+            .accessibilityAddTraits(active==action ? .isSelected:[])
+            .help(label+" ("+shortcut+")")
     }
 }
 
