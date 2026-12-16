@@ -68,7 +68,7 @@ struct BlockingCommands:Commands {
         }
         CommandMenu("Scene") {
             item("Room Settings",.roomSettings)
-            item("Edit Rooms…",.editRooms).keyboardShortcut("l")
+            item("Edit Room Shape…",.editRooms).keyboardShortcut("l")
             Divider()
             item("Add Camera",.addCamera,enabled:workspace?.canAddCamera==true)
             item("Add Key Light",.addKey,enabled:workspace?.canAddKey==true)

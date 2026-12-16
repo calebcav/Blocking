@@ -90,7 +90,9 @@ Use the **On set** tab (⌘4) or **Show on Set** on a storyboard card. See the [
 Open **File → Open Example → Studio Loft** and [try the new Build shelf](README.md#play-with-the-studio-loft).
 
 - [x] Add 17 modeled pieces and a searchable, paginated catalog with local favorites.
+- [x] [Shape the set](README.md#draw-rooms) with six starting outlines, custom drawing, draggable walls and corners, and exact measurements.
 - [x] Preview colors and rotation, repeat placement and show alignment, support and overlap cues in both editors.
+- [x] Preview shelf drags directly in the set and keep moving models clear of walls, including rotated and stacked pieces.
 - [x] Snap furniture to walls and extend sectional sofas with matching heights and fabrics. Keep dimensions editable in feet and inches.
 - [x] Add custom sRGB colors, three patterns and four room looks. Reuse the existing surface reflection controls.
 - [x] Add door styles, open passages, window grids and a slatted room divider.

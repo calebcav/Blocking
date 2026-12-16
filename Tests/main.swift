@@ -152,7 +152,8 @@ for angle in [0.0,36,90,154,180,245,270,329] {
     solo.move(table.id,to:P(2.23,5.6),snap:true)
     check(solo.items.last!.p==P(2.25,5.5),"snap move")
     solo.move(table.id,to:P(-1,35),snap:false)
-    check(solo.items.last!.p==P(0,s.depth),"limit to floor")
+    let stop=solo.items.last!
+    check(solo.insideRoom(stop) && abs(stop.p.x-table.extent.x-0.07)<0.00001 && abs(stop.p.z+table.extent.z+0.07-s.depth)<0.00001,"rotated table stops at both walls")
 }
 var bare=Orbit()
 bare.walls=false
@@ -2000,4 +2001,296 @@ do {
     let saved=try Project.read(JSONEncoder().encode(loft))
     check(saved==loft,"modular scene round trip")
     print("\(checks) checks passed including the catalog, modular furniture, paint, patterns, posing and trim")
+}
+
+do {
+    let base=Setup()
+    var draft=RoomOutline(base)
+    check(draft.result(base)==base,"opening shape editor preserves a legacy rectangle")
+    draft.resize(width:20,depth:15)
+    check(draft.points[2]==P(20,15) && draft.result(base)?.rooms==nil,"implicit rectangle follows grid dimensions")
+    for shape in RoomShape.allCases {
+        for (width,depth,step) in [(3.0,3.0,1.0),(16.25,12.75,0.25),(80,79,1.0/12)] {
+            let p=shape.points(from:P(0,0),to:P(width,depth),step:step)
+            let zone=Zone(name:"Test",points:p)
+            let count=zone.triangles.reduce(0.0){$0+abs(Zone(name:"",points:$1).area)}
+            check(zone.simple && abs(count-abs(zone.area))<0.0001,"triangulate \(shape.rawValue) at \(width) ft")
+        }
+        var test=RoomOutline(base)
+        test.preset(shape,step:0.5)
+        let result=test.result(base)!
+        let project=Project(live:result,shots:[Shot(name:shape.rawValue,setup:result)])
+        let saved=try Project.read(JSONEncoder().encode(project))
+        check(saved==project && result.valid && result.geometry(Orbit()).allSatisfy{$0.isFinite},"render and reopen \(shape.rawValue)")
+        check(result.items.map(\.id)==base.items.map(\.id),"preserve set inventory on \(shape.rawValue)")
+    }
+    draft.preset(.ell,step:0.5)
+    let ell=draft.result(base)!
+    check(ell.withinPlan(P(3,13)) && !ell.withinPlan(P(17,13)),"L recess is empty space")
+    for view in [nil,RoomView(ell,Orbit(),CGSize(width:700,height:500))] {
+        let map=StageMap(size:CGSize(width:700,height:500),s:ell,view:view)
+        check(map.placed(.chair,map.project(P(17,13)),true)==nil && map.placed(.chair,map.project(P(3,13)),true) != nil,"same L footprint in both editors")
+    }
+    let atRecess=ell.placed(.window,at:P(12,12),snap:true)
+    check(ell.withinPlan(atRecess.p) && abs(atRecess.p.x-12)<0.2,"fixture mounts inside recessed wall")
+    let old=draft.points
+    draft.flip(horizontal:true)
+    check(!draft.result(base)!.withinPlan(P(3,13)),"mirror recess across grid")
+    draft.flip(horizontal:true)
+    check(draft.points==old,"mirror twice")
+    draft.split(0,at:P(9.5,0.08))
+    check(draft.corner==1 && draft.points[1]==P(9.5,0) && draft.problem==nil,"insert intermediate corner on wall")
+    draft.move(1,to:P(9.5,3.25))
+    check(draft.problem==nil && draft.result(base)?.withinPlan(P(9.5,1))==false,"corner makes a custom recess")
+    draft.removeCorner()
+    check(draft.points==old,"remove intermediate corner")
+    draft.begin()
+    for mark in [P(0,0),P(9,10),P(0,9),P(8,0)] {draft.append(mark)}
+    check(draft.problem != nil && !draft.close() && draft.result(base)==nil,"invalid drawing stays in the draft")
+    draft.discard()
+    check(draft.points==old && !draft.drawing,"discard restores original outline")
+    draft.begin()
+    for p in [P(0,0),P(0,12),P(6,15),P(10,12),P(10,0)] {draft.append(p)}
+    check(draft.close() && draft.rooms.count==1,"draw clockwise outline")
+    draft.split(4,at:P(5,0))
+    check(draft.points.last==P(5,0) && draft.problem==nil,"split closing wall in original drawing order")
+    draft.removeCorner()
+    draft.rename(0,"Living")
+    let savedRoom=draft.rooms[0]
+    draft.begin(adding:true)
+    for p in [P(10,0),P(20,0),P(20,12),P(10,12)] {draft.append(p)}
+    check(draft.close() && draft.rooms.count==2 && draft.rooms[0]==savedRoom,"append adjoining room")
+    draft.move(0,to:P(6,1))
+    check(draft.problem != nil && draft.result(base)==nil,"reject room overlap after editing")
+    draft.move(0,to:P(10,0))
+    draft.resize(width:17,depth:15)
+    check(draft.result(base)==nil,"grid shrink cannot silently clip an outline")
+    let beforeFlip=draft.points
+    draft.flip(horizontal:true)
+    check(draft.result(base)==nil && draft.points[0].x==20,"flipping preserves corners outside the resized grid")
+    draft.flip(horizontal:true)
+    check(draft.points==beforeFlip,"restore after flipping with smaller grid")
+    draft.resize(width:20,depth:15)
+    draft.preset(.bay,step:0.25)
+    check(draft.rooms[0]==savedRoom && draft.result(base)?.valid==true,"reshape a single room within its bounds")
+    draft.removeRoom(1);draft.removeRoom(0)
+    check(draft.implicit && draft.result(base)?.rooms==nil,"deleting final outline restores full grid")
+    draft.begin(adding:true)
+    for p in [P(0,0),P(9.25,0),P(9.25,10),P(0,10)] {draft.append(p)}
+    check(draft.close() && draft.rooms.count==1,"first drawn room replaces the implicit floor")
+    draft.begin(adding:true)
+    check(draft.snap(P(9.27,0.03),step:0.5,unit:22)==P(9.25,0),"snap to off-grid shared corner")
+    check((draft.snap(P(12.08,5.16),step:1.0/12,unit:22)-P(145.0/12,62.0/12)).length<0.00001,"one inch precision")
+    for p in [P(9.25,0),P(18,1),P(16,10),P(9.25,10)] {draft.append(p)}
+    draft.resize(width:19,depth:9)
+    check(draft.problem != nil && !draft.close(),"reject drawing outside resized grid")
+    draft.move(2,to:P(16,9));draft.move(3,to:P(9.25,9))
+    check(draft.problem != nil && !draft.close(),"drawing also checks existing rooms against the grid")
+    draft.resize(width:19,depth:10)
+    check(draft.problem==nil && draft.close() && draft.result(base)?.valid==true,"close a room with a partial shared wall")
+    let firstRoom=draft.rooms[0],lastRoom=draft.rooms[1]
+    draft.split(0,at:P(13,0.4))
+    draft.corner=nil
+    let inserted=draft.points
+    draft.removeCorner()
+    check(draft.points==inserted,"Delete without a selection leaves a finished room alone")
+    draft.corner=3
+    draft.removeCorner(at:1)
+    check(draft.rooms==[firstRoom,lastRoom] && draft.corner==nil,"right-click deletes only the targeted point and rejoins its wall")
+    draft.corner=1
+    draft.removeCorner()
+    check(draft.points.count==3 && !draft.canRemoveCorner,"selected corner deletion stops at a triangle")
+    let triangle=draft.points
+    draft.removeCorner(at:0)
+    check(draft.points==triangle && draft.result(base)?.valid==true,"a closed room needs at least three points")
+    draft.begin()
+    let line=[P(1,1),P(3,1),P(5,1),P(5,5)]
+    for p in line {draft.append(p)}
+    draft.removeCorner()
+    check(draft.points==Array(line.dropLast()),"Delete backs up one point while drawing")
+    draft.corner=1
+    draft.removeCorner()
+    check(draft.points==[line[0],line[2]] && draft.corner==nil,"a selected drawing point takes priority over the endpoint")
+    draft.removeCorner(at:0)
+    check(draft.points==[line[2]],"right-click can remove the starting point")
+    draft.removeCorner()
+    draft.removeCorner()
+    check(draft.drawing && draft.points.isEmpty && !draft.canRemoveCorner,"deleting through the start keeps drawing active")
+    draft.discard()
+    check(draft.points==triangle && draft.rooms[0]==firstRoom,"discarding an emptied drawing preserves both rooms")
+    print("\(checks) checks passed including presets, free drawing, corner editing and custom floor plans")
+}
+
+do {
+    var base=Setup()
+    base.markCamera(at:0)
+    var edit=RoomOutline(base)
+    let rect=edit.points
+    edit.selectWall(0)
+    check(edit.wall==0 && edit.corner==nil && edit.result(base)==base,"select a wall without changing the scene")
+    edit.dragWall(by:P(2.21,4),end:.b,step:0.5)
+    check(edit.points==[P(0,0),P(17,0),rect[2],rect[3]] && edit.width==17,"extend B along the wall and grow the grid")
+    edit.movingEnd = .a
+    edit.setLength(19.25)
+    check(edit.offset==P(2.25,0) && edit.width==19.25 && edit.points[1]==P(19.25,0),"extend A to the left")
+    let resized=edit.result(base)!
+    check(resized.valid && resized.cam.p==base.cam.p+edit.offset && resized.cameraMove.keys[0].p==resized.cam.p,"keep the camera path aligned when the grid grows")
+    check(resized.actor.p-resized.cam.p==base.actor.p-base.cam.p,"preserve blocking relative to the camera")
+    edit=RoomOutline(base)
+    edit.selectWall(3)
+    edit.dragWall(by:P(-2,5),end:nil,step:0.25)
+    check(edit.points==[P(0,0),P(17,0),P(17,12),P(0,12)] && edit.offset==P(2,0),"slide closing edge without adding points")
+    edit.dragWall(by:P(3,-1.5),end:.b,step:0.25)
+    check(edit.offset==P(2,1.5) && edit.selectedWall?.length==13.5 && edit.result(base)!.valid,"extend the closing wall through the first point")
+    edit.setLength(120)
+    check(edit.depth==80 && edit.maxLength==80 && edit.result(base)!.valid,"respect the maximum grid size")
+    edit=RoomOutline(base)
+    edit.preset(.octagon,step:0.5)
+    edit.selectWall(0)
+    let diagonal=edit.selectedWall!
+    edit.setLength(4.125)
+    let short=edit.selectedWall!
+    check(short.a==diagonal.a && abs(short.length-4.125)<1e-8 && abs(short.axis.dot(diagonal.axis)-1)<1e-8,"exact diagonal length preserves the angle")
+    edit.dragWall(by:short.normal*0.6,end:nil,step:0.25)
+    let slide=edit.selectedWall!
+    check(abs(slide.length-short.length)<1e-8 && abs((slide.a-short.a).dot(short.normal)-0.5)<1e-8 && edit.problem==nil,"slide a diagonal by the snapped perpendicular distance")
+    edit.split(0,at:(slide.a+slide.b)*0.5)
+    check(edit.wall==nil && edit.corner==1 && edit.points.count==9,"inserting a point leaves wall editing")
+    edit.removeCorner()
+    edit.selectWall(1)
+    edit.begin()
+    for p in [P(0,0),P(10,0),P(10,8),P(0,8)] {edit.append(p)}
+    edit.selectWall(0)
+    edit.split(0,at:P(5,0))
+    check(edit.drawing && edit.corner==1 && edit.points[1]==P(5,0),"insert within a drawn segment instead of appending")
+    edit.removeCorner()
+    edit.selectWall(1)
+    edit.dragWall(by:P(20,0),end:nil,step:0.25)
+    check(edit.points[1]==P(15,0) && edit.points[2]==P(15,8) && edit.width==15,"keep unfinished wall edits in the drawing grid")
+    edit.discard()
+    check(edit.wall==nil && edit.points.count==8 && edit.problem==nil,"discard unfinished wall edits")
+    print("\(checks) checks passed including wall selection, length, movement and grid expansion")
+}
+
+do {
+    var room=Setup()
+    room.items=Array(room.items.prefix(3))
+    let chair=Item(.chair,3,6)
+    var divider=Item(.wall,7.5,6,90)
+    divider.w=10;divider.d=0.3
+    room.items+=[divider,chair]
+    room.move(chair.id,to:P(12,8),snap:false)
+    let slide=room.items.last!
+    check(abs(slide.p.x-(7.5-0.15-chair.w/2))<1e-6 && slide.p.z==8,"fast drag slides along divider instead of crossing it")
+    room.move(chair.id,to:P(11,4),snap:true)
+    check(room.items.last!.p==P(slide.p.x,4) && room.insideRoom(room.items.last!),"snap cannot push the chair into the divider")
+    room.move(chair.id,to:P(2,2),snap:false)
+    check(room.items.last!.p==P(2,2),"chair moves back away from contact")
+    var entrance=Item(.door,7.5,6,90)
+    entrance.doorStyle = .passage
+    room.items.insert(entrance,at:3)
+    room.move(chair.id,to:P(4,6),snap:false)
+    room.move(chair.id,to:P(12,6),snap:false)
+    check(room.items.last!.p==P(12,6),"drag through an open passage when the footprint fits")
+    room.items[3].doorStyle = .panels
+    room.move(chair.id,to:P(4,6),snap:false)
+    check(room.items.last!.p.x>8,"closed door blocks the same move")
+
+    for snap in [true,false] {
+        var draft=RoomOutline(Setup())
+        draft.preset(.ell,step:0.5)
+        var shape=draft.result(Setup())!
+        shape.items.append(Item(.table,4,9,32))
+        let table=shape.items.last!
+        shape.move(table.id,to:P(14,10),snap:snap)
+        let result=shape.items.last!
+        check(shape.insideRoom(result) && result.p.x+result.extent.x<=9.00001,"rotated table respects concave cutout")
+        for view in [nil,RoomView(shape,Orbit(),CGSize(width:800,height:600))] {
+            let map=StageMap(size:CGSize(width:800,height:600),s:shape,view:view)
+            let placed=map.placed(.chair,map.project(P(8.96,9)),snap)
+            check(placed.map{shape.insideRoom($0) && $0.p.x<8.2}==true,"shelf drag resolves against cutout in both editors")
+        }
+    }
+    var bay=RoomOutline(Setup())
+    bay.preset(.octagon,step:0.5)
+    var set=bay.result(Setup())!
+    let diagonal=Item(.chair,7,6,-32)
+    set.items.append(diagonal)
+    set.move(diagonal.id,to:P(0,0),snap:false)
+    check(set.insideRoom(set.items.last!) && set.items.last!.p.x<5 && set.items.last!.p.z<4,"rotated chair contacts angled wall")
+    var pair=Setup()
+    pair.rooms=[Zone(name:"A",points:[P(0,0),P(7,0),P(7,12),P(0,12)]),
+                Zone(name:"B",points:[P(7,0),P(15,0),P(15,12),P(7,12)])]
+    check(!pair.insideRoom(Item(.sofa,7,5)),"shared wall blocks a footprint with all corners on valid floors")
+    pair.items.append(chair)
+    pair.move(chair.id,to:P(13,6),snap:false)
+    check(pair.items.last!.p.x+chair.w/2<7 && pair.insideRoom(pair.items.last!),"cannot tunnel between adjacent rooms")
+    var tiny=Setup()
+    tiny.width=3;tiny.depth=3
+    let small=StageMap(size:CGSize(width:400,height:400),s:tiny,view:nil)
+    check(small.placed(.sofa,small.project(P(1.5,1.5)),true)==nil,"reject impossible shelf drops")
+    var actor=Setup()
+    actor.storedPose = .prone
+    actor.move(actor.actor.id,to:P(4,0),snap:true)
+    check(actor.insideRoom(actor.actor) && actor.actor.p.z>=actor.actor.h/2,"prone actor keeps full length inside")
+    for gear in [actor.cam]+actor.keys {
+        actor.move(gear.id,to:P(15,12),snap:false)
+        check(actor.insideRoom(actor.items.first{$0.id==gear.id}!),"gear stays within room")
+    }
+    var carried=Setup()
+    carried.items=Array(carried.items.prefix(3))
+    let desk=Item(.desk,5,7)
+    carried.items.append(desk)
+    let speaker=carried.placed(.speaker,at:P(5.95,7),snap:false)
+    check(speaker.parent==desk.id,"overhanging speaker attaches to desk")
+    carried.items.append(speaker)
+    let prior=carried
+    carried.move(desk.id,to:P(15,6),snap:false)
+    carried.settle(from:prior)
+    let movedDesk=carried.items[3],movedSpeaker=carried.items[4]
+    check(carried.insideRoom(movedSpeaker) && movedDesk.p.x>12 && abs((movedSpeaker.p-movedDesk.p).x-0.95)<1e-6,"overhanging speaker limits the desk drag")
+    var seated=Setup()
+    seated.items=Array(seated.items.prefix(3))
+    seated.items.append(chair)
+    seated.pose = .sitting;seated.faceCamera=false
+    seated.items[seated.actorIndex].p=chair.p
+    let beforeSeat=seated
+    seated.move(chair.id,to:P(4,12),snap:false)
+    seated.settle(from:beforeSeat)
+    check(seated.actor.p.z>8 && seated.insideRoom(seated.actor) && seated.support?.id==chair.id,"seated body stops the chair short of the wall")
+    print("\(checks) checks passed including swept wall contact, passages and shelf placement")
+}
+
+do {
+    var layout=RoomOutline(Setup())
+    layout.preset(.ell,step:0.5)
+    let scene=layout.result(Setup())!
+    let size=CGSize(width:900,height:640)
+    var brush=BuildBrush()
+    brush.rotate();brush.finish = .slate
+    for view in [nil,RoomView(scene,Orbit(),size)] {
+        let map=StageMap(size:size,s:scene,view:view)
+        let valid=map.preview(.chair,map.project(P(4,6)),true,brush:brush)
+        check(valid.placed != nil,"valid model can be placed")
+        let outside=P(12.13,9.21)
+        let cutout=map.preview(.chair,map.project(outside),true,brush:brush,previous:valid)
+        check(!cutout.allowed && cutout.placed==nil && (cutout.item.p-outside).length<0.0001,"cutout keeps the model at the cursor without snapping or permitting a drop")
+        check(cutout.item.id==valid.item.id && cutout.item.finish == .slate && cutout.item.yaw==90,"blocked preview preserves identity, finish and orientation")
+        let point=CGPoint(x:-50,y:size.height+130)
+        let beyond=map.preview(.chair,point,false,brush:brush,previous:cutout)
+        check(beyond.item.id==valid.item.id && beyond.placed==nil && (beyond.item.p-map.world(point)).length<0.0001,"model follows the pointer beyond the clipped stage")
+        let again=map.preview(.chair,map.project(P(4,6)),true,brush:brush,previous:beyond)
+        check(again==valid,"return to a valid spot restores placement")
+    }
+    let plan=StageMap(size:size,s:scene,view:nil)
+    for kind in Kind.allCases where kind != .actor && kind != .custom {
+        let blocked=plan.preview(kind,plan.project(P(12,10)),true)
+        check(!blocked.allowed && blocked.item.kind==kind,"all shelf pieces show blocked state in floor cutout "+kind.rawValue)
+        let preview=blocked.item.floatingModel(orbit:Orbit(yaw:143,elevation:30,walls:false),scale:14)
+        let data=preview.image.dataProvider!.data! as Data
+        check(data.contains(255) && data.contains(0),"isolated model remains visible at rear of room "+kind.rawValue)
+    }
+    let rect=StageMap(size:size,s:Setup(),view:nil)
+    check(!rect.preview(.chair,rect.project(P(-0.02,3)),true).allowed,"drop just outside floor is blocked")
+    print("\(checks) checks passed including blocked model previews in both editors")
 }

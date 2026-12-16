@@ -7,6 +7,7 @@ struct LengthField:View {
     @Binding var value:Double
     let limits:ClosedRange<Double>
     var previewValid:Binding<Bool>?
+    var onEndEditing:(()->Void)?
     @LocalState private var draft:String?
     @LocalState private var original:Double?
     @FocusState private var focused:Bool
@@ -18,7 +19,7 @@ struct LengthField:View {
     private func edit(_ text:String) {
         if original==nil {original=value}
         draft=text
-        // The Rooms sheet previews the grid locally until Apply layout.
+        // The Room shape sheet previews distances locally until Apply layout.
         if let previewValid {
             let length=measurement(text)
             previewValid.wrappedValue=length != nil
@@ -48,10 +49,12 @@ struct LengthField:View {
             .onSubmit {
                 if valid {finish();focused=false} else {NSSound.beep()}
             }
-            .onChange(of:focused){if !focused {finish()}}
+            .onChange(of:focused){if !focused {finish();onEndEditing?()}}
             .onChange(of:value) {
                 // A stepper, slider or undo can supersede a pending edit.
-                if let draft,measurement(draft) != value {
+                // Lengths measured from diagonal endpoints can differ by a
+                // rounding error from the number currently being typed.
+                if let draft,measurement(draft).map({abs($0-value)>1e-8}) ?? true {
                     self.draft=nil
                     original=nil
                     previewValid?.wrappedValue=true
@@ -71,6 +74,7 @@ struct Inspector:View {
     @Binding var s:Setup
     @Binding var selection:UUID?
     @Binding var cinema:Bool
+    var editShape:(()->Void)?
     @LocalState private var sectionType=Kind.section
     var index:Int? {s.items.firstIndex{$0.id==selection}}
     func slider(_ title:String,_ v:Binding<Double>,_ range:ClosedRange<Double>,_ step:Double=1.0/12,_ unit:String="ft")->some View {
@@ -151,7 +155,13 @@ struct Inspector:View {
     }
     var room:some View {
         VStack(alignment:.leading,spacing:12){
-            Label("Room",systemImage:"square.3.layers.3d").font(.system(size:18,weight:.bold,design:.rounded))
+            HStack {
+                Label("Room",systemImage:"square.3.layers.3d").font(.system(size:18,weight:.bold,design:.rounded))
+                Spacer()
+                if let editShape {
+                    Button(action:editShape){Label("Edit shape",systemImage:"pentagon")}.buttonStyle(StudioButton(bold:true))
+                }
+            }
             LabelCap("Room looks")
             HStack(spacing:6) {
                 ForEach(RoomLook.allCases,id:\.self){look in
@@ -176,7 +186,7 @@ struct Inspector:View {
             LabelCap("Dimensions")
             if s.customPlan {
                 Text("\(s.zones.count) rooms  ·  "+LengthInput.display(s.width)+" × "+LengthInput.display(s.depth)).foregroundStyle(soft)
-                Text("Use Rooms above the stage to edit the layout.").font(.caption)
+                Text("Use Edit shape to move corners or add rooms.").font(.caption)
             } else {
                 field("Width",$s.width,3...80)
                 field("Depth",$s.depth,3...80)

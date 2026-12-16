@@ -186,12 +186,6 @@ extension Item {
 }
 
 extension Setup {
-    func insideRoom(_ o:Item)->Bool {
-        for x in [-0.499,0.499] {for z in [-0.499,0.499] {
-            if !withinPlan(o.p+P(x*o.w,z*o.d).rotate(o.yaw*rad)) {return false}
-        }}
-        return true
-    }
     func obstruction(for o:Item)->Item? {
         items.first{$0.id != o.id && ($0.kind.floorPiece || $0.kind == .wall) && o.overlaps($0)}
     }
@@ -222,7 +216,7 @@ extension Setup {
         for edge in shell {
             let n=edge.normal
             guard abs(sin(2*(edge.angle-o.yaw*rad)))<0.001 else {continue}
-            let offset=o.span(on:n)
+            let offset=o.span(on:n)+0.07
             let distance=(o.p-edge.a).dot(n)
             if abs(distance-offset)<0.32 {
                 suggest(edge.closest(o.p,margin:o.span(on:edge.axis))+n*offset,false)

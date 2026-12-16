@@ -111,19 +111,49 @@ extension RoomView {
     }
 }
 
+extension Setup {
+    // Render just the last item's geometry. A model outside the floor must
+    // remain visible even behind the back wall or beyond the clipped stage.
+    fileprivate func isolatedRows(_ orbit:Orbit)->[Float] {
+        let geometry=geometry(orbit)
+        var rows=[Float]()
+        for i in stride(from:0,to:geometry.count,by:shapeStride) where geometry[i+13]==Float(items.count-1) {
+            rows.append(contentsOf:geometry[i..<i+shapeStride])
+        }
+        return rows
+    }
+}
+
+extension Item {
+    func floatingModel(orbit:Orbit,scale:Double)->(image:CGImage,size:CGSize,lift:Double) {
+        var studio=Setup(),object=self,angle=orbit
+        angle.pan = .zero;angle.walls=true;angle.lit=false
+        object.p=P(studio.width/2,studio.depth/2)
+        if object.hangs {object.yaw=angle.yaw}
+        studio.items=Array(studio.items.prefix(3))+[object]
+        if kind.aimable {studio.items[studio.actorIndex].p=object.p+P(0,4)}
+        let radius=kind == .key ? fixture.radius:0
+        let span=max(hypot(w,d),radius*2+1)
+        let height=h+radius
+        let size=CGSize(width:(span+0.6)*scale,height:(height*angle.cosine+span*angle.sine+0.6)*scale)
+        var view=RoomView(studio,angle,size)
+        view.scale=scale
+        view.centerY=height/2
+        if hangs && kind != .door {view.centerY=wallMounted ? studio.elevation(object)+h/2:studio.windowY(object)}
+        let input=studio.roomInput(view,selection:nil,resolution:min(2,640/max(size.width,size.height)),
+                                   rows:studio.isolatedRows(angle))
+        return (studio.makeImage(input.cpu(1),input.width,input.height),size,hangs && kind != .door ? 0:height*angle.cosine/2*scale)
+    }
+}
+
 extension Kind {
-    // Isolate one prop using the same mesh data as the editor.
     func thumbnail()->CGImage {
         var s=Setup()
         let o=Item(self,s.width/2,s.depth/2)
         s.items=Array(s.items.prefix(3))+[o]
         if self == .key {s.items[s.actorIndex].p=o.p+P(0,4)}
         let orbit=Orbit(yaw:27,elevation:24,walls:true)
-        let geometry=s.geometry(orbit)
-        var rows=[Float]()
-        for i in stride(from:0,to:geometry.count,by:shapeStride) where geometry[i+13]==3 {
-            rows.append(contentsOf:geometry[i..<i+shapeStride])
-        }
+        let rows=s.isolatedRows(orbit)
         let size=CGSize(width:176,height:120)
         var view=RoomView(s,orbit,size)
         view.centerY=o.hangs && self != .door ? 5.1:o.h/2
@@ -157,6 +187,12 @@ struct HeightDrag {
 }
 
 // Shared projection for the 2D and 3D placement tools.
+struct PlacementPreview:Equatable {
+    var item:Item
+    let allowed:Bool
+    var placed:Item? {allowed ? item:nil}
+}
+
 struct StageMap {
     let size:CGSize
     let s:Setup
@@ -217,7 +253,19 @@ struct StageMap {
         }
         return closest
     }
+    // A blocked model follows the pointer without changing the room or being
+    // pulled back to the nearest wall. Only a valid placement enters the scene.
+    func preview(_ k:Kind,_ point:CGPoint,_ snap:Bool,brush:BuildBrush=BuildBrush(),previous:PlacementPreview?=nil)->PlacementPreview {
+        let candidate=CGRect(origin:.zero,size:size).contains(point) ? placed(k,point,snap,brush:brush):nil
+        var item=candidate ?? s.buildItem(k,at:world(point),snap:false,brush:brush)
+        if let prior=previous?.item,prior.kind==k {
+            item.id=prior.id
+            if candidate==nil && (item.hangs || k == .mirror) {item.yaw=prior.yaw}
+        }
+        return PlacementPreview(item:item,allowed:candidate != nil)
+    }
     func placed(_ k:Kind,_ point:CGPoint,_ snap:Bool,brush:BuildBrush=BuildBrush())->Item? {
+        if view==nil && !s.zones.contains(where:{$0.contains(world(point))}) {return nil}
         if k == .wallTV {
             var panel=Item(k,0,0)
             panel.finish=brush.finish
@@ -250,8 +298,9 @@ struct StageMap {
             }
             if best>max(38,v.scale*3.5){return nil}
         }
-        guard s.contains(p,-0.05),s.withinPlan(p) || k == .door || k == .art || k == .window else {return nil}
-        return s.placed(k,at:p,snap:snap,brush:brush)
+        guard s.contains(p,-0.0001),s.withinPlan(p) || k == .door || k == .art || k == .window else {return nil}
+        let item=s.placed(k,at:p,snap:snap,brush:brush)
+        return item.hangs || s.insideRoom(item) ? item:nil
     }
 }
 

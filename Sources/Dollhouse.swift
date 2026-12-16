@@ -59,8 +59,12 @@ struct Dollhouse:View {
         case move(Item,Double,RoomView)
         case candidate
     }
-    @LocalState private var ghost:Item?
+    @LocalState private var ghost:PlacementPreview?
     @LocalState private var drag:Drag?
+    private var movingModel:Bool {
+        if case .move=drag {return true}
+        return false
+    }
     private var roomScene:Setup {
         var copy=scene
         copy.lens=nil
@@ -72,7 +76,7 @@ struct Dollhouse:View {
     }
     private var displayed:Setup {
         var copy=roomScene
-        if let ghost,ghost.kind==pending {copy.items.append(ghost)}
+        if let item=ghost?.placed {copy.items.append(item)}
         return copy
     }
     @LocalState private var yawStart:Double?
@@ -166,7 +170,7 @@ struct Dollhouse:View {
         GeometryReader { proxy in
             let size=CGSize(width:proxy.size.width,height:max(1,proxy.size.height-42))
             let view=RoomView(scene,orbit,size)
-            let frame=RoomFrame(mode:mode,adaptive:adaptive,scene:displayed,view:view,selection:pending==nil ? selection:ghost?.id)
+            let frame=RoomFrame(mode:mode,adaptive:adaptive,scene:displayed,view:view,selection:ghost?.placed?.id ?? (pending==nil ? selection:nil))
             let points=search>0 ? positions:[]
             ZStack {
                 LiveRoom(frame:frame,failed:failed,measured:measured)
@@ -201,7 +205,8 @@ struct Dollhouse:View {
                 if zoomStart==nil {zoomStart=orbit.zoom}
                 orbit.zoom=bound((zoomStart ?? 1)*v.magnification,0.5,4)
             }.onEnded{_ in zoomStart=nil})
-            .modifier(StageTools(scene:$scene,selection:$selection,pending:$pending,brush:brush,map:StageMap(size:size,s:scene,view:view),snap:snap,ghost:$ghost))
+            .modifier(StageTools(scene:$scene,selection:$selection,pending:$pending,brush:brush,
+                                 map:StageMap(size:size,s:scene,view:view),snap:snap,ghost:$ghost,movingModel:movingModel))
         }
         // Orbiting only reprojects the dots. A placement search is needed
         // when the filming setup or the requested frame width changes.

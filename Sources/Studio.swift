@@ -102,12 +102,130 @@ extension Kind {
     var catalogName:String {self == .key ? "Key light":self == .camera ? "R6 tripod":rawValue}
 }
 
+// The shelf and the stage share window coordinates. No pasteboard session or
+// thumbnail follows the mouse. Only the release can modify the project.
+@MainActor final class ShelfDrag:ObservableObject {
+    struct Sample:Equatable {
+        let kind:Kind
+        let point:CGPoint
+        var released=false
+
+        func local(in rect:CGRect)->CGPoint {
+            return CGPoint(x:point.x-rect.minX,y:point.y-rect.minY)
+        }
+    }
+    @Published private(set) var sample:Sample?
+    private var cancelled=false
+    private var grabbing=false
+    func grip(_ active:Bool) {
+        if active {
+            if !grabbing {NSCursor.closedHand.push()}
+            else {NSCursor.closedHand.set()}
+        } else if grabbing {NSCursor.pop()}
+        grabbing=active
+    }
+    func move(_ kind:Kind,_ point:CGPoint) {
+        guard !cancelled else {return}
+        grip(true)
+        sample=Sample(kind:kind,point:point)
+    }
+    func release(_ point:CGPoint) {
+        defer {cancelled=false}
+        guard let sample,!sample.released else {return}
+        grip(false)
+        self.sample=Sample(kind:sample.kind,point:point,released:true)
+    }
+    func cancel(untilRelease:Bool=false) {
+        grip(false)
+        cancelled=untilRelease && sample != nil
+        sample=nil
+    }
+}
+
+// Draw blocked placements above the whole editor, outside the stage's clip.
+// The preference carries window coordinates from the active stage only.
+struct BlockedDrop:PreferenceKey,Equatable {
+    let item:Item
+    let point:CGPoint
+    let orbit:Orbit?
+    let scale:Double
+    static var defaultValue:BlockedDrop? {nil}
+    static func reduce(value:inout BlockedDrop?,nextValue:()->BlockedDrop?) {
+        if let next=nextValue() {value=next}
+    }
+}
+
+private let blockedRed=Color(hex:0xFF8078)
+
+private struct FloatingModel:View,Equatable {
+    let item:Item
+    let orbit:Orbit
+    let scale:Double
+    var body:some View {
+        let model=item.floatingModel(orbit:orbit,scale:scale)
+        Image(decorative:model.image,scale:1).resizable()
+            .frame(width:model.size.width,height:model.size.height)
+            .shadow(color:.black.opacity(0.45),radius:5,y:3)
+            .offset(y:-model.lift).opacity(0.91)
+    }
+}
+
+struct BlockedDropView:View {
+    let drop:BlockedDrop
+    // Keep the model's local coordinates stable so only its position changes
+    // with the pointer, without rendering a fresh mesh for every mouse event.
+    private var model:Item {
+        var item=drop.item
+        item.p=P(0,0)
+        return item
+    }
+    var body:some View {
+        GeometryReader {proxy in
+            let frame=proxy.frame(in:.global)
+            let at=CGPoint(x:drop.point.x-frame.minX,y:drop.point.y-frame.minY)
+            let item=drop.item
+            Canvas {ctx,_ in
+                if drop.orbit==nil {
+                    if item.kind.rig || item.kind.person {
+                        ctx.fill(Path(ellipseIn:CGRect(x:at.x-13,y:at.y-13,width:26,height:26)),with:.color(item.kind.color))
+                        ctx.draw(Text(Image(systemName:item.kind.symbol)).foregroundColor(ink),at:at)
+                    } else {
+                        item.drawPlan(in:ctx,at:at,unit:drop.scale,chosen:false)
+                    }
+                }
+                var outline=Path()
+                for (i,sign) in [P(-1,-1),P(1,-1),P(1,1),P(-1,1)].enumerated() {
+                    let v=P(sign.x*item.w/2,sign.z*item.d/2).rotate(item.yaw*rad)
+                    let q=drop.orbit.map{P(v.dot($0.right),v.dot($0.direction)*$0.sine)} ?? v
+                    let p=CGPoint(x:at.x+q.x*drop.scale,y:at.y+q.z*drop.scale)
+                    if i==0 {outline.move(to:p)} else {outline.addLine(to:p)}
+                }
+                outline.closeSubpath()
+                ctx.fill(outline,with:.color(blockedRed.opacity(0.26)))
+                ctx.stroke(outline,with:.color(blockedRed),style:StrokeStyle(lineWidth:2,lineJoin:.round,dash:[6,3]))
+            }
+            if let orbit=drop.orbit {
+                FloatingModel(item:model,orbit:orbit,scale:drop.scale).equatable().position(at)
+            }
+            let below=at.y+min(90,max(32,item.extent.z*drop.scale+21))
+            Label("Can’t place here",systemImage:"nosign")
+                .font(.system(size:12,weight:.bold,design:.rounded)).foregroundStyle(blockedRed)
+                .padding(.vertical,7).padding(.horizontal,11).background(ink,in:Capsule())
+                .overlay(Capsule().stroke(blockedRed.opacity(0.8),lineWidth:1.2))
+                .shadow(color:.black.opacity(0.32),radius:5,y:3).fixedSize()
+                .position(x:bound(at.x,82,frame.width-82),y:bound(below>frame.height-22 ? at.y-35:below,22,frame.height-22))
+        }
+    }
+}
+
 struct PropTile:View {
     let kind:Kind
     let active:Bool
     let favorite:Bool
     let star:()->Void
     let choose:()->Void
+    @EnvironmentObject private var shelf:ShelfDrag
+    @GestureState private var dragging=false
     @LocalState private var hover=false
     var body:some View {
         let accent=active ? butter:kind.module ? mint:aqua
@@ -127,7 +245,11 @@ struct PropTile:View {
                 .contentShape(Rectangle())
             }.buttonStyle(.plain)
                 .accessibilityAddTraits(active ? .isSelected:[])
-                .draggable("BlockingProp/"+kind.rawValue){Image(decorative:Library.image(kind),scale:2)}
+                .highPriorityGesture(DragGesture(minimumDistance:4,coordinateSpace:.global)
+                    .updating($dragging){_,active,_ in active=true}
+                    .onChanged{shelf.move(kind,$0.location)}
+                    .onEnded{shelf.release($0.location)})
+                .onChange(of:dragging){if !dragging,shelf.sample?.released != true {shelf.cancel()}}
                 .contextMenu {Button(favorite ? "Remove from Favorites":"Add to Favorites",action:star)}
             if kind.module {
                 Image(systemName:"link").font(.system(size:10,weight:.bold)).foregroundStyle(mint)
@@ -245,19 +367,22 @@ struct Palette:View {
 }
 
 struct StageTools:ViewModifier {
+    @EnvironmentObject private var shelf:ShelfDrag
     @Binding var scene:Setup
     @Binding var selection:UUID?
     @Binding var pending:Kind?
     let brush:BuildBrush
     let map:StageMap
     let snap:Bool
-    var ghost:Binding<Item?>?=nil
+    var ghost:Binding<PlacementPreview?>?=nil
+    var movingModel=false
     @LocalState private var hover:CGPoint?
     @LocalState private var turning=false
     @LocalState private var lifting:HeightDrag?
     func place(_ k:Kind,at location:CGPoint,dragged:Bool=false)->Bool{
         let paint=dragged && pending != k ? BuildBrush():brush
-        guard Library.props.contains(k),scene.items.count<180,let prop=map.placed(k,location,snap,brush:paint) else{return false}
+        guard Library.props.contains(k),scene.items.count<180,
+              let prop=map.preview(k,location,snap,brush:paint).placed else{return false}
         ghost?.wrappedValue=nil
         if k == .camera {selection=scene.addCamera(at:prop.p)}
         else {
@@ -347,42 +472,54 @@ struct StageTools:ViewModifier {
         if snap,scene.snappedFurniture(o).joined {return ("Edges aligned",mint)}
         return nil
     }
-    private func preview(_ kind:Kind,_ point:CGPoint) {
+    private func preview(_ kind:Kind,_ point:CGPoint,dragged:Bool=false) {
         guard let ghost else {return}
-        var item=map.placed(kind,point,snap,brush:brush)
-        if let id=ghost.wrappedValue?.id {item?.id=id}
-        if ghost.wrappedValue != item {ghost.wrappedValue=item}
+        let paint=dragged && pending != kind ? BuildBrush():brush
+        let next=map.preview(kind,point,snap,brush:paint,previous:ghost.wrappedValue)
+        if ghost.wrappedValue != next {ghost.wrappedValue=next}
+    }
+    func receive(_ sample:ShelfDrag.Sample?,in rect:CGRect) {
+        guard let sample else {
+            hover=nil;ghost?.wrappedValue=nil
+            return
+        }
+        let point=sample.local(in:rect)
+        if sample.released {
+            hover=nil;ghost?.wrappedValue=nil
+            if rect.contains(sample.point) {_=place(sample.kind,at:point,dragged:true)}
+        } else {
+            hover=point
+            preview(sample.kind,point,dragged:true)
+        }
+    }
+    @ViewBuilder private func footprint(_ o:Item,_ hover:CGPoint)->some View {
+        let cue=feedback(o)
+        let tint=cue?.1 ?? butter
+        Canvas {ctx,_ in
+            var path=Path()
+            let h=o.wallMounted ? scene.elevation(o)+o.h/2:(o.hangs && o.kind != .door ? scene.windowY(o):scene.elevation(o)+0.04)
+            for (i,p) in [P(-1,-1),P(1,-1),P(1,1),P(-1,1)].enumerated() {
+                let corner=map.project(o.p+P(p.x*o.w/2,p.z*o.d/2).rotate(o.yaw*rad),h)
+                if i==0 {path.move(to:corner)} else {path.addLine(to:corner)}
+            }
+            path.closeSubpath()
+            ctx.fill(path,with:.color(tint.opacity(0.26)))
+            ctx.stroke(path,with:.color(tint),lineWidth:2)
+        }
+        if let (message,color)=cue {
+            Text(message).font(.caption.bold()).foregroundStyle(color)
+                .padding(.horizontal,10).padding(.vertical,6).background(ink,in:Capsule())
+                .position(x:bound(hover.x,80,map.size.width-80),y:bound(hover.y+32,18,map.size.height-58))
+                .allowsHitTesting(false)
+        }
     }
     func body(content:Content)->some View {
         content.overlay {
-            if let k=pending {
-                Color.clear.contentShape(Rectangle()).overlay {
-                    if let hover,let o=map.placed(k,hover,snap,brush:brush) {
-                        let cue=feedback(o)
-                        let tint=cue?.1 ?? butter
-                        Canvas {ctx,_ in
-                            var path=Path()
-                            let h=o.wallMounted ? scene.elevation(o)+o.h/2:(o.hangs && o.kind != .door ? scene.windowY(o):scene.elevation(o)+0.04)
-                            for (i,p) in [P(-1,-1),P(1,-1),P(1,1),P(-1,1)].enumerated() {
-                                let corner=map.project(o.p+P(p.x*o.w/2,p.z*o.d/2).rotate(o.yaw*rad),h)
-                                if i==0 {path.move(to:corner)} else {path.addLine(to:corner)}
-                            }
-                            path.closeSubpath()
-                            ctx.fill(path,with:.color(tint.opacity(0.26)))
-                            ctx.stroke(path,with:.color(tint),lineWidth:2)
-                        }
-                        if ghost==nil {
-                            Image(decorative:Library.image(k),scale:2).opacity(0.87)
-                                .position(map.project(o.p,o.hangs ? 5.1:o.h/2))
-                        }
-                        if let (message,color)=cue {
-                            Text(message).font(.caption.bold()).foregroundStyle(color)
-                                .padding(.horizontal,10).padding(.vertical,6).background(ink,in:Capsule())
-                                .position(x:bound(hover.x,80,map.size.width-80),y:bound(hover.y+32,18,map.size.height-58))
-                                .allowsHitTesting(false)
-                        }
-                    }
-                }.onContinuousHover{phase in
+            if let hover,let item=ghost?.wrappedValue?.placed {
+                footprint(item,hover).allowsHitTesting(false)
+            }
+            if shelf.sample==nil,let k=pending {
+                Color.clear.contentShape(Rectangle()).onContinuousHover{phase in
                     if case .active(let point)=phase {
                         hover=point
                         preview(k,point)
@@ -390,7 +527,7 @@ struct StageTools:ViewModifier {
                 }.onTapGesture{location in _=place(k,at:location)}
                     .onChange(of:brush){if let hover {preview(k,hover)}}
                     .onChange(of:snap){if let hover {preview(k,hover)}}
-            } else if let obj=scene.items.first(where:{$0.id==selection}) {
+            } else if shelf.sample==nil,let obj=scene.items.first(where:{$0.id==selection}) {
                 if obj.kind.heightRange != nil,let view=map.view {
                     heightHandle(obj,view)
                 }
@@ -399,11 +536,22 @@ struct StageTools:ViewModifier {
                 }
             }
         }.onChange(of:pending){hover=nil;ghost?.wrappedValue=nil}
-        .dropDestination(for:String.self){values,p in
-            guard let name=values.first, name.hasPrefix("BlockingProp/"),
-                  let k=Kind(rawValue:String(name.dropFirst("BlockingProp/".count))) else{return false}
-            return place(k,at:p,dragged:true)
+        .onChange(of:movingModel){shelf.grip(movingModel)}
+        .background {
+            GeometryReader {proxy in
+                let frame=proxy.frame(in:.global)
+                if let hover,let sample=ghost?.wrappedValue,!sample.allowed {
+                    let at=CGPoint(x:frame.minX+hover.x,y:frame.minY+hover.y)
+                    Color.clear.preference(key:BlockedDrop.self,value:BlockedDrop(item:sample.item,point:at,
+                                           orbit:map.view?.orbit,scale:map.view?.scale ?? map.unit))
+                }
+                Color.clear.onChange(of:shelf.sample){_,sample in
+                    receive(sample,in:frame)
+                    if sample?.released==true {shelf.cancel()}
+                }
+            }
         }
+        .onDisappear{shelf.cancel()}
     }
 }
 

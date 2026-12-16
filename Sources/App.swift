@@ -33,6 +33,7 @@ struct Workspace:View {
     @LocalState private var editingLayout=false
     @LocalState private var category=Library.Group.furniture
     @LocalState private var pending:Kind?
+    @LocalState private var shelfDrag=ShelfDrag()
     @LocalState private var brush=BuildBrush()
     @LocalState private var catalogQuery=""
     @AppStorage("blocking.buildFavorites") private var starred=""
@@ -431,8 +432,8 @@ struct Workspace:View {
             .background(StageInput(onEvent:handle).opacity(0.001))
             .overlay(alignment:.topLeading) {
                 HStack(spacing:4){
-                    Button{perform(.editRooms)}label:{Label("Rooms",systemImage:"square.dashed")}
-                        .buttonStyle(StudioButton(bold:true)).help("Draw and edit room outlines (⌘L)")
+                    Button{perform(.editRooms)}label:{Label("Room shape",systemImage:"pentagon")}
+                        .buttonStyle(StudioButton(bold:true)).help("Draw a custom set or choose a room shape (⌘L)")
                     Button{snap.toggle()}label:{Label(snap ? "Snap 3″":"Free",systemImage:snap ? "grid":"move.3d")}
                         .buttonStyle(StudioButton(bold:snap)).help("Toggle grid snapping")
                     Button{showAngles.toggle()}label:{Label("Find angles",systemImage:"scope")}
@@ -632,7 +633,7 @@ struct Workspace:View {
                     }
                     shortcut(s.actor)
                 }.padding(5).background(ink,in:RoundedRectangle(cornerRadius:13)).padding(10)
-                Inspector(s:stage,selection:selection,cinema:cameraMode)
+                Inspector(s:stage,selection:selection,cinema:cameraMode,editShape:{perform(.editRooms)})
             }.background(panel,in:RoundedRectangle(cornerRadius:17)).clipShape(RoundedRectangle(cornerRadius:17))
         }.frame(width:308)
     }
@@ -759,7 +760,12 @@ struct Workspace:View {
             }.padding(.horizontal,15)
             dock.padding(15)
         }.background(ink)
-        .onExitCommand{pending=nil;search=0}
+        .overlayPreferenceValue(BlockedDrop.self){blocked in
+            if let blocked {BlockedDropView(drop:blocked).allowsHitTesting(false)}
+        }
+        .environmentObject(shelfDrag)
+        .onExitCommand{shelfDrag.cancel(untilRelease:true);pending=nil;search=0}
+        .onReceive(NotificationCenter.default.publisher(for:NSApplication.didResignActiveNotification)){_ in shelfDrag.cancel()}
     }
     var body:some View {
         Group {

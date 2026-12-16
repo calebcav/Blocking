@@ -260,18 +260,27 @@ Choose **File → Open Example → TV and Lamp**. The [example project](Examples
 
 ### Draw rooms
 
-1. Choose **Rooms** beside **Snap** at the upper left of either editor (⌘L). Enter the apartment width and depth in feet and inches. Use the arrows beside each field for one-inch adjustments. The maximum size is 80′ × 80′.
-2. Click the corners of your first room in order. The grid is one foot with a choice of 1, 3, 6 or 12 inches for snapping. Drag a gold point to adjust it. Click the first point or choose **Close room**. Each finished room shows its area in square feet.
-3. Draw another outline beside it. Shared walls, diagonal walls, partial shared edges and L shapes work. Overlapping floors, holes and crossing edges are unsupported. Each room can have 3–64 corners, with up to 24 rooms and 192 corners in total.
-4. Type a room name in the list. The pencil reopens an outline for editing. **Undo point** removes its latest corner. **Discard** cancels the current outline. Removing every outline restores a full rectangular floor.
-5. Choose **Apply layout**. Objects keep their coordinates where possible. Check the floor plan for objects left outside a room and move them onto the floor. Artwork, windows and doors snap to the updated walls. Undo the full change with ⌘Z.
+Open **Room shape** (⌘L) at the upper left of **Floor plan** or **3D room**. You can also choose **Edit shape** in the Room inspector. Set **Grid size** to fit your whole apartment, up to 80′ × 80′. The grid bounds your drawing. The colored areas show the actual floor.
+
+- **Start with a shape.** Choose Rectangle, L shape, T shape, U shape, Bay or Octagon. Try **L shape** and use **Flip X** or **Flip Y** to place the recess in the corner that matches your apartment.
+- **Draw a custom room.** Choose **Draw** to replace the selected outline. Click each corner in order, including any recesses or diagonal walls. Click the first point again or choose **Close room**. **Discard** restores the previous outline.
+- **Extend or shorten a wall.** Click the line to highlight it in blue. Drag **A** or **B** along the wall, or choose which end moves under **Move end** and type the **Length**. For example, enter `8 6` for 8′ 6″. The opposite end stays fixed and the adjoining wall follows. To change the angle freely, click a corner first and then drag it.
+- **Move a wall.** Drag the middle of the line to slide both ends together. A finished room can stretch the grid on any side up to 80′ × 80′. While drawing, stay within the grid or enlarge it under **Grid size**.
+- **Add a point to an existing wall.** Hold ⌘ and move the pointer along the wall to preview the **+**. ⌘-click to insert the point. Drag the new point or enter its distances **From left** and **From top**. Each grid square is one foot and you can snap to 1″, 3″, 6″ or 1′.
+- **Delete a point.** Click a gold dot and press **Delete** (⌫), or right-click it and choose **Delete Point**. Its neighbors reconnect automatically. While drawing, **Delete** removes the last point if none is selected. A closed room needs at least three points. Press ⌘Z to restore a deleted point.
+- **Connect rooms.** After shaping your first room, choose **+ Room** to draw in the remaining space. Rooms can share all or part of a wall. Select a room in the list to rename or reshape it. Removing the last outline restores a rectangular floor.
+
+Use the undo and redo arrows to revise the draft. **Cancel** leaves your set untouched. **Apply layout** updates both views and remounts artwork, windows and doors on the new walls. Check for items left outside the floor or hanging over a new edge. Move them in **Floor plan** or press ⌘Z to undo the layout.
+
+Each room supports 3–64 corners, with up to 24 rooms and 192 corners in total. Use straight wall segments. Crossing walls, overlapping floors and holes within a single room are unsupported.
 
 From **Structure**, place a **Door** on a wall. Set its size and swing in the inspector. Doors cut openings in shared walls, perimeter walls and manually placed wall sections. Choose Panelled, Flush or Fluted, or use Open passage to keep the trim and remove the swinging leaf. The leaf affects the camera, clearance and shadow rays. A window is a luminous panel with width, height, sill and daylight controls. Choose Classic, Picture, Studio grid or Casement for the visible frame. Light transmission still uses the window opening and covering. Use the wall toggle to see into a room hidden behind a partition.
 
 ### Dress the set
 
 - Choose **Seating**, **Tables**, **Decor**, **Lighting**, **Kitchen** or **Structure**. Use the arrows to page through longer rows. **Find a prop** searches across categories. Hover over an item and click its heart to save a favorite on this Mac. The heart beside Structure shows your favorites.
-- Click a miniature for a placement preview, or drag from the shelf. **Snap** aligns nearby furniture to straight walls and matches the backs of adjoining sofa sections or cabinets. **Free** skips these adjustments. Amber overlap messages are visual hints based on footprints. Manual placement still allows overlaps.
+- Drag a miniature from the shelf with the closed hand. **Floor plan** previews its footprint at the correct scale and **3D room** shows the model in the set. A red dashed outline and **Can’t place here** badge appear when the model is outside the floor or cannot fit. Move it back to a valid spot and release to place it. Press Escape or release over a blocked spot to cancel. You can also click a miniature, then click to place it.
+- Dragging a model stops it at walls and lets it slide along them. A model can pass through an opening if it fits. **Snap** also aligns nearby furniture to straight walls and matches the backs of adjoining sofa sections or cabinets. **Free** keeps wall constraints and skips alignment. Amber overlap messages still let you position furniture over other furniture.
 - Select a **TV** and choose **Wall** to mount it on the nearest wall that fits. Or drag **Wall TV** from Decor or Structure onto a visible wall. Drag along the wall or up and down in 3D. Set **Bottom from floor** to enter a precise height. In the floor plan the small triangle points toward the viewer side of the screen. Choose **Stand** to put the TV back on furniture or the floor.
 - Drop a small prop on a table, cabinet, TV console, island, counter, bench, box, fridge, stack of books or imported model. The **On** menu also lets you pick a support or return to the floor. Moving or rotating a support carries the stack. Removing it drops its contents to floor level. Placement uses the object's center and a flat top at the support's bounding height. Check uneven models visually.
 - In the inspector, combine a palette color with **Grain**, **Linen**, **Stone**, **Tiles**, **Gingham**, **Stripes** or **Parquet**. The home panel sets the floor and walls for the entire layout.
@@ -300,7 +309,7 @@ Turning a standing or seated person switches off **Face camera** for that person
 | ⌘4 | Open or close On set |
 | ⇧⌘M | Open or close the floating camera monitor |
 | ⇧⌘R | Switch between Standard and Cinematic |
-| ⌘L / ⌘I | Draw rooms / import OBJ |
+| ⌘L / ⌘I | Edit room shape / import OBJ |
 | Arrows | Nudge along the plan axes by 3 inches with Snap or 1 inch in Free mode |
 | Shift + arrows | Nudge 1 ft |
 | ⌥↑ / ⌥↓ | Raise or lower the selected tripod or light stand by one inch. Add Shift for a foot. |

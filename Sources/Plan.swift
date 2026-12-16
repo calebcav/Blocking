@@ -22,6 +22,37 @@ extension Kind {
     }
 }
 
+extension Item {
+    func drawPlan(in ctx:GraphicsContext,at here:CGPoint,unit:Double,chosen:Bool,hasChildren:Bool=false) {
+        let o=self
+        let tint=o.finish.map{Color(hex:$0.rgb)} ?? o.kind.color
+        var f=ctx
+        f.translateBy(x:here.x,y:here.y)
+        f.rotate(by:.degrees(-o.yaw))
+        let w=o.w*unit,d=o.d*unit
+        let box=CGRect(x:-w/2,y:-d/2,width:w,height:d)
+        let path=Path(roundedRect:box,cornerRadius:min(5,d/5))
+        f.fill(path,with:.color(tint.opacity(o.kind == .rug ? 0.17:0.55)))
+        f.stroke(path,with:.color(chosen ? aqua:o.kind.color),lineWidth:chosen ? 2:1)
+        if o.kind == .wallTV || o.kind == .mirror {
+            var front=Path()
+            front.move(to:CGPoint(x:-w*0.12,y:d/2))
+            front.addLine(to:CGPoint(x:0,y:d/2+6))
+            front.addLine(to:CGPoint(x:w*0.12,y:d/2))
+            front.closeSubpath()
+            f.fill(front,with:.color(chosen ? butter:aqua))
+        }
+        if o.kind.seat || o.kind == .bed {
+            f.fill(Path(CGRect(x:-w/2,y:-d/2,width:w,height:d*0.18)),with:.color(.white.opacity(0.25)))
+        }
+        if w>46 && d>21 && (!hasChildren || d>53 || chosen) {
+            if cos(o.yaw*rad)<0 {f.rotate(by:.degrees(180))}
+            let label=String(o.title.prefix(max(1,Int((w-8)/6))))
+            f.draw(Text(label).font(.caption).foregroundColor(.white),at:CGPoint(x:0,y:hasChildren ? d/2-11:0))
+        }
+    }
+}
+
 struct Plan: View {
     @Binding var s:Setup
     @Binding var selection:UUID?
@@ -31,12 +62,18 @@ struct Plan: View {
     var snap:Bool
     let moves:MoveTransport?
     @LocalState private var drag:(UUID,P)?
+    @LocalState private var ghost:PlacementPreview?
+    private var displayed:Setup {
+        var copy=s
+        if let item=ghost?.placed {copy.items.append(item)}
+        return copy
+    }
     var body:some View {
         GeometryReader { proxy in
             let unit=min((proxy.size.width-42)/s.width,(proxy.size.height-42)/s.depth)
             let origin=CGPoint(x:(proxy.size.width-s.width*unit)/2,y:(proxy.size.height-s.depth*unit)/2)
             let points=search>0 ? s.candidates(span:search):[]
-            Canvas { ctx,_ in
+            Canvas { [s=displayed,selection=ghost?.placed?.id ?? selection] ctx,_ in
                 func pos(_ p:P)->CGPoint {CGPoint(x:origin.x+unit*p.x,y:origin.y+unit*p.z)}
                 let rect=CGRect(origin:origin,size:CGSize(width:s.width*unit,height:s.depth*unit))
                 var room=Path()
@@ -69,34 +106,7 @@ struct Plan: View {
                         ctx.stroke(opening,with:.color(ink),lineWidth:6)
                     }
                     let o=original.kind == .door ? original.leaf:original
-                    let tint=o.finish.map{Color(hex:$0.rgb)} ?? o.kind.color
-                    var f=ctx
-                    let here=pos(o.p)
-                    f.translateBy(x:here.x,y:here.y)
-                    f.rotate(by:.degrees(-o.yaw))
-                    let w=o.w*unit,d=o.d*unit
-                    let box=CGRect(x:-w/2,y:-d/2,width:w,height:d)
-                    let path=Path(roundedRect:box,cornerRadius:min(5,d/5))
-                    let chosen=selection==o.id
-                    f.fill(path,with:.color(tint.opacity(o.kind == .rug ? 0.17:0.55)))
-                    f.stroke(path,with:.color(chosen ? aqua:o.kind.color),lineWidth:chosen ? 2:1)
-                    if o.kind == .wallTV || o.kind == .mirror {
-                        var front=Path()
-                        front.move(to:CGPoint(x:-w*0.12,y:d/2))
-                        front.addLine(to:CGPoint(x:0,y:d/2+6))
-                        front.addLine(to:CGPoint(x:w*0.12,y:d/2))
-                        front.closeSubpath()
-                        f.fill(front,with:.color(chosen ? butter:aqua))
-                    }
-                    if o.kind.seat || o.kind == .bed {
-                        f.fill(Path(CGRect(x:-w/2,y:-d/2,width:w,height:d*0.18)),with:.color(.white.opacity(0.25)))
-                    }
-                    let hasChildren=s.items.contains{$0.parent==o.id}
-                    if w>46 && d>21 && (!hasChildren || d>53 || chosen) {
-                        if cos(o.yaw*rad)<0 {f.rotate(by:.degrees(180))}
-                        let label=String(o.title.prefix(max(1,Int((w-8)/6))))
-                        f.draw(Text(label).font(.caption).foregroundColor(.white),at:CGPoint(x:0,y:hasChildren ? d/2-11:0))
-                    }
+                    o.drawPlan(in:ctx,at:pos(o.p),unit:unit,chosen:selection==o.id,hasChildren:s.items.contains{$0.parent==o.id})
                 }
                 func beam(_ o:Item,_ angle:Double,_ half:Double,_ color:Color){
                     var p=Path()
@@ -230,7 +240,8 @@ struct Plan: View {
                 let delta=P(event.translation.width/unit,event.translation.height/unit)
                 s.move(id,to:start+delta,snap:snap)
             }.onEnded{_ in drag=nil})
-            .modifier(StageTools(scene:$s,selection:$selection,pending:$pending,brush:brush,map:StageMap(size:proxy.size,s:s,view:nil),snap:snap))
+            .modifier(StageTools(scene:$s,selection:$selection,pending:$pending,brush:brush,
+                                 map:StageMap(size:proxy.size,s:s,view:nil),snap:snap,ghost:$ghost,movingModel:drag != nil))
         }
         .background(canvasBlack)
         .clipShape(RoundedRectangle(cornerRadius:10))

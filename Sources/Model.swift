@@ -497,10 +497,12 @@ extension Setup {
     mutating func move(_ id:UUID,to p:P,snap:Bool){
         guard let i=items.firstIndex(where:{$0.id==id}) else {return}
         func quant(_ x:Double)->Double {snap ? (x*4).rounded()/4:x}
-        items[i].p=P(bound(quant(p.x),0,width),bound(quant(p.z),0,depth))
-        if (items[i].hangs && snap) || items[i].kind == .door || items[i].wallMounted {let next=mounted(items[i]);items[i]=next}
-        if snap && items[i].kind.floorPiece {let next=snappedFurniture(items[i]);items[i]=next.item}
-        if items[i].kind.small {let next=resting(items[i]);items[i]=next}
+        var target=items[i]
+        target.p=P(bound(quant(p.x),0,width),bound(quant(p.z),0,depth))
+        if (target.hangs && snap) || target.kind == .door || target.wallMounted {target=mounted(target)}
+        if snap && target.kind.floorPiece {target=snappedFurniture(target).item}
+        guard let next=clearOfWalls(target,from:items[i].p) else {return}
+        items[i]=resting(next)
     }
 }
 
@@ -567,7 +569,7 @@ extension Setup {
         items.append(key)
         return key.id
     }
-    func placed(_ kind:Kind,at point:P,snap:Bool,brush:BuildBrush=BuildBrush())->Item {
+    func buildItem(_ kind:Kind,at point:P,snap:Bool,brush:BuildBrush)->Item {
         var item=Item(kind,point.x,point.z)
         if kind == .wall {item.h=ceiling}
         if kind == .key {item.h=min(item.h,ceiling-item.fixture.radius)}
@@ -577,11 +579,15 @@ extension Setup {
         if kind.takesPaint {item.finish=brush.finish}
         if kind.canTurnBeforePlacement,brush.turns != 0 {item.turn(item.yaw+Double(brush.turns)*90,snap:false)}
         if kind == .extra,brush.turns != 0 {item.tracks=false}
+        return item
+    }
+    func placed(_ kind:Kind,at point:P,snap:Bool,brush:BuildBrush=BuildBrush())->Item {
+        var item=buildItem(kind,at:point,snap:snap,brush:brush)
         if item.hangs {return mounted(item)}
         let dx=min(width/2,item.extent.x),dz=min(depth/2,item.extent.z)
         item.p=P(bound(item.p.x,dx,width-dx),bound(item.p.z,dz,depth-dz))
-        if snap && kind.floorPiece {return snappedFurniture(item).item}
-        return resting(item)
+        if snap && kind.floorPiece {item=snappedFurniture(item).item}
+        return resting(clearOfWalls(item) ?? item)
     }
 }
 
