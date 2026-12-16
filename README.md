@@ -1,12 +1,28 @@
+<img src="Resources/Blocking.png" alt="" width="112" align="right">
+
 # Blocking
 
 A local apartment and lighting planner for Apple Silicon. Built with SwiftUI, a CPU ray tracer and an optional Metal preview. All project storage and rendering stay on your devices.
 
-See the [Blocking roadmap](PLAN.md) for completed features, next priorities and real-world tests.
+**[Download Blocking for Mac (source ZIP)](https://github.com/calebcav/Blocking/archive/refs/heads/main.zip)** · [Roadmap](PLAN.md)
 
-## Run from a fresh checkout
+## Download and install on macOS
 
-On an Apple Silicon Mac with the Xcode command line tools installed, double-click **Launch Blocking.command** in Finder. It builds **Blocking.app** on the first launch. You can also run `./build.sh && open Blocking.app` from the project folder. The optional iPhone scanner has its own [Xcode project](Phone/BlockingScan.xcodeproj).
+You'll need an **Apple Silicon Mac** and Apple's [Command Line Tools for Xcode](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/). The ZIP contains the source code. Your Mac builds **Blocking.app** locally.
+
+1. Sign in to GitHub with an account that has access to this repository. Use the download link above or choose **Code → Download ZIP**. Open the ZIP in Finder to extract **Blocking-main**.
+2. If you need the developer tools, run `xcode-select --install` in Terminal and wait for installation to finish.
+3. In **Blocking-main**, double-click **Launch Blocking.command**. The first build takes a minute or two. Once the app opens, you can quit it and drag **Blocking.app** into **Applications**.
+
+If you prefer Terminal, these commands build and open the app from the default download location. Adjust the path if you extracted it elsewhere.
+
+```sh
+cd "$HOME/Downloads/Blocking-main" && bash build.sh && open Blocking.app
+```
+
+**Updating** — Download a fresh ZIP, build it in its own folder, then quit Blocking and replace your copy in Applications. If you cloned the repository, run `bash build.sh && open Blocking.app` from the updated checkout.
+
+The optional iPhone scanner has its own [Xcode project](Phone/BlockingScan.xcodeproj).
 
 ## Build your first set
 
