@@ -71,6 +71,7 @@ struct Inspector:View {
     @Binding var s:Setup
     @Binding var selection:UUID?
     @Binding var cinema:Bool
+    @LocalState private var sectionType=Kind.section
     var index:Int? {s.items.firstIndex{$0.id==selection}}
     func slider(_ title:String,_ v:Binding<Double>,_ range:ClosedRange<Double>,_ step:Double=1.0/12,_ unit:String="ft")->some View {
         VStack(spacing:3){
@@ -151,6 +152,20 @@ struct Inspector:View {
     var room:some View {
         VStack(alignment:.leading,spacing:12){
             Label("Room",systemImage:"square.3.layers.3d").font(.system(size:18,weight:.bold,design:.rounded))
+            LabelCap("Room looks")
+            HStack(spacing:6) {
+                ForEach(RoomLook.allCases,id:\.self){look in
+                    Button{s.apply(look)}label:{
+                        VStack(spacing:5) {
+                            HStack(spacing:0){
+                                Color(hex:look.wall.rgb)
+                                Color(hex:look.floor.rgb)
+                            }.frame(height:19).clipShape(RoundedRectangle(cornerRadius:5))
+                            Text(look.rawValue).font(.caption.weight(.medium))
+                        }.padding(6).background(raised,in:RoundedRectangle(cornerRadius:8))
+                    }.buttonStyle(.plain).help("Apply wall and floor colors and textures")
+                }
+            }
             Palette(title:"Floor",finish:$s.flooring)
             material($s.flooringTexture)
             surfaceResponse($s.floorResponse)
@@ -221,7 +236,7 @@ struct Inspector:View {
         },set:{value in
             if let i=s.items.firstIndex(where:{$0.id==o.id}) {s.items[i].practical=value}
         })
-        Toggle(o.kind == .lamp ? "Lamp light":"TV light",isOn:light.on).toggleStyle(.switch).controlSize(.small)
+        Toggle(o.kind.isLamp ? "Lamp light":"TV light",isOn:light.on).toggleStyle(.switch).controlSize(.small)
         if light.wrappedValue.on {
             slider("Brightness",light.dimmer,0...100,1,"%")
             HStack(spacing:9) {
@@ -274,6 +289,16 @@ struct Inspector:View {
                 Text(o.title).lineLimit(1).font(.system(size:18,weight:.bold,design:.rounded))
             }
         }
+        if o.kind.module {moduleControls(o)}
+        if o.kind.seat || o.kind == .bed {
+            Button {
+                var next=s
+                next.pose = .sitting
+                next.positionSubject(on:o)
+                s=next
+            }label:{Label("Seat "+s.actor.title,systemImage:"person.fill").lineLimit(1)}
+            .buttonStyle(StudioButton(bold:true)).help("Sit the tracked person here")
+        }
         if o.kind == .monitor || o.kind == .wallTV || o.kind == .mirror {mountControls(o)}
         if o.kind == .mirror {
             Label("Watch the camera monitor as you turn the mirror.",systemImage:"video")
@@ -283,6 +308,10 @@ struct Inspector:View {
         if !o.kind.rig && !o.kind.person && o.kind != .flag {
             Palette(title:o.hangs || o.kind == .mirror ? "Frame":o.kind == .plant ? "Pot":"Finish",finish:b.finish)
             material(b.texture)
+            if o.kind.module && s.sectionRun(o).count>1 {
+                Button("Match fabric across sofa"){s.matchFabric(o)}.buttonStyle(StudioButton(bold:true))
+                    .help("Copy the selected finish, texture and reflection to adjoining sections")
+            }
             if !o.kind.lightControl && o.kind != .mirror {surfaceResponse(b.response)}
             if o.kind.small {supportMenu(o)}
         }
@@ -339,6 +368,11 @@ struct Inspector:View {
             person(o)
         default:
             if o.kind == .door {
+                Picker("Door style",selection:Binding(get:{o.doorStyle ?? .panels},set:{b.wrappedValue.doorStyle=$0})){
+                    ForEach(DoorStyle.allCases,id:\.self){Text($0.rawValue).tag($0)}
+                }
+            }
+            if o.kind == .door && o.doorStyle != .passage {
                 slider("Door swing",Binding(get:{o.swing ?? 0},set:{b.wrappedValue.swing=$0}),-110...110,5,"°")
                 HStack {
                     Button("Inward"){b.wrappedValue.swing=90}
@@ -348,6 +382,9 @@ struct Inspector:View {
             }
             if o.kind == .window {
                 let sun=s.environment.sun
+                Picker("Frame",selection:Binding(get:{o.panes ?? .classic},set:{b.wrappedValue.panes=$0})){
+                    ForEach(WindowPanes.allCases,id:\.self){Text($0.rawValue).tag($0)}
+                }
                 field("Sill height",Binding(get:{max(0,s.windowY(o)-o.h/2)},set:{b.wrappedValue.sill=$0}),0...max(0,s.ceiling-o.h))
                 slider(sun.enabled ? "Daylight limit":"Daylight",Binding(get:{o.daylightLevel},set:{b.wrappedValue.daylight=$0}),0...100,1,"%")
                 Picker("Covering",selection:b.treatment){
@@ -383,6 +420,40 @@ struct Inspector:View {
             HStack {
                 Button("Duplicate"){if let id=s.duplicate(o){selection=id}}.disabled(!s.canDuplicate(o))
                 Button("Remove",role:.destructive){selection=nil;s.items.remove(at:i)}
+            }
+        }
+    }
+    @ViewBuilder private func moduleControls(_ base:Item)->some View {
+        if base.kind == .corner {
+            let binding=binding(for:base)
+            Picker("Arm",selection:Binding(get:{base.rightArm==true},set:{binding.wrappedValue.rightArm=$0})){
+                Text("Left").tag(false)
+                Text("Right").tag(true)
+            }.pickerStyle(.segmented)
+        }
+        LabelCap("Extend sofa")
+        HStack(spacing:4) {
+            ForEach([Kind.section,.corner,.chaise],id:\.self){kind in
+                Button {sectionType=kind}label:{
+                    VStack(spacing:1){
+                        Image(decorative:Library.image(kind),scale:2).resizable().scaledToFit().frame(height:35)
+                        Text(kind == .section ? "Seat":kind.rawValue).font(.caption.bold())
+                    }.frame(maxWidth:.infinity).padding(.vertical,6)
+                        .foregroundStyle(sectionType==kind ? ink:soft)
+                        .background(sectionType==kind ? butter:raised,in:RoundedRectangle(cornerRadius:9))
+                }.buttonStyle(.plain)
+            }
+        }
+        HStack {
+            ForEach([-1.0,1.0],id:\.self){side in
+                let next=s.extensionPiece(for:base,kind:sectionType,side:side)
+                Button {
+                    if let next {s.items.append(next);selection=next.id}
+                }label:{
+                    Label(side<0 ? "Add left":"Add right",systemImage:side<0 ? "arrow.left":"arrow.right")
+                        .frame(maxWidth:.infinity)
+                }.buttonStyle(StudioButton(bold:true)).disabled(next==nil)
+                .help(next==nil ? "No room for this piece":"Join a matching section")
             }
         }
     }
@@ -451,6 +522,11 @@ struct Inspector:View {
                     .buttonStyle(StudioButton(active:s.pose==pose,bold:true))
             }
         }
+        if !s.pose.horizontal {
+            Picker("Gesture",selection:Binding(get:{s.actor.look?.gesture ?? .rest},set:{look.wrappedValue.gesture=$0})){
+                ForEach(ArmPose.allCases,id:\.self){Text($0.rawValue).tag($0)}
+            }
+        }
         if s.pose != .standing {
             HStack {
                 Text("Surface").foregroundStyle(soft)
@@ -475,6 +551,7 @@ struct Inspector:View {
             ForEach(Hair.allCases,id:\.self){h in Text(h.rawValue).tag(h)}
         }
         if look.wrappedValue.hair != .none {Palette(title:"Hair color",finish:look.hairColor)}
+        Toggle("Glasses",isOn:Binding(get:{s.actor.look?.glasses==true},set:{look.wrappedValue.glasses=$0}))
         Picker("Outfit",selection:look.outfit){
             ForEach(Outfit.allCases,id:\.self){outfit in Text(outfit.rawValue).tag(outfit)}
         }

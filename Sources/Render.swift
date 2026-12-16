@@ -25,12 +25,13 @@ extension Setup {
             let v:[Double]=[a.x,a.y,a.z,b.x,b.y,b.z,c.x,Double(color>>16)/255,Double((color>>8)&255)/255,Double(color&255)/255,c.y,100,0,Double(owner),c.z,texture,0,0]
             rows.append(contentsOf:v.map{Float($0)})
         }
-        func add(_ p:P,_ y:Double,_ w:Double,_ h:Double,_ d:Double,_ angle:Double,_ color:Int,_ oval:Bool=false,_ glow:Double=0,_ gear:Bool=false,_ pitch:Double=0,_ form:Double=0,_ parentPitch:Double=0,_ parentYaw:Double=0){
+        func add(_ p:P,_ y:Double,_ w:Double,_ h:Double,_ d:Double,_ angle:Double,_ color:Int,_ oval:Bool=false,_ glow:Double=0,_ gear:Bool=false,_ pitch:Double=0,_ form:Double=0,_ parentPitch:Double=0,_ parentYaw:Double=0,accent:Bool=false){
             let floor=owner<0 && y == -0.05
             let finish:Finish?
             if owner<0 {
                 finish=floor ? flooring:(y>0.3 ? paint:nil)
-            } else {
+            } else if accent {finish=nil}
+            else {
                 let o=items[owner]
                 switch o.kind {
                 case .actor,.extra:finish=nil
@@ -53,12 +54,12 @@ extension Setup {
             let source=owner>=0 ? items[owner].practical:nil
             let litSurface=source != nil && (color==0x41728E || color==0xFFCB7A)
             if litSurface,let light=source {
-                let lamp=items[owner].kind == .lamp
+                let lamp=items[owner].kind.isLamp
                 c=light.level>0 ? light.tone.rgb:(lamp ? finish?.rgb ?? 0xCEB99C:0x13202D)
                 emission=light.level*(lamp ? 1.32:0.93)
             }
             let grain=finish==nil && (color==wood || color==oak || color==0xAE7652)
-            let surface=owner<0 ? (floor ? flooringTexture:wallTexture):items[owner].texture
+            let surface=accent ? nil:owner<0 ? (floor ? flooringTexture:wallTexture):items[owner].texture
             var texture:Double=owner>=0 && form==11 && items[owner].look?.outfit == .jacket ? 6:surfaceCode(surface,fallback:finish?.wood==true ? (floor ? 2:1):(grain ? 1:0))
             if owner>=0 && items[owner].kind == .mirror && color != mirrorFrame {
                 texture=color==mirrorGlass ? 7:0
@@ -189,11 +190,33 @@ extension Setup {
                     body(0,5.443,-0.112,0.96,0.794,0.822,hair)
                     body(0,5.618,0.049,0.915,0.432,0.722,hair)
                     if look.hair == .bun {body(0,5.752,-0.37,0.527,0.46,0.49,hair)}
+                    if look.hair == .curls {
+                        for i in 0..<12 {
+                            let a=Double(i)*Double.pi/6
+                            body(0.38*sin(a),5.601+0.036*cos(3*a),0.36*cos(a)-0.045,0.364,0.378,0.322,hair)
+                        }
+                        body(0,5.751,-0.067,0.73,0.332,0.71,hair)
+                    }
+                    if look.hair == .bob {
+                        body(0,5.207,-0.252,0.973,0.915,0.628,hair)
+                        for side in [-1.0,1.0] {body(0.421*side,5.235,0,0.196,0.954,0.541,hair)}
+                    }
                     if look.hair == .swept {
                         body(-0.092,5.662,0.164,0.755,0.345,0.568,hair,1,0.17,.pi/2)
                         body(-0.191,5.617,0.309,0.486,0.24,0.31,hair,1,0.32,.pi/2)
                         body(0.299,5.564,0.156,0.319,0.321,0.435,hair)
                     }
+                }
+                if look.glasses==true {
+                    for side in [-1.0,1.0] {
+                        let x=side*0.189
+                        for j in [-1.0,1.0] {
+                            body(x,5.35+j*0.112,0.433,0.332,0.028,0.04,0x302935,-0.012)
+                            body(x+j*0.152,5.35,0.433,0.028,0.23,0.04,0x302935,-0.012)
+                        }
+                        body(0.365*side,5.388,0.206,0.032,0.035,0.472,0x302935,-0.012,0,-side*0.25)
+                    }
+                    body(0,5.386,0.436,0.084,0.03,0.035,0x302935,-0.013)
                 }
                 body(0,3.761,0,1.51,1.93,0.866,sweater,11)
                 if look.outfit == .jacket {
@@ -207,7 +230,35 @@ extension Setup {
                     body(0.421*k,5.256,-0.015,0.15,0.211,0.152,skin)
                     body(0.424*k,5.259,0.044,0.083,0.118,0.04,0xC48063)
                     if look.hair != .none {body(0.406*k,5.446,0.081,0.107,0.316,0.216,hair)}
-                    if sitting {
+                    if !lying,k<0,let gesture=look.gesture,gesture != .rest {
+                        // The two sleeves meet at the elbow. All marks are in
+                        // body coordinates, including on a chair or the floor.
+                        let raised=gesture == .wave,phone=gesture == .listen
+                        let elbowX=raised ? -1.335:phone ? -0.783:-0.77
+                        let elbowY=raised ? 3.947:3.507
+                        let elbowZ=phone ? 0.49:0.22
+                        let wristX=raised ? -1.47:phone ? -0.55:-0.868
+                        let wristY=raised ? 5.058:phone ? 4.875:3.998
+                        let wristZ=raised ? 0.33:phone ? 0.057:1.305
+                        func limb(_ x:Double,_ y:Double,_ z:Double,_ endX:Double,_ endY:Double,_ endZ:Double,
+                                  _ width:Double,_ color:Int) {
+                            let dx=x-endX,dy=y-endY,dz=z-endZ
+                            let length=hypot(dy,hypot(dx,dz))
+                            body((x+endX)/2,(y+endY)/2,(z+endZ)/2,width,length+0.222,width,color,12,
+                                 atan2(hypot(dx,dz),dy),atan2(dx,dz))
+                        }
+                        body(-0.584,4.389,0,0.47,0.462,0.482,sweater)
+                        if look.outfit == .tee {
+                            let x=0.69*elbowX-0.177,y=0.69*elbowY+1.369,z=0.69*elbowZ
+                            limb(-0.57,4.417,0,x,y,z,0.473,sweater)
+                            limb(x,y,z,elbowX,elbowY,elbowZ,0.335,skin)
+                        } else {limb(-0.57,4.417,0,elbowX,elbowY,elbowZ,0.461,sweater)}
+                        body(elbowX,elbowY,elbowZ,0.35,0.369,0.35,look.outfit == .tee ? skin:sweater)
+                        limb(elbowX,elbowY,elbowZ,wristX,wristY,wristZ,0.33,look.outfit == .tee ? skin:sweater)
+                        body(wristX,wristY+0.152,wristZ,0.27,0.46,0.226,skin,1,raised || phone ? 0:1.08)
+                        if raised {body(wristX+0.117,wristY+0.111,wristZ,0.128,0.252,0.143,skin,1,-0.46,.pi/2)}
+                        if phone {body(-0.497,5.122,0.095,0.065,0.492,0.241,0x1E2430,-0.024)}
+                    } else if sitting {
                         body(0.691*k,3.921,0.048,0.441,1.164,0.485,sweater,12,-0.13)
                         body(0.658*k,3.396,0.482,0.349,1.126,0.372,look.outfit == .tee ? skin:sweater,12,-1.29)
                         body(0.654*k,3.255,0.969,0.289,0.146,0.324,look.outfit == .tee ? skin:rib,2,-1.29)
@@ -299,6 +350,12 @@ extension Setup {
                 cameraPart(0,0,0.529,0.382,0.382,0.023,0xBF5640,3)
                 cameraPart(0,0,0.628,0.329,0.329,0.028,0x121D2C,3)
                 cameraPart(0,0,0.646,0.24,0.24,0.016,0x32616C,3)
+            case .lounge,.section,.corner,.chaise,.pouf,.stool,.coffee,.dining,.console,.bookcase,
+                 .recordPlayer,.speaker,.succulent,.floorLamp,.island,.sink,.screen:
+                item.kind.furnish {x,y,z,sx,sy,sz,rgb,form,pitch,tint in
+                    let localX=item.rightArm==true ? -x:x
+                    add(item.p+P(localX*w,z*d).rotate(a),y*h,sx*w,sy*h,sz*d,a,rgb,false,0,false,pitch,form,accent:!tint)
+                }
             case .bench,.desk:
                 let bench=item.kind == .bench
                 for k in [-1.0,1.0] {for j in [-1.0,1.0] {
@@ -414,11 +471,19 @@ extension Setup {
             case .door:
                 for k in [-1.0,1.0] {piece(0.49*k,0.5,0,0.055,1,2.6,wood,edge:0.02)}
                 piece(0,1,0,1.035,0.024,2.6,wood,edge:0.02)
+                if item.doorStyle == .passage {continue}
                 let panel=item.leaf,turn=panel.yaw*rad
                 add(panel.p,h*0.49,panel.w,h*0.98,panel.d,turn,oak,false,0,false,0,-0.02)
                 for k in [-1.0,1.0] {
                     let knob=panel.p+P(w*0.362,k*(panel.d/2+0.065)).rotate(turn)
                     add(knob,h*0.47,0.177,0.177,0.17,turn,0xB48849,true)
+                    if item.doorStyle == .reeded {
+                        for j in -6...6 {
+                            let p=panel.p+P(w*Double(j)*0.051,k*panel.d/2).rotate(turn)
+                            add(p,h*0.49,w*0.028,h*0.894,0.06,turn,wood,false,0,false,0,-0.022)
+                        }
+                    }
+                    if item.doorStyle == .slab || item.doorStyle == .reeded {continue}
                     for y in [0.24,0.72] {
                         let center=panel.p+P(0,k*panel.d/2).rotate(turn)
                         add(center,h*y,w*0.695,h*0.36,0.045,turn,oak,false,0,false,0,-0.02)
@@ -475,11 +540,20 @@ extension Setup {
                         piece(0,y,0.71,0.94,0.93,0.08,0xECDED0,false,light*0.044*opening)
                     }
                     for k in [-1.0,1.0] {
-                        piece(0.475*k,y,0.4,0.044,0.99,0.49,0xFAECD7,edge:0.025)
-                        piece(0,y+0.47*k,0.4,0.99,0.047,0.49,0xFAECD7,edge:0.025)
+                        piece(0.475*k,y,0.4,0.044,0.99,0.49,item.finish?.rgb ?? 0xFAECD7,edge:0.025)
+                        piece(0,y+0.47*k,0.4,0.99,0.047,0.49,item.finish?.rgb ?? 0xFAECD7,edge:0.025)
                     }
-                    piece(0,y,0.49,0.023,0.94,0.36,0xFAECD7,edge:0.016)
-                    piece(0,y+0.16,0.49,0.96,0.026,0.36,0xFAECD7,edge:0.016)
+                    let trim=item.finish?.rgb ?? 0xFAECD7
+                    switch item.panes ?? .classic {
+                    case .picture:break
+                    case .casement,.classic:
+                        piece(0,y,0.49,0.023,0.94,0.36,trim,edge:0.016)
+                        if item.panes != .casement {piece(0,y+0.16,0.49,0.96,0.026,0.36,trim,edge:0.016)}
+                    case .studio:
+                        let steel=item.finish?.rgb ?? 0x30353B
+                        for x in [-0.24,0,0.24] {piece(x,y,0.49,0.017,0.94,0.36,steel,edge:0.014)}
+                        for row in [-0.155,0.155] {piece(0,y+row,0.49,0.96,0.021,0.36,steel,edge:0.014)}
+                    }
                     piece(0,y-0.495,0.95,1.036,0.034,2.55,oak,edge:0.027)
                 } else {
                     piece(0,y,0.4,0.82,0.77,0.04,0x9AB8AD)
@@ -592,11 +666,11 @@ extension Setup {
         for index in active {
             let o=items[index],a=o.yaw*rad
             guard let light=o.practical else {continue}
-            let lamp=o.kind == .lamp,wall=o.kind == .wallTV
+            let lamp=o.kind.isLamp,wall=o.kind == .wallTV
             let p=o.p+P(0,lamp ? 0:o.d*(wall ? 0.5:0.062)).rotate(a)
-            let y=elevation(o)+o.h*(lamp ? 0.779:wall ? 0.504:0.554)
+            let y=elevation(o)+o.h*(o.kind == .floorLamp ? 0.861:lamp ? 0.779:wall ? 0.504:0.554)
             let width=lamp ? 0:o.w*(wall ? 0.96:0.946)
-            let height=o.h*(lamp ? 0.39:wall ? 0.925:0.81)
+            let height=o.h*(o.kind == .floorLamp ? 0.267:lamp ? 0.39:wall ? 0.925:0.81)
             lighting += [p.x,y,p.z,a,width,height,light.level*(lamp ? 5.8:1.45)]
             lighting += light.tone.linear
             lighting.append(Double(index))

@@ -43,6 +43,7 @@ struct BlockingCommands:Commands {
             item("New Empty Room",.newRoom).keyboardShortcut("n")
             Menu("Open Example") {
                 item("Living Room",.livingRoom)
+                item("Studio Loft",.example("Studio-loft"))
                 item("Apartment",.example("Apartment"))
                 item("TV and Lamp",.example("Practical-lights"))
                 item("Focus Study",.example("Focus"))

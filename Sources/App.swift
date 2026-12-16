@@ -33,6 +33,29 @@ struct Workspace:View {
     @LocalState private var editingLayout=false
     @LocalState private var category=Library.Group.furniture
     @LocalState private var pending:Kind?
+    @LocalState private var brush=BuildBrush()
+    @LocalState private var catalogQuery=""
+    @AppStorage("blocking.buildFavorites") private var starred=""
+    private var favorites:Set<Kind> {
+        Set(starred.split(separator:"|").compactMap{Kind(rawValue:String($0))})
+    }
+    private func toggleFavorite(_ kind:Kind) {
+        var next=favorites
+        if !next.insert(kind).inserted {next.remove(kind)}
+        starred=next.map(\.rawValue).sorted().joined(separator:"|")
+    }
+    private var catalogItems:[Kind] {
+        let text=catalogQuery.trimmingCharacters(in:.whitespacesAndNewlines)
+        if !text.isEmpty {return Library.matches(text)}
+        return category == .favorites ? Library.props.filter(favorites.contains):category.props
+    }
+    private func chooseProp(_ kind:Kind) {
+        let previous=pending
+        pending=previous==kind ? nil:kind
+        if previous?.module != true || !kind.module {brush=BuildBrush()}
+        search=0
+        if [.window,.art,.door,.wallTV].contains(kind) {orbit.walls=true}
+    }
     @LocalState private var history=History()
     private enum Page {case editor,shootPlan,onSet}
     @LocalState private var page=Page.editor
@@ -275,6 +298,11 @@ struct Workspace:View {
         guard let url=Bundle.main.url(forResource:file,withExtension:"json"),
               let saved=try? Project.read(Data(contentsOf:url)) else {error="Could not load this example.";return}
         merge(saved);showShots=true
+        if file=="Studio-loft" {
+            showShots=false;is3D=true;orbit=Orbit(yaw:25)
+            category = .furniture;catalogQuery=""
+            selected=nil;expanded=false
+        }
         if file=="Shoot-plan" {
             planGroup = .planned;planTab = .board
             navigate(.shootPlan)
@@ -309,7 +337,7 @@ struct Workspace:View {
         guard !editingLayout,!planExporting,error==nil else {return nil}
         let item=s.items.first{$0.id==selected}
         return WorkspaceMenu(canSave:!exporting,canDuplicate:item.map(s.canDuplicate) ?? false,
-                             canRotate:item?.rotatable==true,canAddCamera:s.canAddCamera,canAddKey:s.items.count<180,
+                             canRotate:pending?.canTurnBeforePlacement ?? (item?.rotatable==true),canAddCamera:s.canAddCamera,canAddKey:s.items.count<180,
                              active:active,monitor:largeMonitor,cinematic:cameraMode.wrappedValue,perform:perform)
     }
     private func perform(_ action:WorkspaceAction) {
@@ -329,6 +357,7 @@ struct Workspace:View {
         case .duplicate:
             if let o=s.items.first(where:{$0.id==selected}),let id=stage.wrappedValue.duplicate(o){selected=id}
         case .rotate:
+            if let pending {if pending.canTurnBeforePlacement {brush.rotate()};return}
             if let i=s.items.firstIndex(where:{$0.id==selected && $0.rotatable}){stage.wrappedValue.quarterTurn(i)}
         case .roomSettings:pending=nil;selected=nil;expanded=false
         case .editRooms:pending=nil;editingLayout=true
@@ -394,9 +423,9 @@ struct Workspace:View {
             ZStack{
                 if is3D {
                     Dollhouse(mode:renderer.report?.resolve(motionMode) ?? .cpu,adaptive:motionMode == .automatic,failed:{message in renderer.report?.note=message},
-                              measured:{renderer.latest=$0},scene:stage,selection:selection,orbit:$orbit,search:$search,pending:$pending,snap:snap,moves:showMoves ? transport:nil)
+                              measured:{renderer.latest=$0},scene:stage,selection:selection,orbit:$orbit,search:$search,pending:$pending,brush:brush,snap:snap,moves:showMoves ? transport:nil)
                 } else {
-                    Plan(s:stage,selection:selection,search:$search,pending:$pending,snap:snap,moves:showMoves ? transport:nil)
+                    Plan(s:stage,selection:selection,search:$search,pending:$pending,brush:brush,snap:snap,moves:showMoves ? transport:nil)
                 }
             }
             .background(StageInput(onEvent:handle).opacity(0.001))
@@ -434,8 +463,14 @@ struct Workspace:View {
                         .allowsHitTesting(false)
                 }
             }
+            .overlay(alignment:.bottom) {
+                if let kind=pending {
+                    BuildControls(kind:kind,brush:$brush,cancel:{pending=nil})
+                        .padding(.bottom,7).transition(.move(edge:.bottom).combined(with:.opacity))
+                }
+            }
             .overlay(alignment:.bottomLeading) {
-                if !issues.isEmpty {
+                if pending==nil && !issues.isEmpty {
                     Button{showIssues.toggle()}label:{Label("\(issues.count) to check",systemImage:"exclamationmark.triangle.fill")}
                         .buttonStyle(StudioButton(active:true)).padding(12)
                         .popover(isPresented:$showIssues){
@@ -627,6 +662,36 @@ struct Workspace:View {
         default:return "Drag to preview  ·  Edit frame to adjust the tripod  ·  Live to return"
         }
     }
+    private var catalogBar:some View {
+        HStack(spacing:5){
+            ForEach(Library.Group.allCases,id:\.self){group in
+                let active=category==group && catalogQuery.isEmpty
+                Button {
+                    category=group;catalogQuery="";pending=nil
+                }label:{
+                    if group == .favorites {
+                        Image(systemName:group.icon).foregroundStyle(active ? ink:Color(hex:0xFF998F))
+                    } else {
+                        Text(group.rawValue).fixedSize()
+                    }
+                }.buttonStyle(StudioButton(active:active)).accessibilityLabel(group.rawValue)
+                    .accessibilityAddTraits(active ? .isSelected:[]).help(group.rawValue)
+            }
+            Spacer(minLength:0)
+            HStack(spacing:5) {
+                Image(systemName:"magnifyingglass").foregroundStyle(soft)
+                TextField("Find a prop",text:$catalogQuery).textFieldStyle(.plain)
+                    .onChange(of:catalogQuery){pending=nil}
+                    .onExitCommand{catalogQuery="";pending=nil}
+                if !catalogQuery.isEmpty {
+                    Button{catalogQuery=""}label:{Image(systemName:"xmark.circle.fill")}.buttonStyle(.plain)
+                }
+            }.padding(.horizontal,9).frame(minWidth:106,idealWidth:158,maxWidth:192).frame(height:30)
+                .background(ink,in:RoundedRectangle(cornerRadius:10))
+            Button{importObject()}label:{Label("OBJ",systemImage:"square.and.arrow.down")}
+                .buttonStyle(StudioButton(bold:true)).help("Import a 3D model")
+        }
+    }
     var dock:some View {
         VStack(spacing:9) {
             HStack(spacing:5){
@@ -642,27 +707,19 @@ struct Workspace:View {
                 }
                 if !showShots && !showMoves {
                     Divider().frame(height:17).padding(.horizontal,6)
-                    ForEach(Library.Group.allCases,id:\.self){group in
-                        Button(group.rawValue){category=group;pending=nil}.buttonStyle(StudioButton(active:category==group))
-                    }
-                    Button{importObject()}label:{Label("OBJ",systemImage:"square.and.arrow.down")}.buttonStyle(StudioButton(bold:true)).help("Import a 3D model")
-                    if pending != nil {ToolIcon(icon:"xmark.circle.fill",title:"Cancel placement"){pending=nil}}
+                    catalogBar
+                } else {
+                    Spacer()
+                    Text(showMoves ? moveHint:hint).lineLimit(1).truncationMode(.tail).layoutPriority(-1).foregroundStyle(soft).font(.caption)
                 }
-                Spacer()
-                Text(showMoves ? moveHint:hint).lineLimit(1).truncationMode(.tail).layoutPriority(-1).foregroundStyle(pending==nil ? soft:butter).font(.caption)
             }
             if showMoves {MoveTimeline(scene:stage,transport:transport)}
             else if showShots {shots.frame(height:86)}
             else {
-                HStack(spacing:8){
-                    ForEach(category.props,id:\.self){k in
-                        PropTile(kind:k,active:pending==k){
-                            pending=pending==k ? nil:k
-                            search=0
-                            if (k == .window || k == .art || k == .door || k == .wallTV) && !orbit.walls {orbit.walls=true}
-                        }.disabled(s.items.count>=180)
-                    }
-                }
+                BuildCatalog(kinds:catalogItems,pending:pending,favorites:favorites,star:toggleFavorite,choose:chooseProp,
+                             empty:catalogQuery.isEmpty ? "Hover over a piece and click its heart to save it here.":"No matches. Try sofa, plant or lamp.")
+                    .disabled(s.items.count>=180)
+                    .help(s.items.count>=180 ? "This setup has reached 180 objects":hint)
             }
         }.padding(12).background(shelfColor,in:RoundedRectangle(cornerRadius:17))
     }

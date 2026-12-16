@@ -49,6 +49,7 @@ struct Dollhouse:View {
     @Binding var orbit:Orbit
     @Binding var search:Double
     @Binding var pending:Kind?
+    let brush:BuildBrush
     let snap:Bool
     let moves:MoveTransport?
 
@@ -200,7 +201,7 @@ struct Dollhouse:View {
                 if zoomStart==nil {zoomStart=orbit.zoom}
                 orbit.zoom=bound((zoomStart ?? 1)*v.magnification,0.5,4)
             }.onEnded{_ in zoomStart=nil})
-            .modifier(StageTools(scene:$scene,selection:$selection,pending:$pending,map:StageMap(size:size,s:scene,view:view),snap:snap,ghost:$ghost))
+            .modifier(StageTools(scene:$scene,selection:$selection,pending:$pending,brush:brush,map:StageMap(size:size,s:scene,view:view),snap:snap,ghost:$ghost))
         }
         // Orbiting only reprojects the dots. A placement search is needed
         // when the filming setup or the requested frame width changes.
@@ -208,7 +209,7 @@ struct Dollhouse:View {
             positions=query.map{$0.scene.candidates(span:$0.span)} ?? []
         }
         .background {RoomBackdrop()}
-        .overlay(alignment:.bottom){controls.padding(.bottom,7)}
+        .overlay(alignment:.bottom){if pending==nil {controls.padding(.bottom,7)}}
         .clipShape(RoundedRectangle(cornerRadius:18))
     }
 }

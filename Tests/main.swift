@@ -1892,3 +1892,112 @@ do {
     }
     print("\(checks) checks passed including changeovers, take logs, continuity and CSV")
 }
+
+do {
+    let loft=try Project.read(Data(contentsOf:URL(fileURLWithPath:"Examples/Studio-loft.json")))
+    let suite=loft.live
+    check(suite.valid && suite.issues.isEmpty && suite.items.filter{$0.kind.module}.count==3,"playable modular loft")
+    check(suite.support?.kind == .section && suite.actor.look?.gesture == .talk && suite.actor.look?.glasses==true,"loft subject posed")
+    var colors=suite
+    var end=suite.items.first{$0.kind == .chaise}!
+    end.texture = .check;end.finish = .sage
+    colors.items.append(Item(.corner,13,12))
+    colors.matchFabric(end)
+    check(colors.items.filter{$0.kind.module && $0.texture == .check && $0.finish == .sage}.count==3 &&
+        colors.items.last?.finish==nil,"match attached sections without repainting separate seats")
+    check(end.neighbor(.corner,side:1).rightArm==true && end.neighbor(.corner,side:-1).rightArm==false,"end arms face away from the sofa")
+    check(suite.setupSummary.contains("Explaining"),"include gestures in continuity cues")
+    check(suite.paint?.rgb==0xEBDDC5 && suite.flooring == .oak,"custom and legacy color decode")
+    for color in Finish.allCases+[.custom(0x1A0203),.custom(0),.custom(0xFFFFFF)] {
+        let data=try JSONEncoder().encode(color)
+        let restored=try JSONDecoder().decode(Finish.self,from:data)
+        check(restored==color && String(decoding:data,as:UTF8.self)=="\""+color.rawValue+"\"","portable color "+color.rawValue)
+    }
+    for bad in ["#fad","#zzzzzz","#+4FFFF","color","#DDDDDDDD"] {
+        check(Finish(rawValue:bad)==nil,"reject malformed color "+bad)
+    }
+    var stage=Setup()
+    stage.items=Array(stage.items.prefix(3))
+    var base=Item(.section,5,4)
+    base.finish = .custom(0xC17B51);base.texture = .check;base.h=3.2
+    stage.items.append(base)
+    let chaise=stage.extensionPiece(for:base,kind:.chaise,side:1)!
+    check(chaise.p==P(8,5.125) && chaise.finish==base.finish && chaise.texture==base.texture && chaise.h==base.h,"deeper chaise matches back and style")
+    check(stage.placed(.chaise,at:P(8.25,5.26),snap:true).p==chaise.p,"magnetic edge alignment")
+    check(stage.placed(.chaise,at:P(8.25,5.26),snap:false).p==P(8.25,5.26),"free placement ignores magnetic alignment")
+    stage.items.append(chaise)
+    check(stage.extensionPiece(for:base,kind:.section,side:1)==nil,"extend blocked by existing module")
+    check(stage.extensionPiece(for:base,kind:.section,side:-1) != nil,"free end of sofa available")
+    check(stage.extensionPiece(for:Item(.section,1.5,4),kind:.section,side:-1)==nil,"refuse extending outside room")
+    stage.move(chaise.id,to:P(8.15,5.14),snap:true)
+    check(stage.items.last?.p==chaise.p,"alignment ignores self when dragging")
+    stage.items.removeLast()
+    stage.items[3].yaw=90
+    let rotated=stage.placed(.section,at:P(5.12,7.1),snap:true,brush:BuildBrush(turns:1,finish:.sage))
+    check(abs(rotated.yaw-90)<0.001 && (rotated.p-P(5,7)).length<0.001 && rotated.finish == .sage,"rotated sections match in local coordinates")
+    let map=StageMap(size:CGSize(width:680,height:550),s:stage,view:nil)
+    let mark=P(10,7)
+    var brush=BuildBrush(repeatPlacement:true,finish:.clay)
+    brush.rotate()
+    let preview=map.placed(.coffee,map.project(mark),true,brush:brush)!
+    let repeated=map.placed(.coffee,map.project(mark),true,brush:brush)!
+    check(preview.id != repeated.id && preview.yaw==90 && preview.p==mark && repeated.finish == .clay,"fresh IDs and matching paint for repeated placement")
+    let room=RoomView(stage,Orbit(),map.size)
+    let three=StageMap(size:map.size,s:stage,view:room)
+    let in3D=three.placed(.coffee,room.project(mark),true,brush:brush)!
+    check(in3D.p==preview.p && in3D.yaw==preview.yaw && in3D.finish==preview.finish,"3D preview matches floor plan")
+    stage.items.append(in3D)
+    let turntable=stage.placed(.recordPlayer,at:mark,snap:true)
+    check(turntable.parent==in3D.id && stage.elevation(turntable)==in3D.h,"new props and supports")
+    stage.pose = .sitting
+    stage.positionSubject(on:stage.items[3])
+    let old=stage
+    stage.items[3].p=P(8,4);stage.items[3].yaw=0
+    stage.settle(from:old)
+    check(stage.support?.id==base.id && abs(stage.actorAngle)<0.001,"carry and turn a seated subject with a module")
+    var person=stage
+    person.move(stage.actor.id,to:P(12,9),snap:false);person.settle(from:stage)
+    check(person.support==nil,"drag away to leave a seat")
+    let window=stage.placed(.window,at:P(0,5),snap:true)
+    var frames=Set<[Float]>()
+    for pattern in WindowPanes.allCases {
+        var copy=stage
+        var pane=window;pane.panes=pattern;copy.items.append(pane)
+        frames.insert(copy.geometry())
+    }
+    check(frames.count==WindowPanes.allCases.count,"distinct window grids")
+    var doorway=stage.placed(.door,at:P(6,0),snap:true)
+    var doors=Set<[Float]>()
+    for style in DoorStyle.allCases {
+        var copy=stage
+        doorway.doorStyle=style;copy.items.append(doorway)
+        doors.insert(copy.geometry())
+        check(copy.barriers.contains{$0.0.id==doorway.id} == (style != .passage),"passage has no blocking leaf "+style.rawValue)
+    }
+    check(doors.count==DoorStyle.allCases.count,"distinct door styles")
+    var poses=Set<[Float]>()
+    for gesture in ArmPose.allCases {
+        var copy=suite
+        copy.items[copy.actorIndex].look?.gesture=gesture
+        let pieces=copy.geometry()
+        check(pieces.allSatisfy{$0.isFinite},"finite gesture geometry "+gesture.rawValue)
+        poses.insert(pieces)
+    }
+    check(poses.count==ArmPose.allCases.count,"gesture variants")
+    var samples=Set<Data>()
+    for finish in [Surface.check,.stripe,.parquet,.natural] {
+        var copy=suite
+        copy.items[copy.items.firstIndex{$0.kind == .section}!].texture=finish
+        samples.insert(pixels(copy))
+    }
+    check(samples.count==4,"pattern rendering in the camera")
+    for look in RoomLook.allCases {
+        var copy=suite
+        copy.apply(look)
+        let loaded=try Project.read(JSONEncoder().encode(Project(live:copy)))
+        check(loaded.live==copy && copy.items==suite.items,"non-destructive room look "+look.rawValue)
+    }
+    let saved=try Project.read(JSONEncoder().encode(loft))
+    check(saved==loft,"modular scene round trip")
+    print("\(checks) checks passed including the catalog, modular furniture, paint, patterns, posing and trim")
+}

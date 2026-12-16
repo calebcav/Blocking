@@ -67,6 +67,22 @@ static V material(V col,int texture,V local,V normal,float offsetZ=0){
             float veins=sinf(6*u+3*v+1.7f*sinf(3*v+u)+.2f*cosf(19*u-9*v));
             col*=.98f+.046f*veins-.18f*expf(-veins*veins*220.f);
         }
+        if(texture==8){
+            float x=u*3.f,y=v*3.f;
+            float bands=(x-floorf(x)<.5f?.5f:0.f)+(y-floorf(y)<.5f?.5f:0.f);
+            col=col*(1.f-.46f*bands)+V{.41f,.37f,.32f}*bands;
+        }
+        if(texture==9){
+            float band=u*2.4f;
+            if(band-floorf(band)<.31f)col=col*.54f+V{.37f,.35f,.31f};
+        }
+        if(texture==10){
+            float i=floorf(u),j=floorf(v);
+            bool vertical=fmodf(fabsf(i+j),2.f)>.5f;
+            float along=vertical?v:u,across=(vertical?u:v)*4.f;
+            float seam=min(along-floorf(along),across-floorf(across));
+            col*=seam<.019f?.63f:1.f+.12f*cosf(5.f*floorf(across)+3.f*floorf(along))+.05f*sinf(across*35.f+2.f*sinf(along*5.f));
+        }
         if(texture==5){
             float a=u-floorf(u),b=v-floorf(v);
             col*=min(a,b)<.025f?.68f:.98f+.04f*cosf(29*floorf(u)+7*floorf(v));

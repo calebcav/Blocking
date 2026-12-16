@@ -84,8 +84,28 @@ enum Kind: String, Codable, CaseIterable, Sendable {
     case camera="Canon R6",key="FS-300B",actor="Subject",sofa="Sofa",chair="Chair",table="Table",shelf="Cabinet",bed="Bed",wall="Wall",window="Window",rug="Rug",plant="Plant",art="Artwork",flag="Black flag"
     case reflector="Reflector",diffusion="Diffusion",mirror="Mirror"
     case extra="Person",door="Door",custom="OBJ model",bench="Bench",desk="Side table",counter="Counter",fridge="Fridge",microwave="Microwave",oven="Range",lamp="Lamp",mug="Mug",books="Books",vase="Vase",crate="Box",monitor="TV",wallTV="Wall TV",laptop="Laptop",curtain="Curtains"
+    case lounge="Armchair",section="Sofa seat",corner="Corner",chaise="Chaise",pouf="Ottoman",stool="Stool"
+    case coffee="Coffee table",dining="Round table",console="TV console",bookcase="Bookcase"
+    case recordPlayer="Turntable",speaker="Speaker",succulent="Succulent",floorLamp="Floor lamp"
+    case island="Island",sink="Sink",screen="Slat divider"
     var size: [Double] {
         switch self {
+        case .lounge:return [3.25,3,3]
+        case .section,.corner:return [3,3,2.85]
+        case .chaise:return [3,5.25,2.85]
+        case .pouf:return [2.25,2.25,1.45]
+        case .stool:return [1.45,1.45,2]
+        case .coffee:return [3.9,2.1,1.32]
+        case .dining:return [3.75,3.75,2.5]
+        case .console:return [5.5,1.45,1.85]
+        case .bookcase:return [3.6,1.17,6.4]
+        case .recordPlayer:return [1.5,1.2,0.35]
+        case .speaker:return [0.72,0.71,1.22]
+        case .succulent:return [0.72,0.72,0.76]
+        case .floorLamp:return [1.58,1.58,5.65]
+        case .island:return [5.75,3,3]
+        case .sink:return [3.5,2.2,3.96]
+        case .screen:return [4,0.55,7.2]
         case .extra:return [1.5,1.2,5.8]
         case .door:return [3,0.19,6.8]
         case .custom:return [2,2,2]
@@ -139,7 +159,14 @@ enum Kind: String, Codable, CaseIterable, Sendable {
         case .actor,.extra: return "person.fill"
         case .door:return "door.left.hand.open"
         case .monitor,.wallTV:return "tv"
-        case .sofa: return "sofa"
+        case .sofa,.section,.corner,.chaise: return "sofa"
+        case .lounge,.stool,.pouf:return "chair"
+        case .speaker:return "hifispeaker"
+        case .recordPlayer:return "record.circle"
+        case .console,.bookcase:return "cabinet"
+        case .floorLamp:return "lamp.floor"
+        case .succulent:return "leaf"
+        case .coffee,.dining:return "table.furniture"
         case .chair: return "chair"
         case .bed: return "bed.double"
         case .plant: return "leaf"
@@ -175,8 +202,9 @@ struct PracticalLight:Codable,Equatable,Sendable {
     var level:Double {on ? dimmer/100:0}
 }
 extension Kind {
-    var luminous:Bool {self == .lamp || self == .wallTV || self == .monitor}
-    var defaultLight:PracticalLight {PracticalLight(tone:self == .lamp ? .amber:.blue)}
+    var isLamp:Bool {self == .lamp || self == .floorLamp}
+    var luminous:Bool {isLamp || self == .wallTV || self == .monitor}
+    var defaultLight:PracticalLight {PracticalLight(tone:isLamp ? .amber:.blue)}
 }
 
 struct KeyLight:Codable,Equatable,Sendable {
@@ -206,6 +234,8 @@ struct Item: Codable, Identifiable, Equatable, Sendable {
     var label:String?,mesh:Mesh?,parent:UUID?,texture:Surface?
     var look:Look?,individualPose:Pose?,tracks:Bool?
     var swing:Double?,sill:Double?
+    var doorStyle:DoorStyle?,panes:WindowPanes?
+    var rightArm:Bool?
     var wallID:UUID?
     // Missing means legacy decorative glow. Preserve those frames until explicitly enabled.
     var practical:PracticalLight?
@@ -227,7 +257,7 @@ struct Item: Codable, Identifiable, Equatable, Sendable {
         let q=(point-p).rotate(-yaw*rad)
         return hypot(max(abs(q.x)-w/2,0),max(abs(q.z)-d/2,0))
     }
-    var blocks:Bool { !kind.rig && ![.rug,.art,.window].contains(kind) }
+    var blocks:Bool { doorStyle != .passage && !kind.rig && ![.rug,.art,.window].contains(kind) }
     var extent:P {
         let c=abs(cos(yaw*rad)),s=abs(sin(yaw*rad))
         return P(w*c+d*s,d*c+w*s)*0.5
@@ -469,24 +499,30 @@ extension Setup {
         func quant(_ x:Double)->Double {snap ? (x*4).rounded()/4:x}
         items[i].p=P(bound(quant(p.x),0,width),bound(quant(p.z),0,depth))
         if (items[i].hangs && snap) || items[i].kind == .door || items[i].wallMounted {let next=mounted(items[i]);items[i]=next}
+        if snap && items[i].kind.floorPiece {let next=snappedFurniture(items[i]);items[i]=next.item}
         if items[i].kind.small {let next=resting(items[i]);items[i]=next}
     }
 }
 
-enum Finish:String,CaseIterable,Codable,Sendable {
-    case birch,oak,walnut,cream,sage,lagoon,clay,honey,slate
-    var rgb:Int {
-        switch self {
-        case .birch:return 0xEAD1A6
-        case .oak:return 0xBE8650
-        case .walnut:return 0x744735
-        case .cream:return 0xF8E9D0
-        case .sage:return 0x96AE91
-        case .lagoon:return 0x407D82
-        case .clay:return 0xC87056
-        case .honey:return 0xEBB749
-        case .slate:return 0x454858
-        }
+// Retain the original single-string JSON representation. Custom swatches
+// are stored in sRGB so a project looks the same on another Mac.
+struct Finish:RawRepresentable,Hashable,CaseIterable,Codable,Sendable {
+    let rawValue:String
+    let rgb:Int
+    private init(_ name:String,_ color:Int) {rawValue=name;rgb=color}
+    static let birch=Finish("birch",0xEAD1A6),oak=Finish("oak",0xBE8650),walnut=Finish("walnut",0x744735)
+    static let cream=Finish("cream",0xF8E9D0),sage=Finish("sage",0x96AE91),lagoon=Finish("lagoon",0x407D82)
+    static let clay=Finish("clay",0xC87056),honey=Finish("honey",0xEBB749),slate=Finish("slate",0x454858)
+    static let allCases=[birch,oak,walnut,cream,sage,lagoon,clay,honey,slate]
+    static func custom(_ rgb:Int)->Self {
+        let value=rgb & 0xFFFFFF
+        return Finish(String(format:"#%06X",value),value)
+    }
+    init?(rawValue:String) {
+        if let preset=Self.allCases.first(where:{$0.rawValue==rawValue}) {self=preset;return}
+        guard rawValue.first=="#",rawValue.utf8.count==7,rawValue.dropFirst().allSatisfy(\.isHexDigit),
+              let value=Int(rawValue.dropFirst(),radix:16) else {return nil}
+        self = .custom(value)
     }
     var wood:Bool {self == .birch || self == .oak || self == .walnut}
 }
@@ -531,16 +567,20 @@ extension Setup {
         items.append(key)
         return key.id
     }
-    func placed(_ kind:Kind,at point:P,snap:Bool)->Item {
+    func placed(_ kind:Kind,at point:P,snap:Bool,brush:BuildBrush=BuildBrush())->Item {
         var item=Item(kind,point.x,point.z)
         if kind == .wall {item.h=ceiling}
         if kind == .key {item.h=min(item.h,ceiling-item.fixture.radius)}
         if kind == .window {item.daylight=Item.defaultDaylight}
         if snap {item.p=P((point.x*4).rounded()/4,(point.z*4).rounded()/4)}
         if kind == .mirror {item.turn((cam.p-item.p).angle/rad,snap:snap)}
+        if kind.takesPaint {item.finish=brush.finish}
+        if kind.canTurnBeforePlacement,brush.turns != 0 {item.turn(item.yaw+Double(brush.turns)*90,snap:false)}
+        if kind == .extra,brush.turns != 0 {item.tracks=false}
         if item.hangs {return mounted(item)}
         let dx=min(width/2,item.extent.x),dz=min(depth/2,item.extent.z)
         item.p=P(bound(item.p.x,dx,width-dx),bound(item.p.z,dz,depth-dz))
+        if snap && kind.floorPiece {return snappedFurniture(item).item}
         return resting(item)
     }
 }
@@ -666,7 +706,7 @@ extension Setup {
     func canRest(on o:Item)->Bool {
         switch pose {
         case .standing:return false
-        case .sitting:return [.bed,.chair,.sofa,.bench].contains(o.kind)
+        case .sitting:return o.kind.seat || o.kind == .bed
         case .back,.prone:return o.kind == .bed || o.kind == .sofa
         }
     }
@@ -677,7 +717,8 @@ extension Setup {
     var surfaceHeight:Double {
         if let o=support {
             switch o.kind {
-            case .bench:return o.topLevel
+            case .bench,.stool,.pouf:return o.topLevel
+            case .lounge,.section,.corner,.chaise:return o.h*0.52
             case .bed:return o.h*0.827
             case .chair:return o.h*0.59
             case .sofa:return o.h*0.53
@@ -714,10 +755,11 @@ extension Setup {
             items[actorIndex].yaw=prop.yaw
             if prop.kind == .sofa {items[actorIndex].turn(prop.yaw+90,snap:false)}
         } else {
-            offset=prop.kind == .bed ? max(0,prop.d/2-0.89*actorScale):prop.d*0.11
+            offset=prop.kind == .bed || prop.kind == .chaise ? max(0,prop.d/2-0.89*actorScale):prop.d*0.11
             items[actorIndex].yaw=prop.yaw;faceCamera=false
         }
-        items[actorIndex].p=prop.p+P(0,offset).rotate(prop.yaw*rad)
+        let side=prop.kind == .corner ? prop.w*(prop.rightArm==true ? -0.11:0.11):0
+        items[actorIndex].p=prop.p+P(side,offset).rotate(prop.yaw*rad)
         fit()
     }
     var subjectFootprint:Item {

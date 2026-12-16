@@ -51,44 +51,165 @@ struct LabelCap:View {
 
 enum Library {
     enum Group:String,CaseIterable {
-        case furniture="Furniture",lighting="Lighting",decor="Decor",kitchen="Kitchen",build="Structure"
+        case furniture="Seating",tables="Tables",decor="Decor",lighting="Lighting",kitchen="Kitchen",build="Structure",favorites="Favorites"
+        var icon:String {
+            switch self {
+            case .furniture:return "sofa.fill"
+            case .tables:return "cabinet.fill"
+            case .decor:return "leaf.fill"
+            case .lighting:return "lightbulb.fill"
+            case .kitchen:return "fork.knife"
+            case .build:return "door.left.hand.open"
+            case .favorites:return "heart.fill"
+            }
+        }
         var props:[Kind] {
             switch self {
-            case .furniture:return [.extra,.sofa,.chair,.bench,.table,.desk,.shelf,.bed,.mirror,.monitor,.wallTV,.flag]
-            case .lighting:return [.camera,.key,.reflector,.diffusion,.flag,.window,.lamp,.monitor,.wallTV]
-            case .decor:return [.plant,.rug,.art,.mirror,.curtain,.lamp,.books,.vase,.mug,.laptop,.crate]
-            case .kitchen:return [.counter,.fridge,.oven,.microwave,.mug,.vase,.books,.crate]
-            case .build:return [.wall,.door,.window,.curtain,.art,.wallTV,.rug,.flag,.extra]
+            case .furniture:return [.extra,.sofa,.lounge,.section,.corner,.chaise,.pouf,.chair,.stool,.bench,.bed]
+            case .tables:return [.coffee,.desk,.dining,.table,.console,.bookcase,.shelf,.bed,.bench,.counter,.island,.crate]
+            case .lighting:return [.camera,.key,.floorLamp,.lamp,.reflector,.diffusion,.flag,.window,.monitor,.wallTV]
+            case .decor:return [.plant,.succulent,.rug,.art,.mirror,.recordPlayer,.speaker,.books,.vase,.mug,.curtain,.laptop,.monitor,.wallTV,.crate]
+            case .kitchen:return [.island,.sink,.stool,.counter,.fridge,.oven,.microwave,.mug,.vase,.succulent]
+            case .build:return [.wall,.door,.window,.screen,.curtain,.art,.wallTV,.mirror,.rug,.flag,.extra]
+            case .favorites:return []
             }
         }
     }
     static let props=Kind.allCases.filter{$0 != .actor && $0 != .custom}
-    static let images=Dictionary(uniqueKeysWithValues:props.map{($0,$0.thumbnail())})
+    static func matches(_ text:String)->[Kind] {
+        let words=text.lowercased().split(whereSeparator:\.isWhitespace)
+        return props.filter{kind in
+            var tags=kind.rawValue+" "+kind.catalogName
+            if kind.module {tags+=" sectional modular sofa couch"}
+            if kind == .extra {tags+=" actor person subject"}
+            if kind == .sofa {tags+=" couch"}
+            if kind == .camera {tags+=" camera tripod"}
+            if kind == .key {tags+=" softbox nanlite"}
+            if kind == .recordPlayer {tags+=" vinyl record player"}
+            if kind == .monitor || kind == .wallTV {tags+=" television monitor"}
+            return words.allSatisfy{tags.lowercased().contains($0)}
+        }
+    }
+    @MainActor private static var images=[Kind:CGImage]()
+    @MainActor static func image(_ kind:Kind)->CGImage {
+        if let cached=images[kind] {return cached}
+        let image=kind.thumbnail()
+        images[kind]=image
+        return image
+    }
 }
+extension Kind {
+    var catalogName:String {self == .key ? "Key light":self == .camera ? "R6 tripod":rawValue}
+}
+
 struct PropTile:View {
     let kind:Kind
     let active:Bool
+    let favorite:Bool
+    let star:()->Void
     let choose:()->Void
     @LocalState private var hover=false
     var body:some View {
-        Button(action:choose){
-            VStack(spacing:2){
-                if let image=Library.images[kind] {
-                    Image(decorative:image,scale:2).resizable().scaledToFit().frame(height:54)
-                        .shadow(color:.black.opacity(0.36),radius:4,y:4)
-                        .offset(y:hover ? -4:0)
+        let accent=active ? butter:kind.module ? mint:aqua
+        ZStack(alignment:.topTrailing) {
+            Button(action:choose){
+                VStack(spacing:1) {
+                    Image(decorative:Library.image(kind),scale:2).resizable().scaledToFit().frame(height:55)
+                        .shadow(color:.black.opacity(0.43),radius:4,y:5)
+                        .offset(y:hover || active ? -3:1).scaleEffect(hover ? 1.065:1)
+                    Text(kind.catalogName).font(.system(size:11,weight:.semibold,design:.rounded))
+                        .lineLimit(1).minimumScaleFactor(0.85)
+                }.padding(.horizontal,3).frame(maxWidth:.infinity).frame(height:88)
+                .foregroundStyle(active ? butter:Color.white.opacity(0.92))
+                .background(LinearGradient(colors:[accent.opacity(active ? 0.21:hover ? 0.15:0.045),.clear],startPoint:.top,endPoint:.bottom))
+                .background(raised).clipShape(RoundedRectangle(cornerRadius:13))
+                .overlay(RoundedRectangle(cornerRadius:13).stroke(active ? butter:hover ? accent.opacity(0.6):hairline,lineWidth:active ? 2:1))
+                .contentShape(Rectangle())
+            }.buttonStyle(.plain)
+                .accessibilityAddTraits(active ? .isSelected:[])
+                .draggable("BlockingProp/"+kind.rawValue){Image(decorative:Library.image(kind),scale:2)}
+                .contextMenu {Button(favorite ? "Remove from Favorites":"Add to Favorites",action:star)}
+            if kind.module {
+                Image(systemName:"link").font(.system(size:10,weight:.bold)).foregroundStyle(mint)
+                    .padding(6).frame(maxWidth:.infinity,alignment:.leading).allowsHitTesting(false)
+            }
+            if hover || favorite {
+                Button(action:star) {
+                    Image(systemName:favorite ? "heart.fill":"heart").font(.system(size:11,weight:.semibold))
+                        .foregroundStyle(favorite ? Color(hex:0xFF998F):.white).frame(width:23,height:23)
+                        .background(ink.opacity(0.76),in:Circle())
+                }.buttonStyle(.plain).padding(3).accessibilityLabel(favorite ? "Unfavorite":"Favorite")
+            }
+        }.onHover{hover=$0}.animation(.easeOut(duration:0.13),value:hover)
+        .help(kind.catalogName+"  ·  "+feet(kind.size[0])+" × "+feet(kind.size[1])+"  ·  "+(kind.module ? "Snap together or extend in the inspector":"Click to place or drag into the room"))
+    }
+}
+
+struct BuildCatalog:View {
+    let kinds:[Kind]
+    let pending:Kind?
+    let favorites:Set<Kind>
+    let star:(Kind)->Void
+    let choose:(Kind)->Void
+    let empty:String
+    @LocalState private var page=0
+    var body:some View {
+        GeometryReader {geo in
+            let capacity=max(1,Int((geo.size.width+8)/98))
+            let paging=kinds.count>capacity
+            let count=paging ? max(1,Int((geo.size.width-72)/98)):capacity
+            let last=max(0,(kinds.count-1)/count)
+            let current=min(page,last)
+            let start=current*count
+            HStack(spacing:8){
+                if kinds.isEmpty {
+                    Text(empty).font(.callout).foregroundStyle(soft).frame(maxWidth:.infinity)
+                } else {
+                    if paging {
+                        ToolIcon(icon:"chevron.left",title:"Previous page"){page=current-1}.disabled(current==0)
+                    }
+                    ForEach(kinds.dropFirst(start).prefix(count),id:\.self){k in
+                        PropTile(kind:k,active:pending==k,favorite:favorites.contains(k),star:{star(k)},choose:{choose(k)})
+                            .frame(maxWidth:128)
+                    }
+                    if paging {
+                        Spacer(minLength:0)
+                        ToolIcon(icon:"chevron.right",title:"Next page"){page=current+1}.disabled(current==last)
+                    }
                 }
-                Text(kind == .key ? "Key light":kind.rawValue).font(.system(size:11,weight:.medium,design:.rounded)).lineLimit(1)
-            }.padding(.horizontal,3).frame(maxWidth:.infinity).frame(height:86)
-            .foregroundStyle(active ? butter:Color.white.opacity(0.88))
-            .background(active ? butter.opacity(0.13):hover ? Color(hex:0x414452):raised,in:RoundedRectangle(cornerRadius:13))
-            .overlay(RoundedRectangle(cornerRadius:13).stroke(active ? butter:hairline,lineWidth:active ? 1.6:1))
-            .contentShape(Rectangle())
-        }.buttonStyle(.plain).onHover{hover=$0}.animation(.easeOut(duration:0.13),value:hover)
-        .help(kind == .mirror ? "Place a mirror to see its reflection in the camera monitor":"Click to place or drag into the room")
-        .draggable("BlockingProp/"+kind.rawValue){
-            if let image=Library.images[kind] { Image(decorative:image,scale:2) }
-        }
+            }.frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.center)
+        }.frame(height:88)
+            .onChange(of:kinds){page=0}
+    }
+}
+
+struct BuildControls:View {
+    let kind:Kind
+    @Binding var brush:BuildBrush
+    let cancel:()->Void
+    @LocalState private var painting=false
+    var body:some View {
+        HStack(spacing:4) {
+            Text(kind.catalogName).font(.system(size:13,weight:.bold,design:.rounded)).foregroundStyle(butter)
+                .padding(.leading,8)
+            Divider().frame(height:18).padding(.horizontal,5)
+            if kind.canTurnBeforePlacement {
+                Button{brush.rotate()}label:{Label("90°",systemImage:"rotate.left")}
+                    .buttonStyle(StudioButton(bold:true)).help("Rotate before placing (⌘R)")
+            }
+            if kind.takesPaint {
+                Button{painting.toggle()}label:{
+                    if let finish=brush.finish {Circle().fill(Color(hex:finish.rgb)).frame(width:16,height:16)}
+                    else {Image(systemName:"paintpalette.fill")}
+                }.buttonStyle(StudioButton(bold:true)).help("Choose a finish before placing")
+                    .popover(isPresented:$painting){Palette(title:"Finish",finish:$brush.finish).padding().frame(width:310)}
+            }
+            Button{brush.repeatPlacement.toggle()}label:{Label("Repeat",systemImage:"square.on.square")}
+                .buttonStyle(StudioButton(active:brush.repeatPlacement,bold:true))
+                .help("Keep placing copies until you press Escape")
+            ToolIcon(icon:"xmark",title:"Done placing (Esc)",action:cancel)
+        }.padding(5).fixedSize().background(ink.opacity(0.97),in:RoundedRectangle(cornerRadius:15))
+            .overlay(RoundedRectangle(cornerRadius:15).stroke(hairline)).shadow(color:.black.opacity(0.28),radius:6,y:4)
     }
 }
 
@@ -100,7 +221,13 @@ struct Palette:View {
             HStack {
                 Text(title).fontWeight(.semibold)
                 Spacer()
-                Text(finish?.rawValue.capitalized ?? "Original").foregroundStyle(.secondary)
+                Text(finish.map{$0.rawValue.first=="#" ? $0.rawValue:$0.rawValue.capitalized} ?? "Original").foregroundStyle(.secondary)
+                ColorPicker("Custom "+title,selection:Binding(get:{Color(hex:finish?.rgb ?? 0xF8E9D0)},set:{color in
+                    guard let rgb=NSColor(color).usingColorSpace(.sRGB) else {return}
+                    let r=Int((rgb.redComponent*255).rounded()),g=Int((rgb.greenComponent*255).rounded())
+                    let b=Int((rgb.blueComponent*255).rounded())
+                    finish = .custom((r<<16)|(g<<8)|b)
+                }),supportsOpacity:false).labelsHidden().help("Pick a custom color")
             }
             HStack(spacing:0) {
                 ForEach([nil]+Finish.allCases.map{Optional($0)},id:\.self){choice in
@@ -121,14 +248,16 @@ struct StageTools:ViewModifier {
     @Binding var scene:Setup
     @Binding var selection:UUID?
     @Binding var pending:Kind?
+    let brush:BuildBrush
     let map:StageMap
     let snap:Bool
     var ghost:Binding<Item?>?=nil
     @LocalState private var hover:CGPoint?
     @LocalState private var turning=false
     @LocalState private var lifting:HeightDrag?
-    func place(_ k:Kind,at location:CGPoint)->Bool{
-        guard Library.props.contains(k),scene.items.count<180,let prop=map.placed(k,location,snap) else{return false}
+    func place(_ k:Kind,at location:CGPoint,dragged:Bool=false)->Bool{
+        let paint=dragged && pending != k ? BuildBrush():brush
+        guard Library.props.contains(k),scene.items.count<180,let prop=map.placed(k,location,snap,brush:paint) else{return false}
         ghost?.wrappedValue=nil
         if k == .camera {selection=scene.addCamera(at:prop.p)}
         else {
@@ -137,7 +266,8 @@ struct StageTools:ViewModifier {
             scene=next
             selection=prop.id
         }
-        pending=nil;hover=nil
+        if dragged || !paint.repeatPlacement || scene.items.count>=180 {pending=nil}
+        hover=nil
         return true
     }
     func heightHandle(_ item:Item,_ view:RoomView)->some View {
@@ -209,11 +339,27 @@ struct StageTools:ViewModifier {
                 }).position(knob)
         }.frame(width:map.size.width,height:map.size.height,alignment:.topLeading).coordinateSpace(name:"stageTools")
     }
+    private func feedback(_ o:Item)->(String,Color)? {
+        if let id=o.parent,let surface=scene.items.first(where:{$0.id==id}) {return ("On "+surface.title,mint)}
+        guard o.kind.floorPiece else {return nil}
+        if !scene.insideRoom(o) {return ("Outside room",amber)}
+        if let other=scene.obstruction(for:o) {return ("Overlaps "+other.title,amber)}
+        if snap,scene.snappedFurniture(o).joined {return ("Edges aligned",mint)}
+        return nil
+    }
+    private func preview(_ kind:Kind,_ point:CGPoint) {
+        guard let ghost else {return}
+        var item=map.placed(kind,point,snap,brush:brush)
+        if let id=ghost.wrappedValue?.id {item?.id=id}
+        if ghost.wrappedValue != item {ghost.wrappedValue=item}
+    }
     func body(content:Content)->some View {
         content.overlay {
             if let k=pending {
                 Color.clear.contentShape(Rectangle()).overlay {
-                    if let hover,let o=map.placed(k,hover,snap) {
+                    if let hover,let o=map.placed(k,hover,snap,brush:brush) {
+                        let cue=feedback(o)
+                        let tint=cue?.1 ?? butter
                         Canvas {ctx,_ in
                             var path=Path()
                             let h=o.wallMounted ? scene.elevation(o)+o.h/2:(o.hangs && o.kind != .door ? scene.windowY(o):scene.elevation(o)+0.04)
@@ -222,24 +368,28 @@ struct StageTools:ViewModifier {
                                 if i==0 {path.move(to:corner)} else {path.addLine(to:corner)}
                             }
                             path.closeSubpath()
-                            ctx.fill(path,with:.color(butter.opacity(0.28)))
-                            ctx.stroke(path,with:.color(butter),lineWidth:2)
+                            ctx.fill(path,with:.color(tint.opacity(0.26)))
+                            ctx.stroke(path,with:.color(tint),lineWidth:2)
                         }
-                        if ghost==nil,let image=Library.images[k] {
-                            Image(decorative:image,scale:2).opacity(0.85)
+                        if ghost==nil {
+                            Image(decorative:Library.image(k),scale:2).opacity(0.87)
                                 .position(map.project(o.p,o.hangs ? 5.1:o.h/2))
+                        }
+                        if let (message,color)=cue {
+                            Text(message).font(.caption.bold()).foregroundStyle(color)
+                                .padding(.horizontal,10).padding(.vertical,6).background(ink,in:Capsule())
+                                .position(x:bound(hover.x,80,map.size.width-80),y:bound(hover.y+32,18,map.size.height-58))
+                                .allowsHitTesting(false)
                         }
                     }
                 }.onContinuousHover{phase in
                     if case .active(let point)=phase {
                         hover=point
-                        if let ghost {
-                            var item=map.placed(k,point,snap)
-                            if let id=ghost.wrappedValue?.id {item?.id=id}
-                            if ghost.wrappedValue != item {ghost.wrappedValue=item}
-                        }
+                        preview(k,point)
                     } else {hover=nil;ghost?.wrappedValue=nil}
                 }.onTapGesture{location in _=place(k,at:location)}
+                    .onChange(of:brush){if let hover {preview(k,hover)}}
+                    .onChange(of:snap){if let hover {preview(k,hover)}}
             } else if let obj=scene.items.first(where:{$0.id==selection}) {
                 if obj.kind.heightRange != nil,let view=map.view {
                     heightHandle(obj,view)
@@ -252,7 +402,7 @@ struct StageTools:ViewModifier {
         .dropDestination(for:String.self){values,p in
             guard let name=values.first, name.hasPrefix("BlockingProp/"),
                   let k=Kind(rawValue:String(name.dropFirst("BlockingProp/".count))) else{return false}
-            return place(k,at:p)
+            return place(k,at:p,dragged:true)
         }
     }
 }

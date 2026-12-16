@@ -2,7 +2,7 @@
 
 Use Blocking to answer three questions before moving gear around the apartment. Where can the tripod fit? What will the Canon R6 see through the 24–105 mm lens? Where should the Nanlite FS-300B and softbox go?
 
-**Phase 6 is implemented.** [On set](README.md#on-set) connects planned setups to a take log and continuity stills. [Shoot Plan](README.md#plan-the-shoot) organizes scenes and shots, previews a sequence and exports storyboards, setup sheets and movies. [Cinematic rendering](README.md#cinematic-rendering) adds global illumination, reflections and PNGs up to 4K. The [M5 Pro hardware review](Benchmarks/README.md#m5-pro-hardware-results) confirmed that Metal passed the moving preview checks on both sets. The [user guide](README.md) covers the current build.
+**Phase 7 is implemented.** [Studio Loft](README.md#play-with-the-studio-loft) shows modular seating, a lighting setup and the new room finishes. [On set](README.md#on-set) connects planned setups to a take log and continuity stills. [Shoot Plan](README.md#plan-the-shoot) organizes scenes and shots, previews a sequence and exports storyboards, setup sheets and movies. [Cinematic rendering](README.md#cinematic-rendering) adds global illumination, reflections and PNGs up to 4K. The [M5 Pro hardware review](Benchmarks/README.md#m5-pro-hardware-results) confirmed that Metal passed the moving preview checks on both sets. The [user guide](README.md) covers the current build.
 
 ## Rendering and lighting checkpoint
 
@@ -85,7 +85,26 @@ Use the **On set** tab (⌘4) or **Show on Set** on a storyboard card. See the [
 - [x] Keep per-shot take numbers, timestamps, clip names, ratings, notes and a snapshot of the planned starting settings. Export the selected queue as CSV.
 - [x] Attach a continuity still to a take and drag a divider to compare it with the planned frame. Keep the creative reference separate.
 
+## Phase 7 — Build and decorate
+
+Open **File → Open Example → Studio Loft** and [try the new Build shelf](README.md#play-with-the-studio-loft).
+
+- [x] Add 17 modeled pieces and a searchable, paginated catalog with local favorites.
+- [x] Preview colors and rotation, repeat placement and show alignment, support and overlap cues in both editors.
+- [x] Snap furniture to walls and extend sectional sofas with matching heights and fabrics. Keep dimensions editable in feet and inches.
+- [x] Add custom sRGB colors, three patterns and four room looks. Reuse the existing surface reflection controls.
+- [x] Add door styles, open passages, window grids and a slatted room divider.
+- [x] Seat the tracked person from a furniture selection, carry seated people with seats and add gestures, glasses and hairstyles.
+
+## Proposed next phase — Cinematography
+
+1. Add actor paths and timed marks alongside existing camera moves.
+2. Preview focus pulls and camera moves together, then add reusable movement presets.
+3. Explore anamorphic framing and color previews with imported LUTs.
+
 ## Real-world checks
+
+- [ ] Try building a sectional and repeating stools in both editors on the filming Mac. Check the new materials during Metal orbit and compare the camera view with the actual set.
 
 - [ ] On the filming Mac, log two R6 takes, circle one, compare a real frame grab, reopen the saved project and match the exported CSV to the files on the card.
 

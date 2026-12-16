@@ -1,0 +1,421 @@
+{
+  "live" : {
+    "ambient" : 27,
+    "ceiling" : 9.5,
+    "depth" : 15,
+    "faceCamera" : true,
+    "flooring" : "oak",
+    "flooringTexture" : "Parquet",
+    "focal" : 38,
+    "grids" : true,
+    "items" : [
+      {
+        "d" : 2.3,
+        "h" : 4.4,
+        "id" : "3798F208-9F1B-4E23-9ECC-D2E79A5FD1BA",
+        "kind" : "Canon R6",
+        "p" : {
+          "x" : 9.6,
+          "z" : 12.3
+        },
+        "w" : 2.3,
+        "yaw" : 0
+      },
+      {
+        "d" : 2,
+        "h" : 6.35,
+        "id" : "7731C836-6C13-42A2-8ED9-BB5AEB04BDD2",
+        "keyLight" : {
+          "diameter" : 36,
+          "kelvin" : 4900,
+          "power" : 39
+        },
+        "kind" : "FS-300B",
+        "p" : {
+          "x" : 3.1,
+          "z" : 7.4
+        },
+        "w" : 2,
+        "yaw" : 0
+      },
+      {
+        "d" : 1.2,
+        "h" : 5.8,
+        "id" : "3BCDA90D-B81D-4B0F-ACE1-9D90FB6C20F3",
+        "kind" : "Subject",
+        "label" : "Riley",
+        "look" : {
+          "bottom" : "slate",
+          "gesture" : "Explaining",
+          "glasses" : true,
+          "hair" : "Curls",
+          "outfit" : "T-shirt",
+          "skin" : "brown",
+          "top" : "honey"
+        },
+        "p" : {
+          "x" : 6.9,
+          "z" : 1.98
+        },
+        "w" : 1.5,
+        "yaw" : 0
+      },
+      {
+        "d" : 7.6,
+        "finish" : "#C78466",
+        "h" : 0.04,
+        "id" : "EF4DA6B6-27B0-4B53-B552-859B0A0C0031",
+        "kind" : "Rug",
+        "p" : {
+          "x" : 7,
+          "z" : 4.3
+        },
+        "texture" : "Stripes",
+        "w" : 11.3,
+        "yaw" : 0
+      },
+      {
+        "d" : 3,
+        "h" : 2.85,
+        "id" : "7DB700A5-AF20-4CE6-BC7D-51258CD3639C",
+        "kind" : "Corner",
+        "p" : {
+          "x" : 3.9,
+          "z" : 1.65
+        },
+        "w" : 3,
+        "yaw" : 0
+      },
+      {
+        "d" : 3,
+        "h" : 2.85,
+        "id" : "23DEC05E-B1CA-4A31-A5F5-688C8456B4AA",
+        "kind" : "Sofa seat",
+        "p" : {
+          "x" : 6.9,
+          "z" : 1.65
+        },
+        "w" : 3,
+        "yaw" : 0
+      },
+      {
+        "d" : 5.25,
+        "h" : 2.85,
+        "id" : "BF311C37-0803-47A6-8C6C-10A2513B5909",
+        "kind" : "Chaise",
+        "p" : {
+          "x" : 9.9,
+          "z" : 2.775
+        },
+        "w" : 3,
+        "yaw" : 0
+      },
+      {
+        "d" : 0.15,
+        "daylight" : 66,
+        "h" : 5.2,
+        "id" : "049D15BF-7556-49E9-8BA7-AB170C1156B9",
+        "kind" : "Window",
+        "p" : {
+          "x" : 0.12,
+          "z" : 4.45
+        },
+        "panes" : "Studio grid",
+        "w" : 6.2,
+        "yaw" : 90
+      },
+      {
+        "d" : 0.12,
+        "finish" : "walnut",
+        "h" : 2.8,
+        "id" : "FA33D7E2-9806-4EDD-B6D0-7D99EE68C008",
+        "kind" : "Artwork",
+        "p" : {
+          "x" : 6.55,
+          "z" : 0.12
+        },
+        "sill" : 4.05,
+        "w" : 4.1,
+        "yaw" : 0
+      },
+      {
+        "d" : 1.6,
+        "h" : 4.8,
+        "id" : "C615C3DE-397B-47E1-B0DB-8F18E3689040",
+        "kind" : "Plant",
+        "p" : {
+          "x" : 1.32,
+          "z" : 1.47
+        },
+        "w" : 1.6,
+        "yaw" : 0
+      },
+      {
+        "d" : 1.58,
+        "h" : 5.65,
+        "id" : "207E0F2C-AF3C-49AF-AD2C-ED381638446D",
+        "kind" : "Floor lamp",
+        "p" : {
+          "x" : 12.25,
+          "z" : 1.24
+        },
+        "practical" : {
+          "dimmer" : 65,
+          "on" : true,
+          "tone" : "Warm"
+        },
+        "w" : 1.58,
+        "yaw" : 0
+      },
+      {
+        "d" : 2.1,
+        "finish" : "walnut",
+        "h" : 1.32,
+        "id" : "42C290ED-CC68-49A1-90D1-ECE12E31658A",
+        "kind" : "Coffee table",
+        "p" : {
+          "x" : 6.57,
+          "z" : 5.25
+        },
+        "w" : 3.9,
+        "yaw" : 0
+      },
+      {
+        "d" : 0.61,
+        "h" : 0.34,
+        "id" : "E35D7E8C-0338-4AE3-B13F-964E70ECD9A0",
+        "kind" : "Books",
+        "p" : {
+          "x" : 6.2,
+          "z" : 5.27
+        },
+        "parent" : "42C290ED-CC68-49A1-90D1-ECE12E31658A",
+        "w" : 0.88,
+        "yaw" : 12
+      },
+      {
+        "d" : 0.3,
+        "h" : 0.35,
+        "id" : "582D8261-0D15-4966-BCE6-E8CB5A0E662C",
+        "kind" : "Mug",
+        "p" : {
+          "x" : 7.33,
+          "z" : 5.41
+        },
+        "parent" : "42C290ED-CC68-49A1-90D1-ECE12E31658A",
+        "w" : 0.39,
+        "yaw" : 60
+      },
+      {
+        "d" : 2.25,
+        "h" : 1.45,
+        "id" : "9800488F-7F2E-4EA3-8DD9-23FE989D3AA6",
+        "kind" : "Ottoman",
+        "p" : {
+          "x" : 10.6,
+          "z" : 6.7
+        },
+        "texture" : "Gingham",
+        "w" : 2.25,
+        "yaw" : 0
+      },
+      {
+        "d" : 1.17,
+        "h" : 6.4,
+        "id" : "25E874F0-7353-4118-A201-5CDD36265015",
+        "kind" : "Bookcase",
+        "p" : {
+          "x" : 15.1,
+          "z" : 0.64
+        },
+        "w" : 3.6,
+        "yaw" : 0
+      },
+      {
+        "d" : 0.19,
+        "doorStyle" : "Fluted",
+        "finish" : "walnut",
+        "h" : 6.8,
+        "id" : "C7BE41A9-41DB-4AF2-BB9C-05F49E6A70CF",
+        "kind" : "Door",
+        "p" : {
+          "x" : 18.97,
+          "z" : 0
+        },
+        "w" : 3,
+        "yaw" : 0
+      },
+      {
+        "d" : 0.55,
+        "h" : 7.2,
+        "id" : "F9027AF5-B8A7-42CF-8D07-EA22A076C223",
+        "kind" : "Slat divider",
+        "p" : {
+          "x" : 13.32,
+          "z" : 4.21
+        },
+        "w" : 4,
+        "yaw" : 90
+      },
+      {
+        "d" : 3,
+        "h" : 3,
+        "id" : "C7BA0FF8-7005-4D8C-BD32-8B36EC2B2C27",
+        "kind" : "Armchair",
+        "p" : {
+          "x" : 15.89,
+          "z" : 4.39
+        },
+        "w" : 3.25,
+        "yaw" : 32
+      },
+      {
+        "d" : 2,
+        "h" : 1.93,
+        "id" : "2ED27383-DE6D-4E57-9DCD-FA87E8ECFA30",
+        "kind" : "Side table",
+        "p" : {
+          "x" : 18.71,
+          "z" : 3.3
+        },
+        "w" : 2,
+        "yaw" : 0
+      },
+      {
+        "d" : 1.12,
+        "h" : 1.68,
+        "id" : "55E3AE0D-3468-41D6-9249-9B1F97B50686",
+        "kind" : "Lamp",
+        "p" : {
+          "x" : 18.71,
+          "z" : 3.3
+        },
+        "parent" : "2ED27383-DE6D-4E57-9DCD-FA87E8ECFA30",
+        "practical" : {
+          "dimmer" : 55,
+          "on" : true,
+          "tone" : "Warm"
+        },
+        "w" : 1.12,
+        "yaw" : 0
+      },
+      {
+        "d" : 3,
+        "finish" : "lagoon",
+        "h" : 3,
+        "id" : "EBC388BF-622F-4CA1-B31F-64BE12D60F54",
+        "kind" : "Island",
+        "p" : {
+          "x" : 16.93,
+          "z" : 9.7
+        },
+        "w" : 5.75,
+        "yaw" : 0
+      },
+      {
+        "d" : 1.45,
+        "h" : 2,
+        "id" : "B73FD89F-7AD2-42F7-9EF8-D281BC63B13B",
+        "kind" : "Stool",
+        "p" : {
+          "x" : 15.6,
+          "z" : 12
+        },
+        "w" : 1.45,
+        "yaw" : 0
+      },
+      {
+        "d" : 1.45,
+        "h" : 2,
+        "id" : "8F52D46A-82A4-49CF-ADEF-746F9334D7EE",
+        "kind" : "Stool",
+        "p" : {
+          "x" : 18.2,
+          "z" : 12
+        },
+        "w" : 1.45,
+        "yaw" : 0
+      },
+      {
+        "d" : 0.72,
+        "h" : 0.76,
+        "id" : "311A6482-318E-42BB-A3E8-6004014CB5A7",
+        "kind" : "Succulent",
+        "p" : {
+          "x" : 18.8,
+          "z" : 9.7
+        },
+        "parent" : "EBC388BF-622F-4CA1-B31F-64BE12D60F54",
+        "w" : 0.72,
+        "yaw" : 0
+      },
+      {
+        "d" : 1.45,
+        "h" : 1.85,
+        "id" : "B368C6A6-BD89-4CAB-B068-B0CB4B73E7E9",
+        "kind" : "TV console",
+        "p" : {
+          "x" : 0.82,
+          "z" : 11.73
+        },
+        "w" : 5.5,
+        "yaw" : 90
+      },
+      {
+        "d" : 0.71,
+        "h" : 1.22,
+        "id" : "17C08115-E7E2-41E5-A608-74A2CC37BBA7",
+        "kind" : "Speaker",
+        "p" : {
+          "x" : 0.94,
+          "z" : 9.72
+        },
+        "parent" : "B368C6A6-BD89-4CAB-B068-B0CB4B73E7E9",
+        "w" : 0.72,
+        "yaw" : 90
+      },
+      {
+        "d" : 0.71,
+        "h" : 1.22,
+        "id" : "F59E352D-205D-472D-AA0F-682060DAC89E",
+        "kind" : "Speaker",
+        "p" : {
+          "x" : 0.94,
+          "z" : 13.68
+        },
+        "parent" : "B368C6A6-BD89-4CAB-B068-B0CB4B73E7E9",
+        "w" : 0.72,
+        "yaw" : 90
+      },
+      {
+        "d" : 1.2,
+        "h" : 0.35,
+        "id" : "9BD68DFB-0650-4418-8AF8-9BCA0501498E",
+        "kind" : "Turntable",
+        "p" : {
+          "x" : 0.89,
+          "z" : 11.67
+        },
+        "parent" : "B368C6A6-BD89-4CAB-B068-B0CB4B73E7E9",
+        "w" : 1.5,
+        "yaw" : 90
+      }
+    ],
+    "lens" : {
+      "aperture" : 5.6,
+      "manualFeet" : 6,
+      "mode" : "Subject"
+    },
+    "paint" : "#EBDDC5",
+    "pan" : 0,
+    "seated" : true,
+    "sensor" : 94,
+    "tilt" : 0,
+    "wallTexture" : "Default",
+    "width" : 21
+  },
+  "shots" : [
+
+  ],
+  "version" : 2
+}

@@ -27,6 +27,7 @@ struct Plan: View {
     @Binding var selection:UUID?
     @Binding var search:Double
     @Binding var pending:Kind?
+    let brush:BuildBrush
     var snap:Bool
     let moves:MoveTransport?
     @LocalState private var drag:(UUID,P)?
@@ -87,7 +88,7 @@ struct Plan: View {
                         front.closeSubpath()
                         f.fill(front,with:.color(chosen ? butter:aqua))
                     }
-                    if [.sofa,.bed,.chair].contains(o.kind) {
+                    if o.kind.seat || o.kind == .bed {
                         f.fill(Path(CGRect(x:-w/2,y:-d/2,width:w,height:d*0.18)),with:.color(.white.opacity(0.25)))
                     }
                     let hasChildren=s.items.contains{$0.parent==o.id}
@@ -229,7 +230,7 @@ struct Plan: View {
                 let delta=P(event.translation.width/unit,event.translation.height/unit)
                 s.move(id,to:start+delta,snap:snap)
             }.onEnded{_ in drag=nil})
-            .modifier(StageTools(scene:$s,selection:$selection,pending:$pending,map:StageMap(size:proxy.size,s:s,view:nil),snap:snap))
+            .modifier(StageTools(scene:$s,selection:$selection,pending:$pending,brush:brush,map:StageMap(size:proxy.size,s:s,view:nil),snap:snap))
         }
         .background(canvasBlack)
         .clipShape(RoundedRectangle(cornerRadius:10))

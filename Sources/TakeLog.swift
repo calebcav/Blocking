@@ -120,7 +120,9 @@ extension Setup {
         let settings=exposure.manual ? "1/\(exposure.shutter) s  ·  ISO \(exposure.iso)  ·  \(exposure.kelvin) K":"Fixed  ·  \(exposure.kelvin) K"
         let lens="\(Int(focal.rounded())) mm  ·  \(LensSettings.label(optics.aperture))  ·  \(framing.ratio.rawValue)  ·  \(Int(sensor.rounded()))% sensor  ·  \(focus)"
         func person(_ scene:Setup)->String {
-            "\(scene.pose.rawValue)  ·  \(mark(scene.actor))  ·  Eyes \(feet(scene.eyes)) high  ·  Facing \(degrees(scene.actorAngle))"
+            let gesture=scene.actor.look?.gesture ?? .rest
+            let action=scene.pose.horizontal || gesture == .rest ? "":"  ·  "+gesture.rawValue
+            return "\(scene.pose.rawValue)\(action)  ·  \(mark(scene.actor))  ·  Eyes \(feet(scene.eyes)) high  ·  Facing \(degrees(scene.actorAngle))"
         }
         // Track the active lens separately from physical marks. Cutting from
         // A to B must not tell the operator to remove B's tripod.

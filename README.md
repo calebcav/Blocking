@@ -23,6 +23,17 @@ Use **Scene → Room Settings** or the home icon under the monitor to edit room 
 5. Toggle **Set lighting** in 3D for light and shadow from the keys, windows, TVs and lamps. Select a window to adjust **Daylight**. New windows, scans and older windows with no saved value start at 55%. An explicit 0% stays off. Compare **Windows only**, **No daylight**, and **All lights** in the monitor controls. These modes affect only the preview. Exports and saved shots always use the actual light settings. Click the diagonal arrows above the camera monitor to enlarge it. Click anywhere in the image to focus. **Export** writes a clean PNG in the selected aspect ratio. The default is 1280 × 720. Open [Render](#render-and-export) for Cinematic mode and sizes up to 4K.
 6. **Save shot** (⌘D) captures the room, props, gear and every camera’s settings and keyframes. Select **Shots** to compare saved frames, or type a name and choose **Capture setup**. Right-click a thumbnail to remove it. Restoring a shot preserves an unsaved setup. The workspace autosaves in local preferences. Use **File → Save Project As…** (⌘S) for a portable JSON backup. Importing merges shots into the workspace.
 
+## Play with the Studio Loft
+
+Choose **File → Open Example → Studio Loft** for a [furnished 21-by-15-foot set](Examples/Studio-loft.json). It opens in **3D room** with the Build shelf and room finishes visible. As with other examples, Blocking keeps your saved shots.
+
+![Studio Loft with a sectional, record player, kitchen island and reading nook](Examples/Studio-loft.png)
+
+- **Change the mood.** In the home panel, click Dune, Grove, Loft or Dusk to change the wall and floor finishes together. Use ⌘Z to undo. Click the color well beside any palette for a custom color. Try Parquet on the floor or Gingham on the ottoman.
+- **Build a sectional.** Search for “sofa” and choose a piece with the mint link icon. Click an open spot, then use **Extend sofa** to add a seat, corner or chaise on either side. Each addition inherits the height and material. If the space is occupied or outside the room, that side is disabled. Select a corner to switch its arm. Use **Match fabric across sofa** to style sections that touch along the same back edge. Pull one away to separate it.
+- **Dress the room.** Pick **Stool**, click **Repeat** and set a row of stools beside the island. Use **90°** or ⌘R before placing, and click the palette to paint the next pieces. Press Escape or click × when finished. The floor plan uses the same placement tools.
+- **Block a performance.** Select an armchair and click **Seat Riley**. Move the chair and Riley follows. Select Riley to try **Waving**, **Explaining** or **On a call**, then compare the camera monitor.
+
 ## Plan the shoot
 
 Click the **Shoot plan** tab at the top of the window or choose **View → Shoot Plan** (⌘3). Try **File → Open Example → Shoot Plan** for [two scenes and six shots](Examples/Shoot-plan.json). The example runs 18 seconds on its own. Examples merge into your workspace, so earlier scenes may also appear.
@@ -83,7 +94,7 @@ Open **File → Open Example → Cinematic Rendering**. On external power, compa
 
 ### Place a mirror
 
-Drag **Mirror** from **Build → Furniture** or **Decor** into either view. It starts on a stand facing the active camera. Rotate it with the gold handle or choose **Wall** in the inspector to hang it on the nearest wall that fits. Drag it up or down in 3D to adjust the height. The frame color and texture leave the glass reflective.
+Drag **Mirror** from **Build → Decor** or **Structure** into either view. It starts on a stand facing the active camera. Rotate it with the gold handle or choose **Wall** in the inspector to hang it on the nearest wall that fits. Drag it up or down in 3D to adjust the height. The frame color and texture leave the glass reflective.
 
 Watch the camera monitor while you rotate the mirror. The reflection updates as you move, including the active camera, tripod, lights and anything else in view. The 3D editor keeps the blue glass marker so you can orbit the room smoothly. Placing a mirror keeps the current render mode.
 
@@ -255,23 +266,24 @@ Choose **File → Open Example → TV and Lamp**. The [example project](Examples
 4. Type a room name in the list. The pencil reopens an outline for editing. **Undo point** removes its latest corner. **Discard** cancels the current outline. Removing every outline restores a full rectangular floor.
 5. Choose **Apply layout**. Objects keep their coordinates where possible. Check the floor plan for objects left outside a room and move them onto the floor. Artwork, windows and doors snap to the updated walls. Undo the full change with ⌘Z.
 
-From **Structure**, place a **Door** on a wall. Set its size and swing in the inspector. Doors cut openings in shared walls, perimeter walls and manually placed wall sections. The leaf affects the camera, clearance and shadow rays. A window is a luminous panel with width, height, sill and daylight controls. Use the wall toggle to see into a room hidden behind a partition.
+From **Structure**, place a **Door** on a wall. Set its size and swing in the inspector. Doors cut openings in shared walls, perimeter walls and manually placed wall sections. Choose Panelled, Flush or Fluted, or use Open passage to keep the trim and remove the swinging leaf. The leaf affects the camera, clearance and shadow rays. A window is a luminous panel with width, height, sill and daylight controls. Choose Classic, Picture, Studio grid or Casement for the visible frame. Light transmission still uses the window opening and covering. Use the wall toggle to see into a room hidden behind a partition.
 
 ### Dress the set
 
-- **Furniture**, **Decor**, **Kitchen** and **Structure** group the miniatures. Click one and move over the stage for a preview, or drag from the shelf.
-- Select a **TV** and choose **Wall** to mount it on the nearest wall that fits. Or drag **Wall TV** from Furniture or Structure onto a visible wall. Drag along the wall or up and down in 3D. Set **Bottom from floor** to enter a precise height. In the floor plan the small triangle points toward the viewer side of the screen. Choose **Stand** to put the TV back on furniture or the floor.
-- Drop a small prop on a table, cabinet, counter, bench, box, fridge, stack of books or imported model. The **On** menu also lets you pick a support or return to the floor. Moving or rotating a support carries the stack. Removing it drops its contents to floor level. Placement uses the object's center and a flat top at the support's bounding height. Check uneven models visually.
-- In the inspector, combine a palette color with **Grain**, **Linen**, **Stone** or **Tiles**. The home panel sets the floor and walls for the entire layout.
+- Choose **Seating**, **Tables**, **Decor**, **Lighting**, **Kitchen** or **Structure**. Use the arrows to page through longer rows. **Find a prop** searches across categories. Hover over an item and click its heart to save a favorite on this Mac. The heart beside Structure shows your favorites.
+- Click a miniature for a placement preview, or drag from the shelf. **Snap** aligns nearby furniture to straight walls and matches the backs of adjoining sofa sections or cabinets. **Free** skips these adjustments. Amber overlap messages are visual hints based on footprints. Manual placement still allows overlaps.
+- Select a **TV** and choose **Wall** to mount it on the nearest wall that fits. Or drag **Wall TV** from Decor or Structure onto a visible wall. Drag along the wall or up and down in 3D. Set **Bottom from floor** to enter a precise height. In the floor plan the small triangle points toward the viewer side of the screen. Choose **Stand** to put the TV back on furniture or the floor.
+- Drop a small prop on a table, cabinet, TV console, island, counter, bench, box, fridge, stack of books or imported model. The **On** menu also lets you pick a support or return to the floor. Moving or rotating a support carries the stack. Removing it drops its contents to floor level. Placement uses the object's center and a flat top at the support's bounding height. Check uneven models visually.
+- In the inspector, combine a palette color with **Grain**, **Linen**, **Stone**, **Tiles**, **Gingham**, **Stripes** or **Parquet**. The home panel sets the floor and walls for the entire layout.
 - Choose **File → Import 3D Model…** (⌘I) or the **OBJ** button to add a Y-up Wavefront mesh. Try the [sample gem](Examples/Gem.obj). The longest side starts at 3 ft. Set the actual width, depth and height in the inspector. The importer reads vertices and faces, including negative indices, and embeds the geometry in saved shots. Use triangles or convex faces. UVs, material files, rigs and animations are ignored. Use up to 10 MB and 20,000 triangles per file, 60,000 imported triangles per setup and 180 total objects including the gear.
 
 ### Cast a scene
 
-Drag **Person** from Furniture to add another subject. Select any person to name them, set their height, pose and facing, and choose skin tone, hairstyle, outfit and colors. Select **Track this subject** on another person to change the tracking target. Devices in Manual mode keep their direction. Camera tracking offsets remain in effect. The tracked person stays in the scene. To remove them, track someone else first.
+Drag **Person** from Seating to add another subject. Select any person to name them, set their height, pose and facing, and choose skin tone, glasses, hairstyle, outfit and colors. Select **Track this subject** on another person to change the tracking target. Devices in Manual mode keep their direction. Camera tracking offsets remain in effect. The tracked person stays in the scene. To remove them, track someone else first.
 
 ## Pose the subject
 
-Choose the person icon under the monitor and select **Standing**, **Sitting**, **Prone** (face down), or **On back**. The subject can sit on a chair, bench, sofa, bed or floor and lie on a sofa, bed or floor. Use **Place subject on…** for automatic alignment, or drag the body center over the surface. Drag off it to return to the floor. Height follows the surface under the center. The subject is not attached to moving furniture.
+Choose the person icon under the monitor and select **Standing**, **Sitting**, **Prone** (face down), or **On back**. The subject can sit on a chair, bench, stool, ottoman, sectional, sofa, bed or floor and lie on a sofa, bed or floor. Use **Place subject on…** for automatic alignment, or drag the body center over the surface. Drag off it to return to the floor. Height follows the surface under the center. Seated people move with their seats. Drag the person off the seat to leave it. Standing and sitting support arm gestures. Lying poses keep the arms at rest.
 
 Select a person and drag the gold handle in either view, or use **Rotation** in the inspector. Click the handle or press **⌘R** for a quarter turn. The small pointer in the floor plan shows which way a standing or seated person faces.
 
@@ -292,7 +304,7 @@ Turning a standing or seated person switches off **Face camera** for that person
 | Arrows | Nudge along the plan axes by 3 inches with Snap or 1 inch in Free mode |
 | Shift + arrows | Nudge 1 ft |
 | ⌥↑ / ⌥↓ | Raise or lower the selected tripod or light stand by one inch. Add Shift for a foot. |
-| ⌘R / ⇧⌘D | Rotate a quarter turn / duplicate an eligible object |
+| ⌘R / ⇧⌘D | Rotate a preview or selection a quarter turn / duplicate an eligible object |
 | Delete / Esc | Remove a removable selection / cancel placement |
 | ⌘= / ⌘− / ⌘0 | Zoom in / zoom out / reset the 3D view |
 | ⌘Z / ⇧⌘Z | Undo / redo |

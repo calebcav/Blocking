@@ -217,8 +217,12 @@ struct StageMap {
         }
         return closest
     }
-    func placed(_ k:Kind,_ point:CGPoint,_ snap:Bool)->Item? {
-        if k == .wallTV {return wallPanel(Item(k,0,0),at:point,snap:snap)}
+    func placed(_ k:Kind,_ point:CGPoint,_ snap:Bool,brush:BuildBrush=BuildBrush())->Item? {
+        if k == .wallTV {
+            var panel=Item(k,0,0)
+            panel.finish=brush.finish
+            return wallPanel(panel,at:point,snap:snap)
+        }
         var p=world(point)
         // Accept a wall click as well as the matching point on the floor.
         if k.small,let v=view {
@@ -247,7 +251,7 @@ struct StageMap {
             if best>max(38,v.scale*3.5){return nil}
         }
         guard s.contains(p,-0.05),s.withinPlan(p) || k == .door || k == .art || k == .window else {return nil}
-        return s.placed(k,at:p,snap:snap)
+        return s.placed(k,at:p,snap:snap,brush:brush)
     }
 }
 

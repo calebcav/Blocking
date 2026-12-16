@@ -53,7 +53,7 @@ struct Mesh:Codable,Equatable,Sendable {
         return o
     }
 }
-enum Hair:String,Codable,CaseIterable,Sendable {case swept="Swept",crop="Cropped",bun="Bun",none="Bald"}
+enum Hair:String,Codable,CaseIterable,Sendable {case swept="Swept",crop="Cropped",bun="Bun",curls="Curls",bob="Bob",none="Bald"}
 enum Outfit:String,Codable,CaseIterable,Sendable {case sweater="Sweater",tee="T-shirt",jacket="Jacket"}
 enum Tone:String,Codable,CaseIterable,Sendable {
     case ivory,peach,tan,brown,umber
@@ -67,13 +67,14 @@ enum Tone:String,Codable,CaseIterable,Sendable {
 }
 struct Look:Equatable,Codable,Sendable {
     var skin=Tone.peach,hair=Hair.swept,outfit=Outfit.sweater
+    var gesture:ArmPose?,glasses:Bool?
     var top:Finish?,bottom:Finish?,hairColor:Finish?
 }
-enum Surface:String,CaseIterable,Codable,Sendable {case natural="Default",grain="Grain",linen="Linen",stone="Stone",tiles="Tiles"}
+enum Surface:String,CaseIterable,Codable,Sendable {case natural="Default",grain="Grain",linen="Linen",stone="Stone",tiles="Tiles",check="Gingham",stripe="Stripes",parquet="Parquet"}
 extension Kind {
     var person:Bool {self == .actor || self == .extra}
-    var platform:Bool {[Kind.table,.shelf,.desk,.counter,.bench,.books,.crate,.fridge,.custom].contains(self)}
-    var small:Bool {[Kind.vase,.mug,.books,.lamp,.monitor,.laptop,.microwave,.custom,.crate,.plant].contains(self)}
+    var platform:Bool {[Kind.table,.coffee,.dining,.console,.island,.shelf,.desk,.counter,.bench,.books,.crate,.fridge,.custom].contains(self)}
+    var small:Bool {[Kind.vase,.speaker,.recordPlayer,.succulent,.mug,.books,.lamp,.monitor,.laptop,.microwave,.custom,.crate,.plant].contains(self)}
 }
 extension Item {
     var title:String { if let label,!label.isEmpty {return label};return kind.rawValue }
@@ -148,6 +149,25 @@ extension Setup {
             let adjusted=mounted(next)
             items[i]=adjusted
         }
+        // Keep seated actors with a seat that is carried or turned. Dragging
+        // an actor away still takes priority, and no extra relation is saved.
+        if items.contains(where:{now in
+            guard now.kind.seat || now.kind == .bed,let seat=old[now.id] else {return false}
+            return now.p != seat.p || now.yaw != seat.yaw
+        }) {
+            for i in items.indices where items[i].kind.person {
+                let item=items[i]
+                guard old[item.id]?.p==item.p else {continue}
+                let rig=previous.tracking(item.id)
+                guard rig.actor.id==item.id,rig.pose == .sitting,let seat=rig.support,
+                      let next=items.first(where:{$0.id==seat.id}) else {continue}
+                let delta=next.yaw-seat.yaw
+                let mark=next.p+(item.p-seat.p).rotate(delta*rad)
+                guard contains(mark,0) else {continue}
+                items[i].p=mark
+                items[i].turn(item.yaw+delta,snap:false)
+            }
+        }
         var pending=Set(items.compactMap{$0.parent != nil ? $0.id:nil})
         while !pending.isEmpty {
             let before=pending.count
@@ -175,6 +195,8 @@ extension Setup {
                 guard let b=items.first(where:{$0.id==id}),canCarry(b,o) else {return false}
             }
             if let sill=o.sill,!(0...25).contains(sill){return false}
+            if o.kind != .corner && o.rightArm != nil {return false}
+            if o.kind != .door && o.doorStyle != nil || o.kind != .window && o.panes != nil {return false}
             if let swing=o.swing,!(-110...110).contains(swing){return false}
         }
         return true
@@ -187,6 +209,9 @@ func surfaceCode(_ material:Surface?,fallback:Double)->Double {
     case .linen:return 3
     case .stone:return 4
     case .tiles:return 5
+    case .check:return 8
+    case .stripe:return 9
+    case .parquet:return 10
     }
 }
 
@@ -295,6 +320,7 @@ extension Item {
         return Edge(p-v,p+v)
     }
     var leaf:Item {
+        if doorStyle == .passage {return self}
         var o=self
         o.turn(yaw-(swing ?? 0),snap:false)
         o.w=w*0.94;o.d=min(d,0.13)

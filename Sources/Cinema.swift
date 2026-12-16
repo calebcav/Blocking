@@ -30,9 +30,9 @@ enum SurfaceResponse:String,CaseIterable,Codable,Sendable {
     }
     static func automatic(_ texture:Surface?,_ fallback:Self)->Self {
         switch texture {
-        case .grain:return .satin
+        case .grain,.parquet:return .satin
         case .stone,.tiles:return .gloss
-        case .linen:return .matte
+        case .linen,.check,.stripe:return .matte
         default:return fallback
         }
     }
@@ -43,7 +43,7 @@ extension Item {
         let base:SurfaceResponse
         switch kind {
         case .monitor,.wallTV,.laptop,.window,.mug,.vase,.counter:base = .gloss
-        case .fridge,.microwave,.oven,.table,.desk,.bench,.shelf,.door,.camera,.key:base = .satin
+        case .coffee,.dining,.console,.island,.sink,.bookcase,.fridge,.microwave,.oven,.table,.desk,.bench,.shelf,.door,.camera,.key:base = .satin
         default:base=finish?.wood==true ? .satin:.matte
         }
         return .automatic(texture,base)
