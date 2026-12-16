@@ -3,7 +3,7 @@ import SwiftUI
 enum WorkspaceAction:Equatable {
     case newRoom, livingRoom, example(String), open, importModel, save, export
     case duplicate, rotate, roomSettings, editRooms, addCamera, addKey, saveShot
-    case shootPlan, floorPlan, room3D, resetView, zoomIn, zoomOut, monitor, cinematic
+    case shootPlan, onSet, floorPlan, room3D, resetView, zoomIn, zoomOut, monitor, cinematic
 }
 
 // Only the focused workspace supplies editing commands. Settings and the
@@ -11,7 +11,10 @@ enum WorkspaceAction:Equatable {
 struct WorkspaceMenu:FocusedValueKey {
     typealias Value=WorkspaceMenu
     let canSave:Bool,canDuplicate:Bool,canRotate:Bool,canAddCamera:Bool,canAddKey:Bool
-    let planning:Bool,is3D:Bool,monitor:Bool,cinematic:Bool
+    let active:WorkspaceAction
+    let monitor:Bool,cinematic:Bool
+    var planning:Bool {active == .shootPlan || active == .onSet}
+    var is3D:Bool {active == .room3D}
     let perform:(WorkspaceAction)->Void
 }
 
@@ -30,7 +33,7 @@ struct BlockingCommands:Commands {
         return Button(title){workspace?.perform(action)}.disabled(workspace==nil || !enabled || !available)
     }
     private func toggle(_ title:String,_ action:WorkspaceAction,checked:Bool)->some View {
-        let navigation=action == .floorPlan || action == .room3D || action == .shootPlan
+        let navigation=action == .floorPlan || action == .room3D || action == .shootPlan || action == .onSet
         return Toggle(title,isOn:Binding(get:{checked},set:{_ in workspace?.perform(action)}))
             .disabled(workspace==nil || (workspace?.planning==true && !navigation))
     }
@@ -74,9 +77,10 @@ struct BlockingCommands:Commands {
                 .keyboardShortcut("r",modifiers:[.command,.shift])
         }
         CommandGroup(before:.toolbar) {
-            toggle("Floor Plan",.floorPlan,checked:workspace?.planning==false && workspace?.is3D==false).keyboardShortcut("1")
-            toggle("3D Room",.room3D,checked:workspace?.planning==false && workspace?.is3D==true).keyboardShortcut("2")
-            toggle("Shoot Plan",.shootPlan,checked:workspace?.planning==true).keyboardShortcut("3")
+            toggle("Floor Plan",.floorPlan,checked:workspace?.active == .floorPlan).keyboardShortcut("1")
+            toggle("3D Room",.room3D,checked:workspace?.active == .room3D).keyboardShortcut("2")
+            toggle("Shoot Plan",.shootPlan,checked:workspace?.active == .shootPlan).keyboardShortcut("3")
+            toggle("On Set",.onSet,checked:workspace?.active == .onSet).keyboardShortcut("4")
             Divider()
             item("Zoom In",.zoomIn,enabled:workspace?.is3D==true).keyboardShortcut("=")
             item("Zoom Out",.zoomOut,enabled:workspace?.is3D==true).keyboardShortcut("-")

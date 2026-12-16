@@ -150,8 +150,16 @@ struct ShotDetails:View {
                 Text("\(shot.setup.cameraMove.keys.count) keyframes  ·  Retimed for playback")
                     .font(.caption).foregroundStyle(soft)
             }
-            Toggle("Filmed",isOn:Binding(get:{shot.filmed==true},set:{shot.filmed=$0 ? true:nil}))
-                .toggleStyle(.checkbox)
+            HStack {
+                Toggle("Filmed",isOn:Binding(get:{shot.filmed==true},set:{shot.filmed=$0 ? true:nil}))
+                    .toggleStyle(.checkbox)
+                if !shot.takes.isEmpty {
+                    Spacer()
+                    Text(shot.takes.count==1 ? "1 take":"\(shot.takes.count) takes").foregroundStyle(soft)
+                    let circled=shot.takes.filter{$0.rating == .circle}.count
+                    if circled>0 {Label(String(circled),systemImage:"star.fill").foregroundStyle(butter).help("Circled takes")}
+                }
+            }
             Divider()
             LabelCap("Shot notes")
             TextField("Action, camera cues, continuity…",text:Binding(get:{shot.notes ?? ""},set:{shot.notes=$0.isEmpty ? nil:$0}),axis:.vertical)

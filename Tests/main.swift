@@ -1806,3 +1806,89 @@ do {
     check((try? Data(contentsOf:originalURL))==sentinel,"cancelled PDF export preserves existing file")
     print("\(checks) checks passed including scenes, shot order, gear, references, PDFs and QuickTime")
 }
+
+do {
+    var plan=try Project.read(Data(contentsOf:URL(fileURLWithPath:"Examples/Shoot-plan.json")))
+    check(plan.shots.allSatisfy{$0.takeLog==nil},"old plans start with empty logs")
+    let move=plan.shots[2]
+    var end=move.sample(1)
+    end.cameraMove=CameraMove()
+    let match=Shot(name:"Hold",setup:end)
+    check(SetChange.between(move,match).isEmpty,"compare the last mark of a move to the next start")
+    check(!SetChange.between(match,move).isEmpty,"reverse changeover uses the first mark of the move")
+    var room=Setup()
+    let initial=Shot(name:"Wide",setup:room)
+    room.items[0].h+=1
+    room.focal=85
+    room.items.removeAll{$0.kind == .key}
+    let close=Shot(name:"Close",setup:room)
+    let changes=SetChange.between(initial,close)
+    check(changes.contains{$0.id=="tripod-A"} && changes.contains{$0.id=="camera" && $0.after?.contains("85 mm")==true},"camera height and zoom changed")
+    check(changes.contains{$0.title=="Key 1" && $0.after==nil} && SetChange.between(close,initial).contains{$0.title=="Key 1" && $0.before==nil},"removed and added key")
+    check(!changes.contains{$0.id==room.actor.id.uuidString},"no spurious subject changes")
+    var ensemble=initial.setup
+    ensemble.items.append(Item(.extra,9,6))
+    let extra=ensemble.items.last!.id
+    _=ensemble.addCamera()
+    let onB=Shot(name:"B",setup:ensemble)
+    ensemble.activateCamera(initial.setup.cam.id)
+    let cut=SetChange.between(onB,Shot(name:"A",setup:ensemble))
+    check(cut.contains{$0.id=="camera"} && !cut.contains{$0.id.hasPrefix("tripod-") && ($0.before==nil || $0.after==nil)},"switching cameras keeps both tripods")
+    ensemble.cameraSettings.kelvin=3200
+    ensemble.sensor=100
+    let coverage=SetChange.between(initial,Shot(name:"Reverse",setup:ensemble))
+    check(coverage.contains{$0.id=="tripod-B" && $0.before==nil} && coverage.contains{$0.id==extra.uuidString && $0.before==nil},"include other cameras and cast marks")
+    check(coverage.contains{$0.id=="exposure" && $0.after?.contains("3200 K")==true} && coverage.contains{$0.id=="camera"},"white balance and sensor crop affect setup")
+    for i in plan.shots.indices {plan.shots[i].filmed=i==1}
+    let scene=ShotGroup.scene(plan.scenes![0].id)
+    let seq=ShotSequence(plan,group:scene)
+    check(seq.nextUnfilmed(after:plan.shots[0].id)?.id==move.id,"skip filmed shots")
+    check(seq.nextUnfilmed(after:move.id)?.id==plan.shots[0].id,"wrap within scene")
+    plan.shots[0].filmed=true
+    check(ShotSequence(plan,group:scene).nextUnfilmed(after:move.id)==nil,"stop when scene is complete")
+    let before=plan
+    var shot=move
+    shot.filmed=nil
+    let ref=ShotReference(jpeg:try encodeJPEG(room.render(width:128,samples:1)))
+    let first=shot.logTake(now:Date(timeIntervalSince1970:0))
+    shot.takeLog?.entries[0].still=ref
+    shot.takeLog?.entries[0].clip="C0001"
+    shot.takeLog?.entries[0].rating = .circle
+    shot.takeLog?.entries[0].notes="First, \"great\"\nlook"
+    check(shot.takes[0].id==first && shot.filmed==nil && shot.reference==move.reference,"logging independent of filmed status and artistic reference")
+    _=shot.logTake()
+    shot.takeLog?.entries.removeLast()
+    _=shot.logTake()
+    shot.takeLog?.entries[1].clip="  =1+1"
+    check(shot.takes.map(\.number)==[1,3],"deleted take numbers are not reused")
+    shot.setup=room
+    check(shot.takes[0].plannedSetup==move.sample(0).setupSummary && shot.takes[0].plannedSetup != room.setupSummary,"snapshot persists after replanning")
+    shot.filmed=true
+    let copy=shot.duplicateForPlan()
+    check(copy.id != shot.id && copy.filmed==nil && copy.takeLog==nil && copy.setup==shot.setup,"duplicate starts with clean slate")
+    plan.shots[2]=shot
+    let loaded=try Project.read(JSONEncoder().encode(plan))
+    check(loaded==plan && loaded.shots[2].takes[0].still?.image?.width==128,"embedded take log round trip")
+    var history=History()
+    history.record(before,plan,now:1,gesture:false)
+    check(history.restore(plan,redo:false)==before && history.restore(before,redo:true)==plan,"undo and redo logged takes")
+    var merged=Project()
+    merged.mergePlan(plan)
+    merged.mergePlan(plan)
+    check(merged.shots.flatMap(\.takes).count==2,"import preserves log without duplicating it")
+    let csv=ShotSequence(plan,group:scene).takeCSV()
+    check(csv.contains("\"First, \"\"great\"\"\nlook\"") && csv.contains("\"'  =1+1\""),"CSV escapes multiline notes and formulas")
+    check(csv.contains("1970-01-01T00:00:00Z") && csv.contains("\"C0001\",\"Circled\"") && csv.contains("\"Yes\"") && !csv.contains(ref.jpeg.base64EncodedString()),"CSV includes ratings and UTC time without image bytes")
+    check(!ShotSequence(plan,group:.scene(plan.scenes![1].id)).takeCSV().contains("C0001"),"CSV scoped to selected scene")
+    for i in 0...3 {
+        var malformed=plan
+        switch i {
+        case 0:malformed.shots[2].takeLog?.entries[1].id=first
+        case 1:malformed.shots[2].takeLog?.nextNumber=3
+        case 2:malformed.shots[2].takeLog?.entries[0].still?.jpeg=Data()
+        default:malformed.shots[2].takeLog?.entries.append(shot.takes[0])
+        }
+        check((try? Project.read(JSONEncoder().encode(malformed)))==nil,"reject malformed take log \(i)")
+    }
+    print("\(checks) checks passed including changeovers, take logs, continuity and CSV")
+}

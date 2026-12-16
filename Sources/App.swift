@@ -34,7 +34,15 @@ struct Workspace:View {
     @LocalState private var category=Library.Group.furniture
     @LocalState private var pending:Kind?
     @LocalState private var history=History()
-    @LocalState private var planning=false
+    private enum Page {case editor,shootPlan,onSet}
+    @LocalState private var page=Page.editor
+    private var active:WorkspaceAction {
+        switch page {
+        case .editor:return is3D ? .room3D:.floorPlan
+        case .shootPlan:return .shootPlan
+        case .onSet:return .onSet
+        }
+    }
     @LocalState private var planTab=ShootPlanner.Tab.board
     @LocalState private var planExporting=false
     @LocalState private var planGroup=ShotGroup.all
@@ -177,12 +185,12 @@ struct Workspace:View {
         guard let workingShot else {return nil}
         return project.shots.first{$0.id==workingShot}
     }
-    private func setPlanner(_ value:Bool) {
+    private func navigate(_ destination:Page) {
         guard !planExporting else {return}
-        if value {
+        if destination != .editor {
             transport.pause();pending=nil;largeMonitor=false
         }
-        planning=value
+        page=destination
     }
     func remember(_ title:String,preview:Bool=false,backup:Bool=false) {
         let source=backup ? nil:working
@@ -204,7 +212,7 @@ struct Workspace:View {
         if planGroup != .all && !(planGroup == .planned && shot.sceneID != nil) {
             planGroup=shot.sceneID.map(ShotGroup.scene) ?? .unassigned
         }
-        planning=false;showShots=true;expanded=false
+        navigate(.editor);showShots=true;expanded=false
     }
     func use(_ scene:Setup){
         transport.live(reset:true);showMoves=false
@@ -269,7 +277,7 @@ struct Workspace:View {
         merge(saved);showShots=true
         if file=="Shoot-plan" {
             planGroup = .planned;planTab = .board
-            setPlanner(true)
+            navigate(.shootPlan)
         }
         if file=="Camera-moves" {
             showMoves=true;showShots=false;expanded=false
@@ -302,7 +310,7 @@ struct Workspace:View {
         let item=s.items.first{$0.id==selected}
         return WorkspaceMenu(canSave:!exporting,canDuplicate:item.map(s.canDuplicate) ?? false,
                              canRotate:item?.rotatable==true,canAddCamera:s.canAddCamera,canAddKey:s.items.count<180,
-                             planning:planning,is3D:is3D,monitor:largeMonitor,cinematic:cameraMode.wrappedValue,perform:perform)
+                             active:active,monitor:largeMonitor,cinematic:cameraMode.wrappedValue,perform:perform)
     }
     private func perform(_ action:WorkspaceAction) {
         switch action {
@@ -328,11 +336,12 @@ struct Workspace:View {
             if let id=stage.wrappedValue.addCamera(){selectCamera(id)}
         case .addKey:addKey()
         case .saveShot:remember(name,preview:true);name="";transport.live();showMoves=false;showShots=true
-        case .shootPlan:setPlanner(!planning)
+        case .shootPlan:navigate(page == .shootPlan ? .editor:.shootPlan)
+        case .onSet:navigate(page == .onSet ? .editor:.onSet)
         case .floorPlan,.room3D:
             guard !planExporting else {return}
             is3D=action == .room3D
-            setPlanner(false)
+            navigate(.editor)
         case .resetView:orbit=Orbit(lit:orbit.lit)
         case .zoomIn:orbit.zoom=min(4,orbit.zoom*1.2)
         case .zoomOut:orbit.zoom=max(0.5,orbit.zoom/1.2)
@@ -341,7 +350,7 @@ struct Workspace:View {
         }
     }
     private var header:WorkspaceHeader {
-        WorkspaceHeader(active:planning ? .shootPlan:(is3D ? .room3D:.floorPlan),
+        WorkspaceHeader(active:active,
                         canUndo:!history.past.isEmpty,canRedo:!history.future.isEmpty,
                         undo:restore,perform:perform)
     }
@@ -674,7 +683,7 @@ struct Workspace:View {
                         }
                             .buttonStyle(.plain).contextMenu{
                                 Button("Show in Shoot Plan"){
-                                    setPlanner(true);planGroup = .all;planSelection=shot.id
+                                    navigate(.shootPlan);planGroup = .all;planSelection=shot.id
                                     if planTab == .kit {planTab = .board}
                                 }
                                 Button("Remove saved shot",role:.destructive){project.shots.removeAll{$0.id==shot.id}}
@@ -697,9 +706,12 @@ struct Workspace:View {
     }
     var body:some View {
         Group {
-            if planning {
+            if page == .onSet {
+                OnSet(project:$project,group:$planGroup,selected:$planSelection,header:header,
+                      back:{navigate(.editor)},open:recall)
+            } else if page == .shootPlan {
                 ShootPlanner(project:$project,group:$planGroup,selected:$planSelection,exporting:$planExporting,
-                             policy:power.policy,header:header,tab:$planTab,back:{setPlanner(false)},open:recall)
+                             policy:power.policy,header:header,tab:$planTab,back:{navigate(.editor)},open:recall)
             } else {editor}
         }.focusedSceneValue(\.workspaceMenu,workspaceMenu)
         .onReceive(NotificationCenter.default.publisher(for:NSApplication.didBecomeActiveNotification)){_ in power.refresh()}
@@ -789,6 +801,7 @@ struct Workspace:View {
                 tab(.floorPlan,"Floor plan","square.grid.2x2","⌘1")
                 tab(.room3D,"3D room","cube","⌘2")
                 tab(.shootPlan,"Shoot plan","movieclapper","⌘3")
+                tab(.onSet,"On set","checklist","⌘4")
             }.padding(4).background(shelfColor,in:RoundedRectangle(cornerRadius:13))
                 .accessibilityElement(children:.contain).accessibilityLabel("Workspaces")
             HStack(spacing:8){actions()}.fixedSize(horizontal:true,vertical:false)
@@ -799,13 +812,13 @@ struct Workspace:View {
     private func tab(_ action:WorkspaceAction,_ label:String,_ icon:String,_ shortcut:String)->some View {
         Button {
             // Clicking the current tab stays put. The keyboard shortcut for
-            // Shoot Plan can still toggle back to the previous editor view.
+            // either shoot workspace can still toggle back to the previous editor view.
             if active != action {perform(action)}
         } label:{
             HStack(spacing:6) {
                 Image(systemName:icon)
                 Text(label)
-            }.fixedSize().frame(minWidth:86)
+            }.fixedSize().frame(minWidth:68)
         }.buttonStyle(StudioButton(active:active==action))
             .accessibilityAddTraits(active==action ? .isSelected:[])
             .help(label+" ("+shortcut+")")

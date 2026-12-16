@@ -2,7 +2,7 @@
 
 Use Blocking to answer three questions before moving gear around the apartment. Where can the tripod fit? What will the Canon R6 see through the 24–105 mm lens? Where should the Nanlite FS-300B and softbox go?
 
-**Phase 5 is implemented.** [Shoot Plan](README.md#plan-the-shoot) organizes scenes and shots, previews a sequence and exports storyboards, setup sheets and movies. [Cinematic rendering](README.md#cinematic-rendering) adds global illumination, reflections and PNGs up to 4K. The [M5 Pro hardware review](Benchmarks/README.md#m5-pro-hardware-results) confirmed that Metal passed the moving preview checks on both sets. The [user guide](README.md) covers the current build.
+**Phase 6 is implemented.** [On set](README.md#on-set) connects planned setups to a take log and continuity stills. [Shoot Plan](README.md#plan-the-shoot) organizes scenes and shots, previews a sequence and exports storyboards, setup sheets and movies. [Cinematic rendering](README.md#cinematic-rendering) adds global illumination, reflections and PNGs up to 4K. The [M5 Pro hardware review](Benchmarks/README.md#m5-pro-hardware-results) confirmed that Metal passed the moving preview checks on both sets. The [user guide](README.md) covers the current build.
 
 ## Rendering and lighting checkpoint
 
@@ -14,7 +14,7 @@ Use Blocking to answer three questions before moving gear around the apartment. 
 
 ## Recommended next steps
 
-1. Try the [six-shot plan](Examples/Shoot-plan.json) on the filming Mac. Compare the printed positions with the room and check the equipment counts against the kit you actually bring.
+1. Try the [six-shot plan](Examples/Shoot-plan.json) on the filming Mac. Check the printed positions and equipment counts. Switch to **On set**, log two R6 clips and compare a frame grab with the plan.
 2. Choose **File → Open Example → TV and Lamp** and recreate the lighting with the R6. Hold exposure and white balance fixed and compare the face with each source on and off. Adjust the relative output model using those observations.
 3. Measure the FS-300B with the actual softbox at two distances. Enter the lux readings and check a third distance. Compare the direct-light estimate with the R6 and a real meter.
 
@@ -76,7 +76,18 @@ Open **View → Shoot Plan** (⌘3) or try **File → Open Example → Shoot Pla
 - [x] Track available equipment and show shortages per shot and across the selected scenes.
 - [x] Export a [storyboard PDF](Examples/Storyboard.pdf) or a silent QuickTime movie.
 
+## Phase 6 — On set
+
+Use the **On set** tab (⌘4) or **Show on Set** on a storyboard card. See the [on-set workflow](README.md#on-set).
+
+- [x] Share the current queue and filmed status with Shoot plan. Advance to the next unfinished shot in the selected scope.
+- [x] Show setup marks, equipment shortages and changes from the previous shot’s last frame to the next opening frame.
+- [x] Keep per-shot take numbers, timestamps, clip names, ratings, notes and a snapshot of the planned starting settings. Export the selected queue as CSV.
+- [x] Attach a continuity still to a take and drag a divider to compare it with the planned frame. Keep the creative reference separate.
+
 ## Real-world checks
+
+- [ ] On the filming Mac, log two R6 takes, circle one, compare a real frame grab, reopen the saved project and match the exported CSV to the files on the card.
 
 - [ ] Test dragging cards between scenes, comparing a reference in both monitors, cancelling an export and playing the result in QuickTime Player on the filming Mac.
 

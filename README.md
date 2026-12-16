@@ -31,7 +31,7 @@ Click the **Shoot plan** tab at the top of the window or choose **View → Shoot
 2. **Put the sequence in order.** Drag a card before another shot or use the left and right arrows in the details panel. Right-click a scene to change its order or name. Removing a scene returns its shots to **Unassigned**. Right-click a shot to duplicate or remove it. Undo and redo are available in the toolbar.
 3. **Choose what to review.** **All shots** includes unassigned takes. **All scenes** plays the scenes in order and leaves out unassigned takes. Select a single scene to focus on it. The shot numbers, total duration, equipment counts, playback and exports follow this selection.
 4. **Plan the take.** Switch between **Storyboard** and **Shot list**. Click a shot to edit the title, notes, duration and filmed status. A still starts at three seconds. A move uses its saved duration. Changing the duration retimes the preview and movie while keeping the original keyframes intact.
-5. **Refine a shot.** Double-click a card or choose **Open in editor**. Adjust the set, then use **Shots → Update shot** to keep its name, notes, scene and reference. **Save shot** creates a separate take in the same scene. Press ⌘3 to return to the plan.
+5. **Refine a shot.** Double-click a card or choose **Open in editor**. Adjust the set, then use **Shots → Update shot** to keep its name, notes, scene and reference. **Save shot** creates a separate shot in the same scene with an empty take log. Press ⌘3 to return to the plan.
 
 ### Compare a reference
 
@@ -54,6 +54,16 @@ The **Export** menu offers three outputs. All use Standard preview rendering, wi
 - **QuickTime movie** creates a silent 960 × 540 Motion JPEG file. Moves render at 24 frames per second. Stills hold for the chosen time. A portrait or wide frame fits inside the 16:9 movie without stretching.
 
 Use **File → Save Project As…** (⌘S) for an editable JSON copy of the whole plan.
+
+## On set
+
+Select a shot in **Shoot plan** and click **On set** (⌘4). You can also right-click a card and choose **Show on Set**. Both workspaces share the scene filter, selected shot and filmed checkmarks. If the project has no shots, **Save current setup** starts the queue.
+
+1. **Set your marks.** Check the camera, tripod height, cast positions, lights and any missing equipment under **Setup**. Measure X to the right and Y down from the upper-left corner of the plan. H is height from the floor. **Changes from 01** compares the end of shot 01 with the start of shot 02 in queue order. For a camera move, click **Start frame** to see the final mark.
+2. **Record on the R6.** Click **Log take** for each recording. Enter the clip name and notes. Choose **Circled** for a keeper or **Rejected** for a missed take. The info button shows the planned starting settings at logging time, even after the shot changes. Blocking does not connect to the camera or read its settings.
+3. **Check continuity.** Select a take and click **Attach still** to load a photo or frame grab. Drag the gold divider across the image or click **Plan** or **Take** to view either side in full. Each still is a separate, oriented JPEG copy up to 1280 pixels on the long edge. Replacing or removing it leaves your source file and the shot’s artistic reference untouched.
+4. **Move on.** Click **Mark filmed & next** when you have coverage. This skips completed shots and wraps to the first unfinished shot in the queue. Click **Filmed** to reopen a shot. Logging a take alone leaves the filmed flag unchanged.
+5. **Keep a copy.** **Export log** saves the current queue as CSV with one row per take, UTC timestamps, notes, ratings, planned starting settings and a still indicator. Use **File → Save Project As…** (⌘S) to include the actual stills in a project backup. Check notes and images for private material before sharing. Removing a shot removes its log. Duplicating a shot starts a fresh log.
 
 ## Camera render modes
 
@@ -275,6 +285,7 @@ Turning a standing or seated person switches off **Face camera** for that person
 | ⌘N | Start a new empty room |
 | ⌘1 / ⌘2 | Floor plan / 3D room |
 | ⌘3 | Open or close the shoot plan |
+| ⌘4 | Open or close On set |
 | ⇧⌘M | Open or close the floating camera monitor |
 | ⇧⌘R | Switch between Standard and Cinematic |
 | ⌘L / ⌘I | Draw rooms / import OBJ |
@@ -290,7 +301,7 @@ Turning a standing or seated person switches off **Face camera** for that person
 
 ## Navigate
 
-Use the tabs at the top of the window to switch between **Floor plan** (⌘1), **3D room** (⌘2) and **Shoot plan** (⌘3). The gold tab shows the current workspace. Both editors work on the same setup. The planner remembers your scene, selected shot and view as you switch tabs. Press ⌘3 again or Escape to return to the previous editor. Use the diagonal arrows on the room to hide or restore the monitor and controls.
+Use the tabs at the top of the window to switch between **Floor plan** (⌘1), **3D room** (⌘2), **Shoot plan** (⌘3) and **On set** (⌘4). The gold tab shows the current workspace. Both editors work on the same setup. The planner remembers your scene, selected shot and view as you switch tabs. Press the active planning tab’s shortcut again or Escape to return to the previous editor. Use the diagonal arrows on the room to hide or restore the monitor and controls.
 
 - Drag empty space to orbit, or Option-drag over an object. Shift-drag pans the view. On the trackpad, scroll with two fingers to pan, twist to orbit and pinch or Option-scroll to zoom. A mouse wheel also zooms. The curved arrows orbit 45° at a time. The viewfinder resets navigation.
 - Near walls and attached art cut away automatically. The layers button hides perimeter walls. Use the home panel to select hidden objects.

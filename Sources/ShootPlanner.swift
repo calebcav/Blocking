@@ -30,19 +30,8 @@ struct ShootPlanner:View {
     @LocalState private var folderTarget:ShotGroup?
 
     private var scenes:[ShootScene] {project.scenes ?? []}
-    private var current:ShotGroup {
-        if group == .planned,scenes.isEmpty {return .all}
-        if let id=group.id,!scenes.contains(where:{$0.id==id}) {return .all}
-        return group
-    }
-    private var scope:String {
-        switch current {
-        case .all:return "All shots"
-        case .planned:return "All scenes"
-        case .unassigned:return "Unassigned"
-        case .scene(let id):return scenes.first{$0.id==id}?.name ?? "Scene"
-        }
-    }
+    private var current:ShotGroup {group.resolved(in:scenes)}
+    private var scope:String {current.title(in:scenes)}
     private func choose(_ next:ShotGroup) {
         group=next
         let sequence=ShotSequence(project,group:next)
@@ -209,12 +198,13 @@ struct ShootPlanner:View {
             .accessibilityAction{selected=clip.id}
             .contextMenu {
                 Button("Open in Editor"){open(shot)}
+                Button("Show on Set"){selected=shot.id;header.perform(.onSet)}
                 Menu("Move to Scene"){
                     Button("Unassigned"){assign(shot.id,nil)}
                     ForEach(scenes){scene in Button(scene.name){assign(shot.id,scene.id)}}
                 }
                 Button("Duplicate Shot"){
-                    var copy=shot;copy.id=UUID();copy.name+=" copy";copy.filmed=nil
+                    let copy=shot.duplicateForPlan()
                     project.shots.append(copy);selected=copy.id
                 }
                 Button("Remove Shot",role:.destructive){project.shots.removeAll{$0.id==shot.id}}

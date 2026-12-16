@@ -9,6 +9,19 @@ struct ShootScene:Identifiable,Codable,Equatable,Sendable {
 enum ShotGroup:Equatable,Hashable {
     case all,planned,unassigned,scene(UUID)
     var id:UUID? {if case .scene(let id)=self {return id};return nil}
+    func resolved(in scenes:[ShootScene])->Self {
+        if self == .planned,scenes.isEmpty {return .all}
+        if let id,!scenes.contains(where:{$0.id==id}) {return .all}
+        return self
+    }
+    func title(in scenes:[ShootScene])->String {
+        switch self {
+        case .all:return "All shots"
+        case .planned:return "All scenes"
+        case .unassigned:return "Unassigned"
+        case .scene(let id):return scenes.first{$0.id==id}?.name ?? "Scene"
+        }
+    }
 }
 
 struct ShotReference:Codable,Equatable,Sendable {
@@ -132,7 +145,7 @@ extension Project {
         let ids=Set((scenes ?? []).map(\.id))
         guard ids.count==(scenes?.count ?? 0),inventory?.valid != false else {return false}
         return shots.allSatisfy{shot in
-            guard shot.sceneID.map(ids.contains) != false,(0.5...120).contains(shot.seconds) else {return false}
+            guard shot.takeLog?.valid != false,shot.sceneID.map(ids.contains) != false,(0.5...120).contains(shot.seconds) else {return false}
             if let ref=shot.reference {return (0...1).contains(ref.opacity) && ref.image != nil}
             return true
         }

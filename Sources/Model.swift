@@ -400,6 +400,7 @@ struct Shot: Codable, Identifiable, Equatable, Sendable {
     var duration:Double?
     var filmed:Bool?
     var reference:ShotReference?
+    var takeLog:TakeLog?
 }
 struct Project: Codable, Equatable, Sendable {
     var version=2
