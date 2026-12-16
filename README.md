@@ -2,9 +2,13 @@
 
 # Blocking
 
-A local apartment and lighting planner for Apple Silicon. Built with SwiftUI, a CPU ray tracer and an optional Metal preview. All project storage and rendering stay on your devices.
+Plan a film shoot on your Apple Silicon Mac. Draw your apartment, place the cast and lights, then check the frame through a virtual Canon R6 before moving your gear. Blocking stores projects and renders previews locally.
 
-**[Download Blocking for Mac (source ZIP)](https://github.com/calebcav/Blocking/archive/refs/heads/main.zip)** · [Roadmap](PLAN.md)
+**[Download Blocking for Mac (source ZIP)](https://github.com/calebcav/Blocking/archive/refs/heads/main.zip)** · [Install](#download-and-install-on-macos) · [First set](#build-your-first-set) · [Shortcuts](#keyboard-shortcuts) · [Roadmap](PLAN.md)
+
+![Blocking’s 3D room with Studio Loft, a 50 mm camera preview, the room inspector and the Build shelf](Examples/Workspace.png)
+
+*Studio Loft with the key light moved and the lens set to 50 mm. These previews use Blocking’s SwiftUI views rendered offscreen. Some macOS controls appear in simplified form.*
 
 ## Download and install on macOS
 
@@ -26,24 +30,38 @@ The optional iPhone scanner has its own [Xcode project](Phone/BlockingScan.xcode
 
 ## Build your first set
 
-Open **Blocking.app** from Finder. If necessary, **Launch Blocking.command** runs the executable directly. In the macOS menu bar, choose **File → Open Example → Apartment** to explore a furnished set, or **File → New Empty Room** (⌘N) to build your own. To try a saved project, choose **File → Import Scan or Project…** (⌘O) and select [Three-looks.json](Examples/Three-looks.json).
+Open **Blocking.app** and choose **File → Open Example → Studio Loft** to try the room pictured above. Choose **File → New Empty Room** (⌘N) to start with your own measurements.
 
-Use **Scene → Room Settings** or the home icon under the monitor to edit room dimensions, wall and floor swatches, and the object list. Enter lengths in feet and inches. Type `12 6`, `12' 6"` or `150"` for **12′ 6″**. A single number without a unit is feet. Decimal feet and fractional inches such as `12' 6 1/2"` also work. Press Return or Tab to commit an edit. Escape cancels it.
+The gold tab at the top shows which workspace you're in. **Floor plan** and **3D room** edit the same set, so you can switch views without losing a placement.
 
-![Workspace preview with a sofa selected](Examples/Workspace.png)
+| Workspace | Shortcut | What to try |
+| --- | --- | --- |
+| [Floor plan](#explore-the-apartment) | ⌘1 | Draw walls, position furniture and check the camera’s field of view from above. |
+| [3D room](#play-with-the-studio-loft) | ⌘2 | Orbit the set, raise the tripod and preview the lighting. |
+| [Shoot plan](#plan-the-shoot) | ⌘3 | Arrange saved shots into scenes, play the storyboard and check your equipment. |
+| [On set](#on-set) | ⌘4 | Follow the shot queue, log takes and compare a still with the planned frame. |
 
-1. Drag a miniature from **Build** into the room, or select it and click to place. In 3D the model follows the pointer before placement. Esc cancels. Place artwork and windows on a visible wall.
-2. Drag a piece to move it. Drag its gold handle to turn or click for a quarter turn. Snap uses 3-inch steps and 15° turns. Turn off Snap to move windows away from walls. Use the right panel for finishes, precise dimensions, duplicate and remove. The **Edit** menu also offers **Duplicate Selection** and **Rotate 90°**. Undo and redo use ⌘Z and ⇧⌘Z.
-3. Use the camera icon for your R6. The default is 40 mm on the 24–105 mm lens. The original R6 4K preset uses 94% of a 35.9 mm sensor width. Digital stabilization and lens distortion can change framing.
-4. Choose the sun icon for the FS-300B. Set your diffuser diameter (36 inches in the example), center height, dimmer and Kelvin. Try **Front left** and **Side right**. The presets look for a clear position near the current distance. Use the person icon for height, seated pose and facing.
-5. Toggle **Set lighting** in 3D for light and shadow from the keys, windows, TVs and lamps. Select a window to adjust **Daylight**. New windows, scans and older windows with no saved value start at 55%. An explicit 0% stays off. Compare **Windows only**, **No daylight**, and **All lights** in the monitor controls. These modes affect only the preview. Exports and saved shots always use the actual light settings. Click the diagonal arrows above the camera monitor to enlarge it. Click anywhere in the image to focus. **Export** writes a clean PNG in the selected aspect ratio. The default is 1280 × 720. Open [Render](#render-and-export) for Cinematic mode and sizes up to 4K.
-6. **Save shot** (⌘D) captures the room, props, gear and every camera’s settings and keyframes. Select **Shots** to compare saved frames, or type a name and choose **Capture setup**. Right-click a thumbnail to remove it. Restoring a shot preserves an unsaved setup. The workspace autosaves in local preferences. Use **File → Save Project As…** (⌘S) for a portable JSON backup. Importing merges shots into the workspace.
+### From a floor plan to a shot
+
+1. **Shape the room.** Open [Room shape](#draw-rooms) at the upper left (⌘L). Pick a preset or draw the walls, then choose **Apply layout**. Click the house under the monitor or choose **Scene → Room Settings** to change finishes or find a hidden object.
+2. **Furnish the set.** In **Build** at the bottom, pick a category or use **Find a prop**. Drag a piece into the room. A red **Can’t place here** badge marks a blocked drop. The gold handle turns a placed piece. **Snap** uses 3-inch steps and 15° turns. Choose **Free** for finer placement.
+3. **Frame the subject.** Use the person icon under the monitor to set the pose. Select the camera icon to change the tripod height and zoom. The R6 starts at 40 mm on a 24–105 mm lens. Drag the tripod to change the shot. Drag empty space to orbit the room while keeping the camera still.
+4. **Light the scene.** Choose the sun icon to adjust the FS-300B. Under **Place key**, try **Front → Left** and **Side → Right**. Turn on **Set lighting** to see shadows in 3D. Compare **All lights**, **Windows only** and **No daylight** under the monitor without altering the saved lighting.
+5. **Save a comparison.** Click **Save shot** (⌘D), move the key and save a second shot. Open **Shots** on the bottom shelf to switch between them. **Moves** opens the [camera timeline](#record-a-move). Use **File → Save Project As…** (⌘S) for a portable backup of the whole workspace.
+
+**Reading the monitor.** Click the diagonal arrows above the camera image to enlarge it. Click in the image to focus. Use **Standard** or **Cinematic** beside **Save shot** to [choose the render mode and output size](#render-and-export). **Export** saves a clean PNG with the actual lights. The default is 1280 × 720.
+
+**Entering measurements.** Type `12 6`, `12' 6"` or `150"` for 12′ 6″. A single number without a unit is feet. Decimal feet and fractional inches such as `12' 6 1/2"` also work. Press Return or Tab to commit an edit, or Escape to cancel.
+
+**Keeping shots organized.** Each saved shot includes the room, cast, lights and every camera’s settings and keyframes. To name a shot as you save it, open **Shots**, enter a name and choose **Capture setup**. Right-click a thumbnail to **Show in Shoot Plan** or **Remove saved shot**.
+
+**Opening a saved project.** Use **File → Import Scan or Project…** (⌘O) and try [Three-looks.json](Examples/Three-looks.json). Importing merges shots into your workspace. Blocking autosaves locally and keeps an unsaved setup when you restore a shot.
 
 ## Play with the Studio Loft
 
 Choose **File → Open Example → Studio Loft** for a [furnished 21-by-15-foot set](Examples/Studio-loft.json). It opens in **3D room** with the Build shelf and room finishes visible. As with other examples, Blocking keeps your saved shots.
 
-![Studio Loft with a sectional, record player, kitchen island and reading nook](Examples/Studio-loft.png)
+[See the full room without the editor controls](Examples/Studio-loft.png).
 
 - **Change the mood.** In the home panel, click Dune, Grove, Loft or Dusk to change the wall and floor finishes together. Use ⌘Z to undo. Click the color well beside any palette for a custom color. Try Parquet on the floor or Gingham on the ottoman.
 - **Build a sectional.** Search for “sofa” and choose a piece with the mint link icon. Click an open spot, then use **Extend sofa** to add a seat, corner or chaise on either side. Each addition inherits the height and material. If the space is occupied or outside the room, that side is disabled. Select a corner to switch its arm. Use **Match fabric across sofa** to style sections that touch along the same back edge. Pull one away to separate it.
@@ -52,9 +70,11 @@ Choose **File → Open Example → Studio Loft** for a [furnished 21-by-15-foot 
 
 ## Plan the shoot
 
-Click the **Shoot plan** tab at the top of the window or choose **View → Shoot Plan** (⌘3). Try **File → Open Example → Shoot Plan** for [two scenes and six shots](Examples/Shoot-plan.json). The example runs 18 seconds on its own. Examples merge into your workspace, so earlier scenes may also appear.
+From either editor, choose **File → Open Example → Shoot Plan** to load [two scenes and six shots](Examples/Shoot-plan.json). The 18-second sequence opens in **Shoot plan**. If you’re working with your own shots, click the **Shoot plan** tab (⌘3). Examples merge into your workspace, so earlier scenes may also appear.
 
-1. **Organize the shots.** Choose **New scene**, name it, and use **Capture setup** to add the editor’s current setup. For an existing shot, open **All shots** and drag its card onto the scene in the sidebar. You can also use the **Scene** picker on the right. Older shots and automatic backups start in **Unassigned**.
+![Shoot plan with All scenes selected and six storyboard cards grouped into two scenes](Examples/Storyboard.png)
+
+1. **Organize the shots.** Choose **New scene**, name it, then select it in the sidebar. Click **Capture setup** to add the current setup to that scene. For an existing shot, open **All shots** and drag its card onto the scene in the sidebar. You can also use the **Scene** picker on the right. Older shots and automatic backups start in **Unassigned**.
 2. **Put the sequence in order.** Drag a card before another shot or use the left and right arrows in the details panel. Right-click a scene to change its order or name. Removing a scene returns its shots to **Unassigned**. Right-click a shot to duplicate or remove it. Undo and redo are available in the toolbar.
 3. **Choose what to review.** **All shots** includes unassigned takes. **All scenes** plays the scenes in order and leaves out unassigned takes. Select a single scene to focus on it. The shot numbers, total duration, equipment counts, playback and exports follow this selection.
 4. **Plan the take.** Switch between **Storyboard** and **Shot list**. Click a shot to edit the title, notes, duration and filmed status. A still starts at three seconds. A move uses its saved duration. Changing the duration retimes the preview and movie while keeping the original keyframes intact.
@@ -85,6 +105,10 @@ Use **File → Save Project As…** (⌘S) for an editable JSON copy of the whol
 ## On set
 
 Select a shot in **Shoot plan** and click **On set** (⌘4). You can also right-click a card and choose **Show on Set**. Both workspaces share the scene filter, selected shot and filmed checkmarks. If the project has no shots, **Save current setup** starts the queue.
+
+![On set showing shot 02, a split comparison of the planned and recorded outfits, and the circled third take](Examples/On-set.png)
+
+*Example take log for “Morgan listens.” Drag the gold divider to compare the planned orange sweater on the left with the green one in the sample still. The three takes illustrate the workflow and aren’t included in the project.*
 
 1. **Set your marks.** Check the camera, tripod height, cast positions, lights and any missing equipment under **Setup**. Measure X to the right and Y down from the upper-left corner of the plan. H is height from the floor. **Changes from 01** compares the end of shot 01 with the start of shot 02 in queue order. For a camera move, click **Start frame** to see the final mark.
 2. **Record on the R6.** Click **Log take** for each recording. Enter the clip name and notes. Choose **Circled** for a keeper or **Rejected** for a missed take. The info button shows the planned starting settings at logging time, even after the shot changes. Blocking does not connect to the camera or read its settings.
@@ -151,6 +175,8 @@ Click **Light Lab** above either editor. The monitor follows the scene. Enable *
 
 ### Plan a window shot
 
+Select a window to adjust **Daylight**. New windows, scans and older windows with no saved value start at 55%. An explicit 0% stays off.
+
 1. In **Light Lab → Sun**, enable **Sunlight**. Chicago is an example location. Choose a city or enter latitude, longitude and a time zone. South and west are negative. The saved project includes the coordinates you enter. Approximate city coordinates are usually enough.
 2. Set the date and local time or drag the time slider under the sun-height curve. Editing either turns on **Sunlight**. The height and azimuth use [NOAA’s solar position equations](https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF#page=1). Bearings run clockwise from true north.
 3. Enter the compass bearing of the **top of the plan**. Use 0° if the plan points north or 90° if it points east. Select a window to check its outward bearing. Gold bands in the plan show the potential sun path. Check the monitor for actual shadows from walls and objects.
@@ -186,13 +212,15 @@ Toggle **Rule of thirds**, **Center mark** and **Safe areas** separately for eac
 
 ### Place and switch cameras
 
-Use **Scene → Add Camera** or **Cam A → Add camera** to find a nearby angle, or drag the **Canon R6** from **Build → Lighting** to a specific spot. Click a tripod in either editor or use the camera menu to switch. A new camera starts with the active lens and exposure, points toward the tracked person and gets an empty timeline.
+Use **Scene → Add Camera** or **Cam A → Add camera** to find a nearby angle, or drag **R6 tripod** from **Build → Lighting** to a specific spot. Click a tripod in either editor or use the camera menu to switch. A new camera starts with the active lens and exposure, points toward the tracked person and gets an empty timeline.
+
+The original R6 4K preset uses 94% of a 35.9 mm sensor width. Digital stabilization and lens distortion can change framing.
 
 The tripods share the same room, cast and lighting. Each keeps its own aim, height, zoom, focus, exposure, crop, guides and moves. Other tripods can appear in the shot. If **Face camera** is enabled, the stand-in turns toward the active camera. Turn it off for a fixed eyeline across angles. Use **Remove camera** or Delete to remove a selected tripod. The final camera stays in the scene.
 
 ### Record a move
 
-![Two cameras on the set and the Moves timeline](Examples/Move-editor.png)
+![Camera A selected in 3D room, its path between two keyframes and the five-second Moves timeline](Examples/Move-editor.png)
 
 1. Choose **Moves**, position the tripod, set the lens and click **Add keyframe**. The first key at the start advances the playhead to the end.
 2. Move or turn the tripod, change its height, zoom or set another focus distance. Click **Add keyframe** again. Select **Smooth** or **Handheld**, adjust the duration from 1 to 30 seconds and press Play.
@@ -239,7 +267,7 @@ The simulation applies ISO, shutter time, aperture area and camera color correct
 
 Select the R6 in **3D room** and drag the turquoise height badge up or down. The lens moves while the tripod feet stay put. Drag the tripod itself to move across the floor. In either view, use **Tripod height** at the top of the camera panel or press **⌥↑ / ⌥↓** for one-inch changes. The lens follows the subject by default. In **Manual** mode it holds the direction you set.
 
-![Two key lights with separate tripod height and rotation handles](Examples/Key-lights.png)
+![Two FS-300B lights, the Lighting shelf and the selected R6 with turquoise height and gold rotation handles](Examples/Key-lights.png)
 
 ### Aim the camera or a softbox
 
@@ -252,7 +280,7 @@ Select the R6 in **3D room** and drag the turquoise height badge up or down. The
 ### Manage key lights
 
 - Drag **Build → Lighting → Key light** into either view to place a new FS-300B. **Scene → Add Key Light** tries a clear angle. If the set is crowded, check the placement warnings.
-- Click the sun icon or a light stand. **Add key** adds another. Select a numbered key from the inspector menu or click its marker in the floor plan. Change dimmer, temperature, softbox size, stand height and position independently. New keys start aimed at the tracked face. Ambient fill applies to the whole room.
+- Click the sun icon or a light stand. Choose **Add key** for a second light. Select a numbered key from the inspector menu or click its marker in the floor plan. Change dimmer, temperature, softbox size, stand height and position independently. New keys start aimed at the tracked face. Ambient fill applies to the whole room.
 - Select a key and use the trash button or **Delete** to remove it. You can remove the last one. The **+ Key** shortcut brings a light back. To keep a stand in the room with its light off, set its dimmer to zero.
 - Opening a version 1 project transfers the original key settings for each shot. New saves use version 2 and need this build or newer.
 
@@ -260,9 +288,11 @@ Select the R6 in **3D room** and drag the turquoise height badge up or down. The
 
 Choose **File → Open Example → Apartment**. The current setup is kept in Shots when you switch. Compare **Two-shot** with **Morgan**. Both use the same two rooms and seated subjects. Try moving the key or changing the window sill and watch the light on both faces.
 
-[Apartment project](Examples/Apartment.json) · [Floor plan](Examples/Floor-plan.png) · [Camera frame](Examples/Two-shot.png)
+Switch to **Floor plan** (⌘1) and choose **Build → Structure**. The turquoise cone shows the camera’s view. The amber cone shows where the key points. Move the tripod and watch the two-shot change in the monitor.
 
-![The example lounge and kitchen, viewed from above](Examples/Apartment.png)
+![Apartment floor plan showing the two seated subjects, camera and key-light cones, Room inspector and Structure shelf](Examples/Floor-plan.png)
+
+[Apartment project](Examples/Apartment.json) · [3D room](Examples/Apartment.png) · [Camera frame](Examples/Two-shot.png)
 
 ### Compare TV and lamp light
 
@@ -277,6 +307,8 @@ Choose **File → Open Example → TV and Lamp**. The [example project](Examples
 ### Draw rooms
 
 Open **Room shape** (⌘L) at the upper left of **Floor plan** or **3D room**. You can also choose **Edit shape** in the Room inspector. Set **Grid size** to fit your whole apartment, up to 80′ × 80′. The grid bounds your drawing. The colored areas show the actual floor.
+
+![Room shape editor with an L-shaped room, a selected six-foot wall and the A and B end handles](Examples/Room-shape.png)
 
 - **Start with a shape.** Choose Rectangle, L shape, T shape, U shape, Bay or Octagon. Try **L shape** and use **Flip X** or **Flip Y** to place the recess in the corner that matches your apartment.
 - **Draw a custom room.** Choose **Draw** to replace the selected outline. Click each corner in order, including any recesses or diagonal walls. Click the first point again or choose **Close room**. **Discard** restores the previous outline.
@@ -338,7 +370,7 @@ Turning a standing or seated person switches off **Face camera** for that person
 
 ## Navigate
 
-Use the tabs at the top of the window to switch between **Floor plan** (⌘1), **3D room** (⌘2), **Shoot plan** (⌘3) and **On set** (⌘4). The gold tab shows the current workspace. Both editors work on the same setup. The planner remembers your scene, selected shot and view as you switch tabs. Press the active planning tab’s shortcut again or Escape to return to the previous editor. Use the diagonal arrows on the room to hide or restore the monitor and controls.
+Use the [four workspace tabs](#build-your-first-set) at the top of the window. The planner remembers your scene, selected shot and view as you switch tabs. Press the active planning tab’s shortcut again or Escape to return to the previous editor. Use the diagonal arrows on the room to hide or restore the monitor and controls.
 
 - Drag empty space to orbit, or Option-drag over an object. Shift-drag pans the view. On the trackpad, scroll with two fingers to pan, twist to orbit and pinch or Option-scroll to zoom. A mouse wheel also zooms. The curved arrows orbit 45° at a time. The viewfinder resets navigation.
 - Near walls and attached art cut away automatically. The layers button hides perimeter walls. Use the home panel to select hidden objects.
