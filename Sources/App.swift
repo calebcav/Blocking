@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
     @AppStorage("blocking.motionMode") private var motionMode=MotionMode.automatic
 
     var body:some Scene {
-        Window("Blocking",id:"workspace"){
+        Window(AppEdition.current.name,id:"workspace"){
             Workspace(renderer:renderer,motionMode:motionMode).preferredColorScheme(.dark).tint(butter)
                 .frame(minWidth:1050,minHeight:700)
         }.defaultSize(width:1380,height:860)
@@ -253,7 +253,7 @@ struct Workspace:View {
         if png {transport.pause()}
         let panel=NSSavePanel()
         panel.allowedContentTypes=png ? [.png]:[.json]
-        panel.nameFieldStringValue=png ? "Blocking frame.png":"Blocking project.json"
+        panel.nameFieldStringValue=AppEdition.current.name+(png ? " frame.png":" project.json")
         guard panel.runModal() == .OK,let url=panel.url else{return}
         let current=project
         let frame=power.policy.frame(transport.sample(current.live))
@@ -836,7 +836,7 @@ struct Workspace:View {
                 do {
                     UserDefaults.standard.set(try JSONEncoder().encode(project),forKey:Self.key)
                     try await LocalUpdate.relaunch()
-                } catch { self.error="Could not reopen Blocking. Your current window is still open. "+error.localizedDescription }
+                } catch { self.error="Could not reopen Blocking Dev. Your current window is still open. "+error.localizedDescription }
             }
         }
         .onAppear{
@@ -846,7 +846,7 @@ struct Workspace:View {
                 error="The last workspace could not be read. A recovery copy was kept in preferences."
             }
         }
-        .alert("Blocking",isPresented:Binding(get:{error != nil},set:{if !$0 {error=nil}})){
+        .alert(AppEdition.current.name,isPresented:Binding(get:{error != nil},set:{if !$0 {error=nil}})){
             Button("OK"){error=nil}
         }message:{Text(error ?? "")}
     }
@@ -863,9 +863,17 @@ struct Workspace:View {
     func withActions<Actions:View>(@ViewBuilder _ actions:()->Actions)->some View {
         HStack(spacing:10) {
             HStack(spacing:9) {
-                Image(systemName:"cube.fill").font(.system(size:19,weight:.bold)).foregroundStyle(ink)
-                    .frame(width:35,height:35).background(butter,in:RoundedRectangle(cornerRadius:11))
+                Group {
+                    if AppEdition.current == .dev {
+                        Text("DEV").font(.system(size:12,weight:.heavy,design:.rounded))
+                    } else {
+                        Image(systemName:"cube.fill").font(.system(size:19,weight:.bold))
+                    }
+                }.foregroundStyle(ink).frame(width:35,height:35)
+                    .background(AppEdition.current == .dev ? aqua:butter,in:RoundedRectangle(cornerRadius:11))
+                    .accessibilityHidden(true)
                 Text("Blocking").font(.system(size:19,weight:.bold,design:.rounded))
+                    .accessibilityLabel(AppEdition.current.name)
                 Divider().frame(height:20).padding(.horizontal,4)
                 ToolIcon(icon:"arrow.uturn.backward",title:"Undo"){undo(false)}
                     .disabled(!canUndo).keyboardShortcut("z")

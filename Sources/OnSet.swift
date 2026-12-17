@@ -15,7 +15,7 @@ struct OnSet:View {
     private func export(_ sequence:ShotSequence) {
         let panel=NSSavePanel()
         panel.allowedContentTypes=[.commaSeparatedText]
-        panel.nameFieldStringValue="Blocking – "+current.title(in:scenes).replacingOccurrences(of:"/",with:"-")+" – Takes.csv"
+        panel.nameFieldStringValue=AppEdition.current.name+" – "+current.title(in:scenes).replacingOccurrences(of:"/",with:"-")+" – Takes.csv"
         guard panel.runModal() == .OK,let url=panel.url else {return}
         do {try sequence.takeCSV().write(to:url,atomically:true,encoding:.utf8)}
         catch {self.error=error.localizedDescription}

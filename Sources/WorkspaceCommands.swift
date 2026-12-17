@@ -39,6 +39,9 @@ struct BlockingCommands:Commands {
     }
 
     var body:some Commands {
+        CommandGroup(after:.appInfo) {
+            if AppEdition.current == .production {CheckForUpdates()}
+        }
         CommandGroup(replacing:.newItem) {
             item("New Empty Room",.newRoom).keyboardShortcut("n")
             Menu("Open Example") {

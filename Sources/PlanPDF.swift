@@ -6,9 +6,9 @@ enum PlanOutput:String,CaseIterable {
     case boards="Storyboard PDF",sheets="Setup sheets PDF",movie="QuickTime movie"
     var filename:String {
         switch self {
-        case .boards:return "Blocking storyboard.pdf"
-        case .sheets:return "Blocking setup sheets.pdf"
-        case .movie:return "Blocking sequence.mov"
+        case .boards:return AppEdition.current.name+" storyboard.pdf"
+        case .sheets:return AppEdition.current.name+" setup sheets.pdf"
+        case .movie:return AppEdition.current.name+" sequence.mov"
         }
     }
     func write(_ sequence:ShotSequence,kit:Inventory,to url:URL,progress:(Double)->Void) async throws {

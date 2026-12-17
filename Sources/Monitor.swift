@@ -25,7 +25,7 @@ struct MonitorHost<Content:View>:NSViewRepresentable {
             if let host {host.rootView=content;return}
             let panel=NSPanel(contentRect:NSRect(x:0,y:0,width:864,height:684),
                               styleMask:[.titled,.closable,.resizable,.miniaturizable],backing:.buffered,defer:false)
-            panel.title="Blocking   ·   Camera monitor"
+            panel.title=AppEdition.current.name+"   ·   Camera monitor"
             panel.isReleasedWhenClosed=false
             panel.isFloatingPanel=true
             panel.hidesOnDeactivate=true

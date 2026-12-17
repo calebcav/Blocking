@@ -2609,3 +2609,83 @@ do {
     check(abs(rate-24)<0.01,"actor-only shot exports at 24 fps")
     print("\(checks) checks passed including anamorphic framing, LUTs, cinematography example and exports")
 }
+
+do {
+    let dev=AppEdition.dev,release=AppEdition.production
+    let id=UUID().uuidString
+    let devInfo=["CFBundleIdentifier":dev.rawValue,"BlockingLocalBuild":id]
+    let legacy=["CFBundleIdentifier":release.rawValue,"BlockingLocalBuild":id]
+    check(release.rawValue=="local.caleb.Blocking" && dev.rawValue != release.rawValue,
+          "keep the existing workspace domain for production")
+    check(dev.name=="Blocking Dev" && release.name=="Blocking","distinct app and export names")
+    check(dev.rebuildID(devInfo)==id,"development recognizes its own rebuild")
+    check(dev.rebuildID(legacy)==nil && release.rebuildID(legacy)==nil && release.rebuildID(devInfo)==nil,
+          "production and legacy builds cannot trigger a restart")
+    check(dev.rebuildID(nil)==nil && dev.rebuildID(["CFBundleIdentifier":dev.rawValue])==nil &&
+          dev.rebuildID(["CFBundleIdentifier":dev.rawValue,"BlockingLocalBuild":"bad"])==nil,
+          "ignore missing or incomplete development builds")
+    print("\(checks) checks passed including separate development and production identities")
+}
+
+do {
+    let installed=AppVersion("0.2.0")!
+    check(AppVersion.installed("0.1")==AppVersion("0.1.0"),"recognize original installs")
+    check(AppVersion("0.10.0")! > installed && AppVersion("1.0.0")! > AppVersion("0.99.12")!,"numeric release ordering")
+    for raw in ["v0.2.0","0.2","1.2.3-beta","1.02.3","1.-1.0","1.0.0/other","1.2.3.4","1.2.+3"] {
+        check(AppVersion(raw)==nil,"reject invalid stable version "+raw)
+    }
+    func response(_ tag:String,draft:Bool=false,preview:Bool=false,asset:String="Blocking-0.10.0-macOS.zip")throws->ProductionRelease {
+        let body:[String:Any]=["tag_name":tag,"draft":draft,"prerelease":preview,
+                               "assets":[["name":asset,"state":"uploaded","browser_download_url":"https://example.com/other.zip"]]]
+        return try ProductionRelease.result(data:JSONSerialization.data(withJSONObject:body),status:200,installed:installed)
+    }
+    let next=AppVersion("0.10.0")!
+    check(try response("v0.10.0") == .newer(next,hasInstaller:true),"offer a newer published asset")
+    check(try response("v0.10.0",asset:"other.zip") == .newer(next,hasInstaller:false),"fallback to release page without asset")
+    check(try response("v0.2.0") == .current,"same version")
+    check(try response("v0.1.0") == .current,"never offer a downgrade")
+    check(try response("v1.0.0",draft:true) == .unavailable,"skip drafts")
+    check(try response("v1.0.0",preview:true) == .unavailable,"skip prereleases")
+    check((try? response("v0.5.0/x"))==nil && (try? response("v1.0.0-beta"))==nil,"reject unexpected tags")
+    check(ProductionRelease.download(next).absoluteString=="https://github.com/calebcav/Blocking/releases/download/v0.10.0/Blocking-0.10.0-macOS.zip","fixed repository and asset URL")
+    check(try ProductionRelease.result(data:Data(),status:404,installed:installed) == .unavailable,"empty release feed")
+    for code in [200,403,429,500] {
+        check((try? ProductionRelease.result(data:Data(),status:code,installed:installed))==nil,"reject malformed or failed release check")
+    }
+    print("\(checks) checks passed including production update selection")
+}
+
+do {
+    let fm=FileManager.default
+    let root=fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer {try? fm.removeItem(at:root)}
+    let folder=root.appendingPathComponent("Applications")
+    let source=root.appendingPathComponent("Download/Blocking.app")
+    let installed=folder.appendingPathComponent("Blocking.app")
+    func fixture(_ url:URL,_ version:String,edition:AppEdition = .production)throws {
+        let mac=url.appendingPathComponent("Contents/MacOS")
+        try fm.createDirectory(at:mac,withIntermediateDirectories:true)
+        let info=["CFBundleIdentifier":edition.rawValue,"CFBundleShortVersionString":version,"CFBundleExecutable":"Blocking"]
+        let bytes=try PropertyListSerialization.data(fromPropertyList:info,format:.xml,options:0)
+        try bytes.write(to:url.appendingPathComponent("Contents/Info.plist"))
+        let executable=mac.appendingPathComponent("Blocking")
+        try Data("fixture".utf8).write(to:executable)
+        try fm.setAttributes([.posixPermissions:0o755],ofItemAtPath:executable.path)
+    }
+    try fixture(source,"0.2.0")
+    check(try InstallPlan(source:source,folder:folder).previous==nil,"first install")
+    try fixture(installed,"0.1")
+    let upgrade=try InstallPlan(source:source,folder:folder)
+    check(upgrade.previous==AppVersion("0.1.0"),"upgrade older production")
+    do { _=try upgrade.install();check(false,"reject unsigned candidate") }
+    catch InstallPlan.Failure.invalid {}
+    check(try InstallPlan.inspect(installed,replacement:false)==AppVersion("0.1.0"),"verification failure preserves existing app")
+    try fixture(installed,"0.3.0")
+    check((try? InstallPlan(source:source,folder:folder))==nil,"refuse downgrade")
+    try fixture(installed,"0.1",edition:.dev)
+    check((try? InstallPlan(source:source,folder:folder))==nil,"protect Dev even when renamed")
+    try fm.removeItem(at:installed)
+    try fm.createSymbolicLink(at:installed,withDestinationURL:source)
+    check((try? InstallPlan(source:source,folder:folder))==nil,"refuse a symlink destination")
+    print("\(checks) checks passed including production installer safeguards")
+}

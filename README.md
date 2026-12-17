@@ -4,7 +4,7 @@
 
 Plan a film shoot on your Apple Silicon Mac. Draw your apartment, place the cast and lights, then check the frame through a virtual Canon R6 before moving your gear. Blocking stores projects and renders previews locally.
 
-**[Download Blocking for Mac (source ZIP)](https://github.com/calebcav/Blocking/archive/refs/heads/main.zip)** · [Install](#download-and-install-on-macos) · [First set](#build-your-first-set) · [Shortcuts](#keyboard-shortcuts) · [Roadmap](PLAN.md)
+**[Blocking for Mac on GitHub Releases](https://github.com/calebcav/Blocking/releases)** · [Install and update](#download-and-install-on-macos) · [Development app](#run-development-and-production-side-by-side) · [First set](#build-your-first-set) · [Shortcuts](#keyboard-shortcuts) · [Roadmap](PLAN.md)
 
 ![Blocking’s 3D room with Studio Loft, a 50 mm camera preview, the room inspector and the Build shelf](Examples/Workspace.png)
 
@@ -12,21 +12,34 @@ Plan a film shoot on your Apple Silicon Mac. Draw your apartment, place the cast
 
 ## Download and install on macOS
 
-You'll need an **Apple Silicon Mac** and Apple's [Command Line Tools for Xcode](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/). The ZIP contains the source code. Your Mac builds **Blocking.app** locally.
+You'll need an **Apple Silicon Mac** and Apple's [Command Line Tools for Xcode](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/). Each release contains source code. The installer builds and signs **Blocking.app** locally. These builds have no Apple Developer ID or notarization.
 
-1. Sign in to GitHub with an account that has access to this repository. Use the download link above or choose **Code → Download ZIP**. Open the ZIP in Finder to extract **Blocking-main**.
+1. In [GitHub Releases](https://github.com/calebcav/Blocking/releases), open the latest stable release. Under **Assets**, download **Blocking-X.Y.Z-macOS.zip** and unzip it in Finder.
 2. If you need the developer tools, run `xcode-select --install` in Terminal and wait for installation to finish.
-3. In **Blocking-main**, double-click **Launch Blocking.command**. The first build takes a minute or two. Once the app opens, you can quit it and drag **Blocking.app** into **Applications**.
+3. Double-click **Install or Update Blocking.command** in the extracted folder. Allow a minute or two for the build. Review the version and destination, then confirm. Quit the yellow Blocking app when prompted. Blocking Dev can stay open.
 
-If you prefer Terminal, these commands build and open the app from the default download location. Adjust the path if you extracted it elsewhere.
+The installer updates **Blocking.app** in Applications or your personal Applications folder. It verifies the replacement before swapping the apps and moves the previous copy to the Trash. Your saved workspace stays in place. Choose **Blocking → About Blocking** to see the installed version.
 
-```sh
-cd "$HOME/Downloads/Blocking-main" && bash build.sh && open Blocking.app
-```
+**For future updates**, choose **Blocking → Check for Updates…**. The app contacts GitHub only when you choose this command. Select **Download Update**, unzip the download and run the installer again. If your copy predates this menu, install the first update from GitHub Releases.
 
-**Updating** — Download a fresh ZIP, build it in its own folder, then quit Blocking and replace your copy in Applications. If you cloned the repository, run `bash build.sh && open Blocking.app` from the updated checkout.
+You can also run `bash "Install or Update Blocking.command"` in Terminal from the extracted folder. To verify a download, save the matching `.zip.sha256` beside the ZIP and run `shasum -a 256 -c Blocking-X.Y.Z-macOS.zip.sha256` there, replacing X.Y.Z with the release version.
 
 The optional iPhone scanner has its own [Xcode project](Phone/BlockingScan.xcodeproj).
+
+## Run development and production side by side
+
+Keep the yellow **Blocking.app** in Applications for everyday work. Clone the repository or [download the current main branch](https://github.com/calebcav/Blocking/archive/refs/heads/main.zip). Double-click **Launch Blocking Dev.command** in that checkout to build and open **Blocking Dev.app**. Its aqua Dock icon and **DEV** badge distinguish it from production. You can run both apps at once.
+
+| | Production | Development |
+| --- | --- | --- |
+| App | `Blocking.app` | `Blocking Dev.app` |
+| Build from the checkout | `./build.sh release` | `./build.sh` or `./build.sh dev` |
+| Launcher | `Launch Blocking.command` | `Launch Blocking Dev.command` |
+| Rebuild behavior | Stays on the installed version until you replace it | Reopens after a rebuild when the editor is idle |
+
+Each app has its own autosaved workspace, favorites and renderer settings. Your existing workspace stays with production. Dev starts fresh. To try a production project in Dev, use **File → Save Project As…** in Blocking, then **File → Import Scan or Project…** in Blocking Dev. Keep a separate copy when testing changes to project files.
+
+The Dev launcher rebuilds when source files or resources change. The production launcher builds on first use. Both build commands use the current checkout and leave Applications alone. Before the first GitHub release, you can install from a checkout by running **Install or Update Blocking.command** there. This includes any local edits.
 
 ## Build your first set
 
@@ -426,8 +439,27 @@ The dollhouse uses a short viewing distance for haze, while the camera uses actu
 
 For a reality check, measure lens-to-subject distance, mark the floor, and frame the same shot with the actual camera at the same height and focal length. Lock exposure and white balance. Compare the left and right frame edges, nose shadow, and shadow on the back wall. Try the key at two distances with the dimmer unchanged. Use the real camera to choose exposure.
 
+## Publish a production release
+
+Each push to `main` previews the next version in the [Release Blocking workflow](.github/workflows/release.yml). Production stays on its published release until you choose to ship. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for commit titles, including squash commits.
+
+| Commits since the last stable tag | Example | Result from `v0.2.0` |
+| --- | --- | --- |
+| Breaking change with `!`, a `BREAKING CHANGE:` footer or a `BREAKING-CHANGE:` footer | `feat(project)!: change file format` | Major → `1.0.0` |
+| Feature | `feat(camera): add a lens` | Minor → `0.3.0` |
+| Fix, performance improvement or revert | `fix: restore the last shot`, `perf: speed up previews`, `revert: restore controls` | Patch → `0.2.1` |
+| Other commits alone | `docs:`, `test:`, `chore:`, `refactor:`, `ci:` | No release |
+
+The largest change wins once per release. The baseline is the highest reachable stable `vX.Y.Z` tag, or `0.1.0` for the original untagged app. The existing features make the first release `0.2.0`. Builds stamp a copy of `Info.plist` with the version and Git commit count. The installer ZIP carries those values so it works without Git history.
+
+1. Commit and push the changes to `main`. To preview locally, run `git fetch --tags` in a full clone, then `./version.sh next`. Empty output means there is nothing to release. Run `./version.sh` to see the app version.
+2. In GitHub, open **Actions → Release Blocking → Run workflow**, select **main** and run it. The workflow calculates the version, runs the tests, verifies a clean install and upgrade, then publishes the tag, notes, ZIP and SHA-256 checksum on [Releases](https://github.com/calebcav/Blocking/releases).
+3. On an older production copy, choose **Blocking → Check for Updates…**.
+
+You can also trigger publication by pushing the exact tag calculated for a commit on `main`. Reserve stable version tags for releases. To rehearse locally, run `./test.sh` and `./Tools/package.sh`. Find the ZIP and checksum under `.build/releases/`.
+
 ## Build and verify
 
-Run `./build.sh` to rebuild and locally sign the app with the installed Swift and Clang toolchains. Run `./test.sh` for projection, geometry, placement, save/load, synthetic room import, rendering, history, daylight, focus picking, depth of field, relative exposure, white balance, histograms, camera switching, aspect ratios, keyframes and PNG regression checks. Cinematography tests cover moving cast, independent focus pulls, presets, anamorphic coverage, LUT processing and actor-only movie export. Lighting tests cover published output, fitted falloff, direct metering, solar direction, window coverings, bounce, modifiers, RGB and haze. Rendering checks include isolated two-bounce color transfer, off-camera reflections in both modes, battery transitions, material response, cancellation and high-resolution output. Tests also cover room triangulation, doorway sightlines, parent chains, multiple subjects, OBJ picking, TV and lamp light, preview buffers and renderer selection. Run `./benchmark.sh` to compare the CPU and Metal previews. They generate `.build/shot.png`, `.build/Apartment.png` and `.build/Two-shot.png`. The companion needs a real supported device to capture a scan.
+Run `./build.sh` for Blocking Dev or `./build.sh release` for Blocking. Both bundles are locally signed and verified before publication. Run `./test.sh` for projection, geometry, placement, save/load, synthetic room import, rendering, history, daylight, focus picking, depth of field, relative exposure, white balance, histograms, camera switching, aspect ratios, keyframes and PNG regression checks. Cinematography tests cover moving cast, independent focus pulls, presets, anamorphic coverage, LUT processing and actor-only movie export. Lighting tests cover published output, fitted falloff, direct metering, solar direction, window coverings, bounce, modifiers, RGB and haze. Rendering checks include isolated two-bounce color transfer, off-camera reflections in both modes, battery transitions, material response, cancellation and high-resolution output. Tests also cover room triangulation, doorway sightlines, parent chains, multiple subjects, OBJ picking, TV and lamp light, preview buffers and renderer selection. Run `./benchmark.sh` to compare the CPU and Metal previews. They generate `.build/shot.png`, `.build/Apartment.png` and `.build/Two-shot.png`. The companion needs a real supported device to capture a scan.
 
 [Canon EOS R6 specifications](https://www.usa.canon.com/support/p/eos-r6?subtab=downloads-firmware) · [Nanlite FS-300B specifications](https://nanliteus.com/products/fs-300b-ac-powered-bi-color-led-monolight)
