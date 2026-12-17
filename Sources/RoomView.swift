@@ -157,7 +157,7 @@ extension Kind {
         let size=CGSize(width:176,height:120)
         var view=RoomView(s,orbit,size)
         view.centerY=o.hangs && self != .door ? 5.1:o.h/2
-        if self == .wallTV {view.centerY=s.elevation(o)+o.h/2}
+        if self.requiresWallMount {view.centerY=s.elevation(o)+o.h/2}
         let height=o.h*orbit.cosine+(o.d*orbit.right.x+o.w*orbit.direction.x)*orbit.sine
         view.scale=min(158/(o.w*orbit.right.x+o.d*orbit.direction.x),105/height)
         if self == .key {view.centerY=o.h*0.56;view.scale=13}
@@ -222,7 +222,7 @@ struct StageMap {
         let axis=view?.floorDelta(delta) ?? offset
         return (axis*(item.kind.person && s.tracking(item.id).pose.horizontal ? -1:1)).angle/rad
     }
-    // Intersect the cursor with the display or mirror plane on each visible wall. Screen X
+    // Intersect the cursor with the mounting plane on each visible wall. Screen X
     // gives the position along that face and screen Y gives the mounting height.
     func wallPanel(_ source:Item,at point:CGPoint,snap:Bool)->Item? {
         var panel=source
@@ -230,7 +230,8 @@ struct StageMap {
             panel.p=world(point)
             guard s.contains(panel.p,-0.15) else {return nil}
             if snap {panel.p=P((panel.p.x*4).rounded()/4,(panel.p.z*4).rounded()/4)}
-            return s.panelFace(for:panel)?.mounted(panel)
+            guard let face=s.panelFace(for:panel) else {return nil}
+            return s.mountedPanel(panel,on:face,snap:snap)
         }
         var closest:Item?,depth = -Double.infinity
         for face in s.panelFaces where face.fits(panel) {
@@ -246,8 +247,8 @@ struct StageMap {
             let bottom=y-panel.h/2
             panel.p=a+edge.axis*(snap ? (x*4).rounded()/4:x)
             panel.sill=snap ? (bottom*4).rounded()/4:bottom
-            let candidate=face.mounted(panel)
-            guard !view.orbit.hides(candidate,in:s),s.contains(candidate.p,0),s.withinPlan(candidate.p) else {continue}
+            guard let candidate=s.mountedPanel(panel,on:face,snap:snap),
+                  !view.orbit.hides(candidate,in:s),s.contains(candidate.p,0),s.withinPlan(candidate.p) else {continue}
             let distance=hit.dot(view.orbit.direction)*view.orbit.cosine+y*view.orbit.sine
             if distance>depth {depth=distance;closest=candidate}
         }
@@ -266,7 +267,7 @@ struct StageMap {
     }
     func placed(_ k:Kind,_ point:CGPoint,_ snap:Bool,brush:BuildBrush=BuildBrush())->Item? {
         if view==nil && !s.zones.contains(where:{$0.contains(world(point))}) {return nil}
-        if k == .wallTV {
+        if k.requiresWallMount {
             var panel=Item(k,0,0)
             panel.finish=brush.finish
             return wallPanel(panel,at:point,snap:snap)

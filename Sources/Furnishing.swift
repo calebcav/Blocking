@@ -11,6 +11,10 @@ enum ArmPose:String,Codable,CaseIterable,Sendable {
 }
 
 extension Kind {
+    var requiresWallMount:Bool {self == .wallTV || self == .wallCabinet}
+    var counterUnit:Bool {self == .counter || self == .sink}
+    // The sink's stored height includes the faucet.
+    var worktopFraction:Double {self == .sink ? 0.75:1}
     var module:Bool {self == .section || self == .corner || self == .chaise}
     var seat:Bool {module || [.bench,.sofa,.chair,.lounge,.pouf,.stool].contains(self)}
 
@@ -120,21 +124,48 @@ extension Kind {
             part(0,0.457,0,0.062,0.893,0.062,bronze,2,tint:true)
             part(0,0.861,0,1,0.267,1,0xFFCB7A,2)
             for y in [0.732,0.989] {part(0,y,0,1,0.019,1,bronze,2,tint:true)}
-        case .island,.sink:
-            let top=self == .sink ? 0.754:1.0
+        case .island:
             part(0,0.055,0,0.846,0.11,0.792,ink)
-            part(0,top*0.5,0,0.928,top*0.834,0.856,0x4A7576,-0.04,tint:true)
-            part(0,top*0.956,0,1,top*0.088,1,cream,-0.05)
+            part(0,0.5,0,0.928,0.834,0.856,0x4A7576,-0.04,tint:true)
+            part(0,0.956,0,1,0.088,1,cream,-0.05)
             for k in sides {
-                part(k*0.225,top*0.51,0.435,0.438,top*0.695,0.038,0x608887,tint:true)
-                part(k*0.16,top*0.786,0.477,0.149,0.017,0.05,bronze)
+                part(k*0.225,0.51,0.435,0.438,0.695,0.038,0x608887,tint:true)
+                part(k*0.16,0.786,0.477,0.149,0.017,0.05,bronze)
+            }
+        case .counter,.sink,.wallCabinet:
+            // Scale the whole base from the worktop, including the door reveals
+            // and drawer pulls. Only the sink extends above this plane.
+            let upper=self == .wallCabinet,top=worktopFraction
+            let low=upper ? 0.0:0.09,high=upper ? 1.0:0.912
+            let mid=(low+high)/2,span=high-low
+            let depth=upper ? 0.78:0.89
+            part(0,mid*top,(depth-1)/2,0.998,span*top,depth,0x3E5854,-0.015,tint:true)
+            if !upper {
+                part(0,0.045*top,-0.06,0.998,0.09*top,0.77,0x283C3B)
+                part(0,0.956*top,0,1,0.088*top,1,0xE7DDCD,-0.014)
+            }
+            let count=self == .counter ? 3:2
+            let step=1/Double(count),front=depth-0.5,thickness=upper ? 0.113:0.055
+            for j in 0..<count {
+                let x=(Double(j)+0.5)*step-0.5
+                part(x,mid*top,front+thickness/2,0.973*step,(span-0.032)*top,thickness,0x527169,-0.018,tint:true)
+                part(x,mid*top,front+thickness,0.79*step,(span-0.15)*top,thickness*0.33,0x628078,-0.012,tint:true)
+                let pull=front+thickness*1.46
+                if upper {
+                    part(x*0.29,0.17,pull,0.024,0.167,0.069,0xEEBE71,-0.021)
+                } else {
+                    part(x,0.79*top,pull,step*0.38,0.021*top,0.037,0xEEBE71,-0.019)
+                }
             }
             if self == .sink {
-                part(0,0.76,0,0.72,0.027,0.667,0xACB5B3,-0.058)
-                part(0,0.774,0,0.629,0.012,0.535,0x63747A,-0.04)
-                part(0,0.877,-0.372,0.048,0.246,0.076,bronze,2)
-                part(0,0.978,-0.217,0.049,0.042,0.352,bronze)
-                part(0,0.956,-0.063,0.049,0.068,0.065,bronze,2)
+                part(0,0.755,0.035,0.72,0.019,0.667,0xACB5B3,-0.058)
+                part(0,0.765,0.035,0.629,0.012,0.535,0x63747A,-0.04)
+                part(0,0.772,0.035,0.074,0.004,0.13,0x485357,2)
+                part(0,0.76,-0.387,0.079,0.024,0.138,bronze,2)
+                part(0,0.872,-0.387,0.042,0.242,0.074,0xD19B60,2)
+                part(0,0.981,-0.218,0.043,0.038,0.411,0xD19B60,-0.053)
+                part(0,0.949,-0.051,0.044,0.071,0.076,bronze,2)
+                part(0.054,0.818,-0.387,0.112,0.018,0.039,0xEEBE71,-0.021)
             }
         case .screen:
             for j in -5...5 {part(Double(j)*0.085,0.5,0,0.04,0.966,0.536,oak,tint:true)}
@@ -154,13 +185,17 @@ struct BuildBrush:Equatable {
 extension Kind {
     var takesPaint:Bool {!rig && !person && self != .flag}
     var canTurnBeforePlacement:Bool {
-        !rig && ![Kind.art,.window,.wallTV,.door].contains(self)
+        !rig && !requiresWallMount && ![Kind.art,.window,.door].contains(self)
     }
     var cabinet:Bool {[Kind.counter,.island,.sink,.oven,.fridge,.shelf,.console,.bookcase].contains(self)}
     var floorPiece:Bool {seat || cabinet || [.table,.desk,.dining,.bed,.coffee,.screen,.floorLamp].contains(self)}
 }
 
 extension Item {
+    var worktopHeight:Double {
+        get {h*kind.worktopFraction}
+        set {h=newValue/kind.worktopFraction}
+    }
     func span(on axis:P)->Double {
         let v=axis.rotate(-yaw*rad)
         return (abs(v.x)*w+abs(v.z)*d)/2
@@ -189,10 +224,34 @@ extension Setup {
     func obstruction(for o:Item)->Item? {
         items.first{$0.id != o.id && ($0.kind.floorPiece || $0.kind == .wall) && o.overlaps($0)}
     }
+    // Keep the moving unit's width, finish and identity. Older sinks have a
+    // deeper cabinet and a slightly lower basin, so aligning backs alone fails.
+    func alignedWorktop(_ unit:Item,manual:Bool=false)->Item? {
+        guard unit.kind.counterUnit else {return nil}
+        var closest:Item?,distance=manual ? 1.5:0.46
+        for base in items where base.id != unit.id && base.kind.counterUnit {
+            if manual {
+                guard base.kind == .counter else {continue}
+            } else if cos((unit.yaw-base.yaw)*rad)<0.99999 {continue}
+            for side in [-1.0,1.0] {
+                var next=unit
+                next.p=base.p+P(side*(unit.w+base.w)/2,0).rotate(base.yaw*rad)
+                let delta=(next.p-unit.p).length
+                guard delta<distance else {continue}
+                next.yaw=base.yaw
+                next.d=base.d
+                next.worktopHeight=base.worktopHeight
+                guard next.h<=120,insideRoom(next),obstruction(for:next)==nil else {continue}
+                closest=next;distance=delta
+            }
+        }
+        return closest
+    }
     // Match the backs of connected sections, even with a deeper chaise.
     // Small corrections only, so a drag can always pull the piece free.
     func snappedFurniture(_ o:Item)->(item:Item,joined:Bool) {
         guard o.kind.floorPiece else {return (o,false)}
+        if let match=alignedWorktop(o) {return (match,true)}
         var best=o,dist=0.46
         var joined=false
         func suggest(_ p:P,_ connection:Bool) {

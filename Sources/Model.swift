@@ -87,7 +87,7 @@ enum Kind: String, Codable, CaseIterable, Sendable {
     case lounge="Armchair",section="Sofa seat",corner="Corner",chaise="Chaise",pouf="Ottoman",stool="Stool"
     case coffee="Coffee table",dining="Round table",console="TV console",bookcase="Bookcase"
     case recordPlayer="Turntable",speaker="Speaker",succulent="Succulent",floorLamp="Floor lamp"
-    case island="Island",sink="Sink",screen="Slat divider"
+    case island="Island",sink="Sink",wallCabinet="Wall cabinet",screen="Slat divider"
     var size: [Double] {
         switch self {
         case .lounge:return [3.25,3,3]
@@ -104,7 +104,8 @@ enum Kind: String, Codable, CaseIterable, Sendable {
         case .succulent:return [0.72,0.72,0.76]
         case .floorLamp:return [1.58,1.58,5.65]
         case .island:return [5.75,3,3]
-        case .sink:return [3.5,2.2,3.96]
+        case .sink:return [3.5,2,4]
+        case .wallCabinet:return [2.5,1,2.5]
         case .screen:return [4,0.55,7.2]
         case .extra:return [1.5,1.2,5.8]
         case .door:return [3,0.19,6.8]
@@ -163,7 +164,7 @@ enum Kind: String, Codable, CaseIterable, Sendable {
         case .lounge,.stool,.pouf:return "chair"
         case .speaker:return "hifispeaker"
         case .recordPlayer:return "record.circle"
-        case .console,.bookcase:return "cabinet"
+        case .console,.bookcase,.wallCabinet:return "cabinet"
         case .floorLamp:return "lamp.floor"
         case .succulent:return "leaf"
         case .coffee,.dining:return "table.furniture"
@@ -249,6 +250,7 @@ struct Item: Codable, Identifiable, Equatable, Sendable {
     }
     init(_ kind:Kind,_ x:Double,_ z:Double,_ yaw:Double=0){
         self.kind=kind; p=P(x,z); self.yaw=yaw
+        if kind == .wallCabinet {sill=4.5}
         if kind.luminous {practical=kind.defaultLight}
         if kind == .key {keyLight=KeyLight()}
         if kind == .flag {modifier=85}
@@ -380,7 +382,7 @@ struct Setup: Codable, Equatable, Sendable {
             if min(actor.p.x,width-actor.p.x)<r.x || min(actor.p.z,depth-actor.p.z)<r.z {result.append("Subject extends past a wall")}
         }
         for o in items where o.wallMounted && panelFace(for:o)==nil {
-            let message=o.kind == .mirror ? "Check mirror size against wall":"Check TV size against wall"
+            let message=o.kind == .mirror ? "Check mirror size against wall":o.kind == .wallCabinet ? "Check cabinet size against wall":"Check TV size against wall"
             if !result.contains(message){result.append(message)}
         }
         if customPlan && items.contains(where:{!withinPlan($0.p)}) {result.append("Objects outside the floor plan")}
@@ -500,8 +502,18 @@ extension Setup {
         func quant(_ x:Double)->Double {snap ? (x*4).rounded()/4:x}
         var target=items[i]
         target.p=P(bound(quant(p.x),0,width),bound(quant(p.z),0,depth))
+        if target.kind == .wallCabinet {
+            guard let face=panelFace(for:target),let next=mountedPanel(target,on:face,snap:snap) else {return}
+            items[i]=next
+            return
+        }
         if (target.hangs && snap) || target.kind == .door || target.wallMounted {target=mounted(target)}
-        if snap && target.kind.floorPiece {target=snappedFurniture(target).item}
+        if snap && target.kind.floorPiece {
+            // Evaluate the join at the reachable center when the cursor is
+            // against a wall, just as we do for a fresh shelf drop.
+            if target.kind.counterUnit {target=clampedToRoom(target)}
+            target=snappedFurniture(target).item
+        }
         guard let next=clearOfWalls(target,from:items[i].p) else {return}
         items[i]=resting(next)
     }
@@ -533,7 +545,7 @@ struct Finish:RawRepresentable,Hashable,CaseIterable,Codable,Sendable {
 extension Item {
     static let mirrorThickness=0.16
     // A mirror has a bottom height only while attached to a wall.
-    var wallMounted:Bool {kind == .wallTV || (kind == .mirror && sill != nil)}
+    var wallMounted:Bool {kind.requiresWallMount || (kind == .mirror && sill != nil)}
     var hangs:Bool {kind == .window || kind == .art || kind == .door || wallMounted}
     var rotatable:Bool {kind != .door && !wallMounted}
     mutating func turn(_ degrees:Double,snap:Bool){
@@ -582,11 +594,17 @@ extension Setup {
         if kind == .extra,brush.turns != 0 {item.tracks=false}
         return item
     }
-    func placed(_ kind:Kind,at point:P,snap:Bool,brush:BuildBrush=BuildBrush())->Item {
-        var item=buildItem(kind,at:point,snap:snap,brush:brush)
-        if item.hangs {return mounted(item)}
+    private func clampedToRoom(_ source:Item)->Item {
+        var item=source
         let dx=min(width/2,item.extent.x),dz=min(depth/2,item.extent.z)
         item.p=P(bound(item.p.x,dx,width-dx),bound(item.p.z,dz,depth-dz))
+        return item
+    }
+    func placed(_ kind:Kind,at point:P,snap:Bool,brush:BuildBrush=BuildBrush())->Item {
+        var item=buildItem(kind,at:point,snap:snap,brush:brush)
+        if item.kind == .wallCabinet,let face=panelFace(for:item),let panel=mountedPanel(item,on:face,snap:snap) {return panel}
+        if item.hangs {return mounted(item)}
+        item=clampedToRoom(item)
         if snap && kind.floorPiece {item=snappedFurniture(item).item}
         return resting(clearOfWalls(item) ?? item)
     }

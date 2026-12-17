@@ -69,7 +69,7 @@ enum Library {
             case .tables:return [.coffee,.desk,.dining,.table,.console,.bookcase,.shelf,.bed,.bench,.counter,.island,.crate]
             case .lighting:return [.camera,.key,.floorLamp,.lamp,.reflector,.diffusion,.flag,.window,.monitor,.wallTV]
             case .decor:return [.plant,.succulent,.rug,.art,.mirror,.recordPlayer,.speaker,.books,.vase,.mug,.curtain,.laptop,.monitor,.wallTV,.crate]
-            case .kitchen:return [.island,.sink,.stool,.counter,.fridge,.oven,.microwave,.mug,.vase,.succulent]
+            case .kitchen:return [.counter,.sink,.wallCabinet,.island,.stool,.fridge,.oven,.microwave,.mug,.vase,.succulent]
             case .build:return [.wall,.door,.window,.screen,.curtain,.art,.wallTV,.mirror,.rug,.flag,.extra]
             case .favorites:return []
             }
@@ -86,6 +86,7 @@ enum Library {
             if kind == .camera {tags+=" camera tripod"}
             if kind == .key {tags+=" softbox nanlite"}
             if kind == .recordPlayer {tags+=" vinyl record player"}
+            if kind == .wallCabinet {tags+=" upper kitchen cabinets cupboard wall mounted overhead"}
             if kind == .monitor || kind == .wallTV {tags+=" television monitor"}
             return words.allSatisfy{tags.lowercased().contains($0)}
         }
@@ -466,6 +467,7 @@ struct StageTools:ViewModifier {
     }
     private func feedback(_ o:Item)->(String,Color)? {
         if let id=o.parent,let surface=scene.items.first(where:{$0.id==id}) {return ("On "+surface.title,mint)}
+        if o.kind == .wallCabinet {return ("Bottom "+feet(scene.elevation(o)),mint)}
         guard o.kind.floorPiece else {return nil}
         if !scene.insideRoom(o) {return ("Outside room",amber)}
         if let other=scene.obstruction(for:o) {return ("Overlaps "+other.title,amber)}

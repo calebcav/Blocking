@@ -90,7 +90,7 @@ extension Setup {
         } else if item.kind == .camera {body.yaw=0}
         return body
     }
-    private func coversFloor(_ body:Item)->Bool {
+    func coversFloor(_ body:Item)->Bool {
         let r=body.extent
         guard body.p.x>=r.x-1e-6,body.p.z>=r.z-1e-6,
               body.p.x<=width-r.x+1e-6,body.p.z<=depth-r.z+1e-6 else {return false}

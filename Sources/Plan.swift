@@ -12,7 +12,7 @@ extension Kind {
         case .key:return amber
         case .extra:return Color(hex:0xFFB58C)
         case .actor:return Color(white:0.97)
-        case .plant:return mint
+        case .plant,.wallCabinet:return mint
         case .wall:return .gray
         case .window:return .blue
         case .mirror:return Color(hex:0x98D5EA)
@@ -41,6 +41,16 @@ extension Item {
             front.addLine(to:CGPoint(x:w*0.12,y:d/2))
             front.closeSubpath()
             f.fill(front,with:.color(chosen ? butter:aqua))
+        }
+        if o.kind == .wallCabinet {
+            f.fill(Path(CGRect(x:-w/2,y:d*0.28,width:w,height:d*0.22)),with:.color(ink.opacity(0.6)))
+            for side in [-1.0,1.0] {
+                f.fill(Path(roundedRect:CGRect(x:w*0.08*side-w*0.025,y:d*0.32,width:w*0.05,height:d*0.14),cornerRadius:1),with:.color(butter))
+            }
+        } else if o.kind == .sink {
+            let basin=Path(roundedRect:box.insetBy(dx:w*0.16,dy:d*0.2),cornerRadius:min(w,d)*0.09)
+            f.fill(basin,with:.color(ink.opacity(0.5)))
+            f.stroke(basin,with:.color(.white.opacity(0.55)),lineWidth:1.5)
         }
         if o.kind.seat || o.kind == .bed {
             f.fill(Path(CGRect(x:-w/2,y:-d/2,width:w,height:d*0.18)),with:.color(.white.opacity(0.25)))

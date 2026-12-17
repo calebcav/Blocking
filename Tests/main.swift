@@ -2295,6 +2295,106 @@ do {
     print("\(checks) checks passed including blocked model previews in both editors")
 }
 
+// The sink's stored height includes the faucet. A continuous counter needs
+// both the same footprint depth and the same rendered work surface.
+do {
+    var kitchen=Setup()
+    kitchen.items=Array(kitchen.items.prefix(3))
+    let base=kitchen.placed(.counter,at:P(4.25,1),snap:true)
+    kitchen.items.append(base)
+    let sink=kitchen.placed(.sink,at:P(8.4,1.2),snap:true)
+    check(sink.p==P(8.5,base.p.z) && sink.d==base.d && sink.worktopHeight==base.h && sink.h>base.h,"sink matches front, back and top of counter")
+    kitchen.items.append(sink)
+    for rows in [kitchen.geometry(),kitchen.geometry(Orbit())] {
+        for index in [3,4] {
+            let unit=kitchen.items[index]
+            let slab=stride(from:0,to:rows.count,by:shapeStride).first {i in
+                Int(rows[i+13])==index && rows[i+3]==Float(unit.w) && rows[i+5]==Float(base.d)
+            }
+            check(slab != nil,"full-width kitchen worktop in both views")
+            if let i=slab {
+                check(abs(rows[i+1]+rows[i+4]/2-3)<0.0001 && rows[i+2]==Float(base.p.z),"worktop planes meet at three feet")
+            }
+        }
+    }
+    var old=sink
+    old.d=2.2;old.h=3.96;old.p.z+=0.1;old.finish = .birch
+    kitchen.items[4]=old
+    let aligned=kitchen.alignedWorktop(old,manual:true)!
+    check(aligned.id==old.id && aligned.finish == .birch && aligned.p==sink.p && aligned.d==2 && aligned.h==4,"align an existing sink without replacing it")
+    kitchen.move(old.id,to:P(8.5,1.2),snap:false)
+    check(kitchen.items[4].d==2.2 && kitchen.items[4].h==3.96,"free movement keeps a custom sink")
+    kitchen.move(old.id,to:P(8.5,1.2),snap:true)
+    check(kitchen.items[4]==aligned,"drag an older sink into alignment")
+    kitchen.move(old.id,to:P(8.26,0.01),snap:true)
+    check(kitchen.items[4]==aligned,"wall contact and the worktop snap agree while dragging")
+    var rotated=Setup()
+    rotated.items=Array(rotated.items.prefix(3))
+    var custom=Item(.counter,2,3.5,90)
+    custom.d=2.4;custom.h=3.25
+    rotated.items.append(custom)
+    let joined=rotated.placed(.sink,at:P(2.1,7.8),snap:true,brush:BuildBrush(turns:1))
+    check(abs(joined.p.x-2)<0.001 && joined.p.z==7.75 && joined.d==custom.d && joined.worktopHeight==custom.h,"rotated custom worktop matches across a joint")
+
+    let size=CGSize(width:960,height:700)
+    let plan=StageMap(size:size,s:kitchen,view:nil)
+    let upper=plan.placed(.wallCabinet,plan.project(P(2.76,0.45)),true,brush:BuildBrush(finish:.sage))!
+    check(upper.p==P(3,0.5) && upper.wallMounted && !upper.rotatable && upper.finish == .sage,"snap upper to left edge of counter")
+    check(upper.h==2.5 && upper.w==2.5 && upper.d==1 && kitchen.elevation(upper)==base.h+1.5,"upper cabinet dimensions and clearance")
+    let bare=pixels(kitchen)
+    kitchen.items.append(upper)
+    check(pixels(kitchen) != bare,"upper cabinet renders in camera monitor")
+    let view=RoomView(kitchen,Orbit(yaw:17,elevation:31),size)
+    let map=StageMap(size:size,s:kitchen,view:view)
+    let center=view.project(upper.p,5.75)
+    check(kitchen.pick(center,in:view)==upper.id,"pick upper cabinet in 3D")
+    check(!map.preview(.wallCabinet,center,true).allowed,"prevent stacking two cabinets in the same space")
+    let neighbor=map.placed(.wallCabinet,view.project(P(5.31,0.5),5.93),true)!
+    check(neighbor.p==P(5.5,0.5) && neighbor.sill==upper.sill,"3D drop aligns adjacent edges and height")
+    var raised=kitchen
+    raised.items[5].sill=4.75
+    let raisedMap=StageMap(size:size,s:raised,view:nil)
+    let beside=raisedMap.placed(.wallCabinet,raisedMap.project(P(5.5,0.5)),true)!
+    check(beside.sill==4.75,"adjacent upper height takes priority over the counter below")
+    let aboveSink=map.wallPanel(upper,at:view.project(P(8.5,0.5),6.25),snap:true)!
+    check(aboveSink.sill==5 && aboveSink.id==upper.id && aboveSink.p.x==8.5,"raise and slide cabinet above sink")
+    check(map.wallPanel(upper,at:view.project(P(8.5,0.5),3.5),snap:true)==nil,"reject mounting through sink")
+    let id=kitchen.duplicate(upper)
+    let copy=kitchen.items.last!
+    check(copy.id==id && copy.id != upper.id && copy.p==neighbor.p && copy.finish==upper.finish,"duplicate extends row and copies finish")
+    check(!kitchen.canDuplicate(upper),"no room at either end of selected cabinet")
+    var blocked=kitchen
+    blocked.items.append(Item(.window,8.5,0.12))
+    check(blocked.adjacentCabinet(copy,side:1)==nil,"window blocks extending cabinet row")
+    blocked.items[blocked.items.count-1]=Item(.fridge,8.5,1.4)
+    check(blocked.adjacentCabinet(copy,side:1)==nil,"tall appliance blocks extending cabinet row")
+    kitchen.move(copy.id,to:P(14.8,6),snap:false)
+    let moved=kitchen.items.last!
+    check(moved.p==P(14.5,6) && moved.yaw == -90 && moved.sill==copy.sill && Orbit().hides(moved,in:kitchen),"plan drag follows wall and cutaway")
+    let reopened=try Project.read(JSONEncoder().encode(Project(live:kitchen)))
+    check(kitchen.valid && reopened.live==kitchen,"kitchen project round trip")
+    var partition=Setup()
+    partition.items=Array(partition.items.prefix(3))
+    var wall=Item(.wall,7,6)
+    wall.h=6;partition.items.append(wall)
+    let cabinet=partition.placed(.wallCabinet,at:P(7,5.5),snap:true)
+    check(cabinet.wallID==wall.id && cabinet.sill==3.5 && abs(cabinet.yaw)==180,"upper cabinet clamps to divider height")
+    partition.items.append(cabinet)
+    var turned=partition
+    turned.items[3].yaw=90
+    turned.settle(from:partition)
+    check(turned.items.last!.wallID==wall.id && turned.items.last!.yaw == -90,"wall cabinet follows divider")
+    var angled=Setup()
+    angled.items=Array(angled.items.prefix(3))
+    angled.rooms=[Zone(name:"Kitchen",points:[P(0,0),P(15,3),P(15,12),P(0,12)])]
+    let diagonal=StageMap(size:size,s:angled,view:nil)
+    let first=diagonal.placed(.wallCabinet,diagonal.project(P(5,1.5)),true)!
+    angled.items.append(first)
+    let second=angled.adjacentCabinet(first,side:1)!
+    check(abs((second.p-first.p).length-first.w)<0.001 && second.yaw==first.yaw && abs(first.yaw)>10,"cabinet row follows an angled wall")
+    print("\(checks) checks passed including sink alignment and wall cabinets")
+}
+
 do {
     var scene=Setup()
     let first=scene.actor.id

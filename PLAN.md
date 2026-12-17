@@ -94,6 +94,7 @@ Open **File → Open Example → Studio Loft** and [try the new Build shelf](REA
 - [x] Preview colors and rotation, repeat placement and show alignment, support and overlap cues in both editors.
 - [x] Preview shelf drags directly in the set and keep moving models clear of walls, including rotated and stacked pieces.
 - [x] Snap furniture to walls and extend sectional sofas with matching heights and fabrics. Keep dimensions editable in feet and inches.
+- [x] Align sinks with adjacent counters and extend rows of height-adjustable wall cabinets in both views.
 - [x] Add custom sRGB colors, three patterns and four room looks. Reuse the existing surface reflection controls.
 - [x] Add door styles, open passages, window grids and a slatted room divider.
 - [x] Seat the tracked person from a furniture selection, carry seated people with seats and add gestures, glasses and hairstyles.

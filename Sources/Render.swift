@@ -37,7 +37,7 @@ extension Setup {
                 case .actor,.extra:finish=nil
                 case .flag:finish=o.modifier==nil ? o.finish:nil
                 case .reflector,.diffusion:finish=color==0xEBE8DE ? o.finish:nil
-                case .lamp,.books,.mug,.vase,.monitor,.wallTV,.laptop,.fridge,.oven,.microwave,.counter,.door:
+                case .lamp,.books,.mug,.vase,.monitor,.wallTV,.laptop,.fridge,.oven,.microwave,.door:
                     finish=[0x583831,dark,0x263546,0x41728E,0xB48849,0x95663E,0xE7DDCD,0xEEBE71,0xF5E9CD].contains(color) ? nil:o.finish
                 case .plant:finish=color==0xA65E41 ? o.finish:nil
                 case .art,.window:finish=color==wood ? o.finish:nil
@@ -351,7 +351,7 @@ extension Setup {
                 cameraPart(0,0,0.628,0.329,0.329,0.028,0x121D2C,3)
                 cameraPart(0,0,0.646,0.24,0.24,0.016,0x32616C,3)
             case .lounge,.section,.corner,.chaise,.pouf,.stool,.coffee,.dining,.console,.bookcase,
-                 .recordPlayer,.speaker,.succulent,.floorLamp,.island,.sink,.screen:
+                 .recordPlayer,.speaker,.succulent,.floorLamp,.island,.sink,.counter,.wallCabinet,.screen:
                 item.kind.furnish {x,y,z,sx,sy,sz,rgb,form,pitch,tint in
                     let localX=item.rightArm==true ? -x:x
                     add(item.p+P(localX*w,z*d).rotate(a),y*h,sx*w,sy*h,sz*d,a,rgb,false,0,false,pitch,form,accent:!tint)
@@ -364,17 +364,10 @@ extension Setup {
                 piece(0,0.85,0,1,0.12,1,oak,edge:0.072)
                 piece(0,0.951,0,0.99,0.098,0.99,bench ? 0x779088:oak,edge:0.073)
                 if !bench {piece(0,0.279,0,0.858,0.058,0.804,wood,edge:0.034)}
-            case .counter,.fridge,.oven,.microwave:
+            case .fridge,.oven,.microwave:
                 let metal=0xB4C3C9,glass=0x263546
-                let cabinet=item.kind == .counter
-                piece(0,0.47,-0.04,0.98,0.94,0.91,cabinet ? 0x66807B:metal,edge:0.064)
-                if cabinet {
-                    piece(0,0.956,0,1,0.088,1,0xE7DDCD,edge:0.04)
-                    for j in -1...1 {
-                        piece(Double(j)*0.316,0.486,0.429,0.309,0.803,0.064,0x527169,edge:0.022)
-                        piece(Double(j)*0.316,0.789,0.477,0.139,0.021,0.036,0xEEBE71,edge:0.013)
-                    }
-                } else if item.kind == .fridge {
+                piece(0,0.47,-0.04,0.98,0.94,0.91,metal,edge:0.064)
+                if item.kind == .fridge {
                     piece(0,0.961,-0.04,0.98,0.078,0.91,metal,edge:0.074)
                     for (y,dy) in [(0.17,0.311),(0.663,0.653)] {
                         piece(0,y,0.43,0.976,dy,0.096,0xE4E8DE,edge:0.065)

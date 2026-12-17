@@ -228,16 +228,19 @@ struct Inspector:View {
             }
         }
         if onWall {
-            let limit=max(0,(s.panelFace(for:panel)?.height ?? s.ceiling)-panel.h)
-            if limit>0 {
-                slider("Bottom from floor",Binding(get:{s.elevation(panel)},set:{height in
-                    if let i=s.items.firstIndex(where:{$0.id==panel.id}) {s.items[i].sill=height}
-                }),0...limit)
-            }
-            Text("Drag along a wall or up and down in 3D.").font(.caption).foregroundStyle(soft)
+            mountingHeight(panel)
         } else if next==nil {
             Text("Choose a larger wall or reduce the size.").font(.caption).foregroundStyle(amber)
         }
+    }
+    @ViewBuilder private func mountingHeight(_ panel:Item)->some View {
+        let limit=max(0,(s.panelFace(for:panel)?.height ?? s.ceiling)-panel.h)
+        if limit>0 {
+            slider("Bottom from floor",Binding(get:{s.elevation(panel)},set:{height in
+                if let i=s.items.firstIndex(where:{$0.id==panel.id}) {s.items[i].sill=height}
+            }),0...limit)
+        }
+        Text("Drag along a wall or up and down in 3D.").font(.caption).foregroundStyle(soft)
     }
     @ViewBuilder func practicalControls(_ o:Item)->some View {
         let light=Binding<PracticalLight>(get:{
@@ -300,6 +303,20 @@ struct Inspector:View {
             }
         }
         if o.kind.module {moduleControls(o)}
+        if o.kind == .wallCabinet {
+            mountingHeight(o)
+            LabelCap("Extend row")
+            extendButtons(o)
+            if !s.cabinetFits(o) {
+                Text("Check the cabinet size and clearance.").font(.caption).foregroundStyle(amber)
+            }
+        }
+        if o.kind == .sink,let aligned=s.alignedWorktop(o,manual:true) {
+            Button {b.wrappedValue=aligned}label:{
+                Label("Align to counter",systemImage:"align.vertical.top")
+            }.buttonStyle(StudioButton(bold:true)).disabled(aligned==o)
+            .help("Match the nearest counter’s depth, worktop height and direction")
+        }
         if o.kind.seat || o.kind == .bed {
             Button {
                 var next=s
@@ -316,7 +333,7 @@ struct Inspector:View {
         }
         if o.kind.luminous {practicalControls(o)}
         if !o.kind.rig && !o.kind.person && o.kind != .flag {
-            Palette(title:o.hangs || o.kind == .mirror ? "Frame":o.kind == .plant ? "Pot":"Finish",finish:b.finish)
+            Palette(title:(o.hangs && o.kind != .wallCabinet) || o.kind == .mirror ? "Frame":o.kind == .plant ? "Pot":"Finish",finish:b.finish)
             material(b.texture)
             if o.kind.module && s.sectionRun(o).count>1 {
                 Button("Match fabric across sofa"){s.matchFabric(o)}.buttonStyle(StudioButton(bold:true))
@@ -419,7 +436,11 @@ struct Inspector:View {
             let stand=o.kind == .mirror && !o.wallMounted
             let maxDepth=stand ? 2/Item.mirrorThickness:(o.wallMounted ? 2.0:100.0)
             field(stand ? "Stand depth":"Depth",b.d,(stand ? 0.125:0.02)...maxDepth)
-            field("Height",b.h,0.02...max(0.02,face?.height ?? (o.hangs ? s.ceiling:25)))
+            if o.kind == .sink {
+                field("Worktop height",b.worktopHeight,0.02...25*o.kind.worktopFraction)
+            } else {
+                field("Height",b.h,0.02...max(0.02,face?.height ?? (o.hangs ? s.ceiling:25)))
+            }
             if o.rotatable {
                 slider("Rotation",b.yaw,-180...180,1,"°")
                 Button("Rotate 90°"){s.quarterTurn(i)}
@@ -454,16 +475,19 @@ struct Inspector:View {
                 }.buttonStyle(.plain)
             }
         }
+        extendButtons(base)
+    }
+    private func extendButtons(_ base:Item)->some View {
         HStack {
             ForEach([-1.0,1.0],id:\.self){side in
-                let next=s.extensionPiece(for:base,kind:sectionType,side:side)
+                let next=base.kind == .wallCabinet ? s.adjacentCabinet(base,side:side):s.extensionPiece(for:base,kind:sectionType,side:side)
                 Button {
                     if let next {s.items.append(next);selection=next.id}
                 }label:{
                     Label(side<0 ? "Add left":"Add right",systemImage:side<0 ? "arrow.left":"arrow.right")
                         .frame(maxWidth:.infinity)
                 }.buttonStyle(StudioButton(bold:true)).disabled(next==nil)
-                .help(next==nil ? "No room for this piece":"Join a matching section")
+                .help(next==nil ? "No room for this piece":base.kind == .wallCabinet ? "Add a matching cabinet":"Join a matching section")
             }
         }
     }

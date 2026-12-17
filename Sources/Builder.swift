@@ -456,9 +456,15 @@ extension Setup {
         rotate(i,start+90,snap:false)
     }
     func canDuplicate(_ o:Item)->Bool {
-        !o.kind.fixed && items.count<180 && items.reduce(o.mesh?.count ?? 0,{$0+($1.mesh?.count ?? 0)})<=60000
+        if o.kind == .wallCabinet {return adjacentCabinet(o) != nil}
+        return !o.kind.fixed && items.count<180 && items.reduce(o.mesh?.count ?? 0,{$0+($1.mesh?.count ?? 0)})<=60000
     }
     mutating func duplicate(_ o:Item)->UUID? {
+        if o.kind == .wallCabinet {
+            guard let next=adjacentCabinet(o) else {return nil}
+            items.append(next)
+            return next.id
+        }
         guard canDuplicate(o) else {return nil}
         if o.kind == .key {return addKey(copying:o)}
         var copy=o
@@ -473,7 +479,7 @@ extension Setup {
     }
 }
 
-// Each face points into the room it serves. A divider can hold a TV or mirror on either side.
+// Each face points into the room it serves. Mounts can go on either side of a divider.
 struct PanelFace {
     var edge:Edge
     var height:Double
@@ -522,6 +528,66 @@ extension Setup {
             if distance<best {best=distance;closest=face}
         }
         return closest
+    }
+    // A wall cabinet can share a footprint with a base cabinet. Test the
+    // actual vertical intervals so an opening or a tall appliance still blocks it.
+    func cabinetFits(_ panel:Item)->Bool {
+        let bottom=elevation(panel),top=bottom+panel.h
+        var footprint=panel
+        // Allow for the stored wall angle rounding to a hundredth of a degree.
+        let tolerance=hypot(panel.w,panel.d)*0.005*rad
+        footprint.w=max(0,footprint.w-tolerance)
+        footprint.d=max(0,footprint.d-tolerance)
+        guard coversFloor(footprint) else {return false}
+        for other in items where other.id != panel.id && other.id != panel.wallID {
+            guard other.hangs || other.kind.floorPiece || other.kind.small || other.kind == .wall else {continue}
+            guard panel.overlaps(other) else {continue}
+            let y=(other.kind == .window || other.kind == .art) ? windowY(other)-other.h/2:elevation(other)
+            if y<top-0.005 && y+other.h>bottom+0.005 {return false}
+        }
+        return true
+    }
+    func mountedPanel(_ source:Item,on face:PanelFace,snap:Bool)->Item? {
+        let panel=face.mounted(source)
+        guard panel.kind == .wallCabinet else {return panel}
+        if snap {
+            let edge=face.edge
+            var best:Item?,distance=0.42
+            // Prefer the cabinet beside us over a competing countertop edge.
+            let neighbors=items.filter{$0.kind == .wallCabinet && $0.id != panel.id}
+            for other in neighbors+items.filter({$0.kind.counterUnit}) {
+                let upper=other.kind == .wallCabinet
+                guard cos(other.yaw*rad-edge.angle)>0.99999,
+                      abs((other.p-edge.a).dot(edge.normal)-other.d/2)<0.18 else {continue}
+                let bottom=upper ? elevation(other):other.worktopHeight+1.5
+                for side in [-1.0,1.0] {
+                    // Join upper doors side to side or line up with an outer
+                    // edge of the countertop directly below.
+                    let span=upper ? other.w+panel.w:other.w-panel.w
+                    let shift=(other.p-panel.p).dot(edge.axis)+side*span/2
+                    guard abs(shift)<distance else {continue}
+                    var next=panel
+                    next.p=panel.p+edge.axis*shift
+                    if abs(elevation(panel)-bottom)<0.42 {next.sill=bottom}
+                    let mounted=face.mounted(next)
+                    guard (mounted.p-next.p).length<0.001,cabinetFits(mounted) else {continue}
+                    best=mounted;distance=abs(shift)
+                }
+            }
+            if let best {return best}
+        }
+        return cabinetFits(panel) ? panel:nil
+    }
+    func adjacentCabinet(_ base:Item,side:Double?=nil)->Item? {
+        guard base.kind == .wallCabinet,items.count<180,let face=panelFace(for:base) else {return nil}
+        for direction in side.map({[$0]}) ?? [1.0,-1.0] {
+            var copy=base
+            copy.id=UUID()
+            copy.p=base.p+face.edge.axis*(direction*base.w)
+            let next=face.mounted(copy)
+            if (next.p-copy.p).length<0.001 && cabinetFits(next) {return next}
+        }
+        return nil
     }
     // The depth of a freestanding mirror includes the feet. Keep the
     // frame size and finish unchanged when lifting it onto the nearest wall.

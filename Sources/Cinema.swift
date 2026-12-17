@@ -42,8 +42,8 @@ extension Item {
     var automaticResponse:SurfaceResponse {
         let base:SurfaceResponse
         switch kind {
-        case .monitor,.wallTV,.laptop,.window,.mug,.vase,.counter:base = .gloss
-        case .coffee,.dining,.console,.island,.sink,.bookcase,.fridge,.microwave,.oven,.table,.desk,.bench,.shelf,.door,.camera,.key:base = .satin
+        case .monitor,.wallTV,.laptop,.window,.mug,.vase,.counter,.sink:base = .gloss
+        case .coffee,.dining,.console,.island,.wallCabinet,.bookcase,.fridge,.microwave,.oven,.table,.desk,.bench,.shelf,.door,.camera,.key:base = .satin
         default:base=finish?.wood==true ? .satin:.matte
         }
         return .automatic(texture,base)

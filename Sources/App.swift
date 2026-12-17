@@ -55,7 +55,7 @@ struct Workspace:View {
         pending=previous==kind ? nil:kind
         if previous?.module != true || !kind.module {brush=BuildBrush()}
         search=0
-        if [.window,.art,.door,.wallTV].contains(kind) {orbit.walls=true}
+        if kind.requiresWallMount || [.window,.art,.door].contains(kind) {orbit.walls=true}
     }
     @LocalState private var history=History()
     private enum Page {case editor,shootPlan,onSet}
@@ -643,7 +643,7 @@ struct Workspace:View {
         }.frame(width:308)
     }
     var hint:String {
-        if pending == .wallTV {return "Choose a wall  ·  Drag up or down in 3D to set height"}
+        if pending?.requiresWallMount==true {return "Choose a wall  ·  Drag up or down in 3D to set height"}
         if let pending {return "Place "+pending.rawValue+"  ·  Click to set down  ·  Esc to cancel"}
         if search>0 {
             let count=s.candidates(span:search).count
@@ -773,6 +773,9 @@ struct Workspace:View {
             if let blocked {BlockedDropView(drop:blocked).allowsHitTesting(false)}
         }
         .environmentObject(shelfDrag)
+        .onReceive(shelfDrag.$sample.map { $0?.kind }.removeDuplicates()) { kind in
+            if kind?.requiresWallMount==true {orbit.walls=true}
+        }
         .onExitCommand{shelfDrag.cancel(untilRelease:true);pending=nil;search=0}
         .onReceive(NotificationCenter.default.publisher(for:NSApplication.didResignActiveNotification)){_ in shelfDrag.cancel()}
     }
