@@ -240,6 +240,7 @@ struct Item: Codable, Identifiable, Equatable, Sendable {
     // Missing means legacy decorative glow. Preserve those frames until explicitly enabled.
     var practical:PracticalLight?
     var slot:Int?,inactive:CameraProfile?,framing:Framing?,motion:CameraMove?
+    var actorPath:[ActorMark]?
     var response:SurfaceResponse?
     var keyLight:KeyLight?
     var fixture:KeyLight {
@@ -318,7 +319,7 @@ struct Setup: Codable, Equatable, Sendable {
         return atan2(eyes-(pose.horizontal ? 0.0:0.43)-gear.h,max(0.01,(headPoint-gear.p).length))+(gear.inactive?.tilt ?? tilt)*rad
     }
     var aim:Double {heading(cam)}
-    var fov:Double { 2*atan(35.9*sensor/200/focal*framing.ratio.widthFraction) }
+    var fov:Double { 2*atan(35.9*sensor/200/focal*framing.horizontalScale) }
     var distance:Double { (headPoint-cam.p).length }
     var span: Double { 2*distance*tan(fov/2) }
     func lightDistance(_ key:Item)->Double { hypot((headPoint-key.p).length,eyes-key.h) }
@@ -914,10 +915,13 @@ extension Setup {
         var copy=self
         copy.exposure=nil
         copy.grids=false
-        for i in copy.items.indices where copy.items[i].kind == .camera {
+        for i in copy.items.indices {
+            copy.items[i].actorPath=nil
+            guard copy.items[i].kind == .camera else {continue}
             copy.items[i].motion=nil
             if i==0 {
                 var frame=Framing(ratio:framing.ratio)
+                frame.squeeze=framing.squeeze
                 frame.cinematic=framing.cinematic
                 copy.framing=frame
             }

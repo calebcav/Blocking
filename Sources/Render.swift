@@ -708,7 +708,7 @@ extension Setup {
         return SensorFrame(width:w,height:h,scale:scale,rgb:rgb)
     }
     func render(width w:Int,samples:Int,stop:StillStop?=nil)->CGImage {
-        capture(width:w,samples:samples,stop:stop).develop(cameraGain,stop:stop)
+        capture(width:w,samples:samples,stop:stop).develop(cameraGain,cube:framing.cube,stop:stop)
     }
     func makeImage(_ bytes:[UInt8],_ w:Int,_ h:Int)->CGImage {
         frameImage(bytes,w,h)
@@ -756,9 +756,10 @@ struct SensorFrame:Sendable {
     let id=UUID()
     let width:Int,height:Int,scale:Int
     fileprivate let rgb:[Float]
-    func develop(_ gain:SIMD3<Float>,stop:StillStop?=nil)->CGImage {
+    func develop(_ gain:SIMD3<Float>,cube:ColorCube?=nil,stop:StillStop?=nil)->CGImage {
         var bytes=[UInt8](repeating:0,count:width*height*4)
         blockingDevelop(rgb,Int32(width),Int32(height),Int32(scale),gain.x,gain.y,gain.z,&bytes,stop?.handle)
+        cube?.apply(to:&bytes,stop:stop)
         return frameImage(bytes,width,height)
     }
 }

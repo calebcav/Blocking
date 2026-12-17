@@ -130,6 +130,14 @@ private final class PlanPDF {
                 line(s.frame(at:Double(i)/20).cam.p,s.frame(at:Double(i+1)/20).cam.p,teal)
             }
         }
+        for item in s.items where item.marks.count>1 {
+            for (a,b) in zip(item.marks,item.marks.dropFirst()) {line(a.p,b.p,ink)}
+            for mark in item.marks {
+                let p=point(mark.p)
+                ctx.setFillColor(ink)
+                ctx.fillEllipse(in:CGRect(x:p.x-3,y:p.y-3,width:6,height:6))
+            }
+        }
         for o in s.cameras {marker(o.p,o.cameraLetter,teal)}
         for (i,o) in s.keys.enumerated(){marker(o.p,"\(i+1)",gold)}
         marker(s.headPoint,"S",ink)
@@ -147,7 +155,7 @@ private final class PlanPDF {
         let exposure=settings.manual ? "ISO \(settings.iso)   1/\(settings.shutter) s":"Fixed exposure"
         text("\(LensSettings.label(s.optics.aperture))    \(exposure)    \(settings.kelvin) K",310,144,10,268)
         text("Focus   "+(s.focusPlane.map{feet($0.distance)} ?? "All sharp"),310,164,10,268)
-        text(String(format:"%.1f s    %@",shot.seconds,shot.moving ? "Camera move  ·  first frame":"Static frame"),310,184,10,268)
+        text(String(format:"%.1f s    %@",shot.seconds,shot.moving ? "Move  ·  first frame":"Static frame"),310,184,10,268)
         let sun=s.environment.sun
         if sun.enabled {
             let formatter=DateFormatter()
@@ -185,6 +193,10 @@ private final class PlanPDF {
         for o in s.items where o.kind == .window || o.kind.luminous || o.kind.lightControl {
             let value=o.kind == .window ? "Daylight \(Int(o.daylightLevel))%":o.practical.map{"\(Int($0.level*100))%   \($0.tone.rawValue)"} ?? ""
             row("\(s.name(o))    X \(feet(o.p.x))    Y \(feet(o.p.z))    \(value)",muted)
+        }
+        if shot.moving {
+            row("TIMED MARKS",teal,true)
+            for cue in shot.timedCues {row(cue.title+"    "+cue.value,ink)}
         }
         let missing=kit.missing(for:shot)
         for i in stride(from:0,to:missing.count,by:4) {

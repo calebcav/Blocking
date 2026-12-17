@@ -274,6 +274,14 @@ struct RoomOutline:Equatable {
         }
         if next==original {return original}
         next.fit()
+        for i in next.items.indices where next.items[i].actorPath != nil {
+            var marks=next.items[i].marks
+            for k in marks.indices {
+                let p=marks[k].p+offset
+                marks[k].p=P(bound(p.x,0,width),bound(p.z,0,depth))
+            }
+            next.items[i].marks=marks
+        }
         for i in next.items.indices where next.items[i].hangs {
             let item=next.mounted(next.items[i])
             next.items[i]=item

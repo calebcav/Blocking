@@ -190,6 +190,7 @@ extension Setup {
     func placementValid()->Bool {
         guard items.reduce(0,{$0+($1.mesh?.count ?? 0)})<=60000 else {return false}
         for o in items {
+            if let path=o.actorPath, !o.kind.person || !path.validTrack {return false}
             if o.kind == .custom && o.mesh?.valid != true {return false}
             if let id=o.parent {
                 guard let b=items.first(where:{$0.id==id}),canCarry(b,o) else {return false}
@@ -462,6 +463,7 @@ extension Setup {
         if o.kind == .key {return addKey(copying:o)}
         var copy=o
         copy.id=UUID()
+        copy.actorPath=nil
         let delta=o.hangs ? P(o.w+0.25,0).rotate(o.yaw*rad):P(0.5,0.5)
         copy.p=copy.p+delta
         if o.hangs {copy=mounted(copy)}

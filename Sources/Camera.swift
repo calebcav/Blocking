@@ -2,6 +2,7 @@ import Foundation
 
 enum FrameRatio:String,CaseIterable,Codable,Sendable {
     case video="16:9",scope="2.39:1",flat="1.85:1",classic="4:3",square="1:1",portrait="4:5",vertical="9:16"
+    case gate133="2.36:1",gate150="2.67:1",gate200="3.56:1"
     var value:Double {
         switch self {
         case .video:return 16.0/9
@@ -11,6 +12,9 @@ enum FrameRatio:String,CaseIterable,Codable,Sendable {
         case .square:return 1
         case .portrait:return 0.8
         case .vertical:return 9.0/16
+        case .gate133:return FrameRatio.video.value*1.33
+        case .gate150:return FrameRatio.video.value*1.5
+        case .gate200:return FrameRatio.video.value*2
         }
     }
     var widthFraction:Double {min(1,value/FrameRatio.video.value)}
@@ -31,10 +35,32 @@ enum FrameRatio:String,CaseIterable,Codable,Sendable {
     }
 }
 
+enum Anamorphic:Double,CaseIterable,Codable,Sendable {
+    case x133=1.33,x150=1.5,x200=2
+    var label:String {String(format:"%g×",rawValue)}
+    var native:FrameRatio {
+        switch self {case .x133:return .gate133;case .x150:return .gate150;case .x200:return .gate200}
+    }
+}
+
 struct Framing:Codable,Equatable,Sendable {
     var ratio=FrameRatio.video
     var center=false,safe=false
     var matte=false
+    var squeeze:Anamorphic?
+    var cube:ColorCube?
+    // Desqueeze the full 16:9 gate first, then center-crop to delivery.
+    var horizontalScale:Double {min(squeeze?.rawValue ?? 1,ratio.value/FrameRatio.video.value)}
+    var ratios:[FrameRatio] {
+        var choices:[FrameRatio]=[.video,.scope,.flat,.classic,.square,.portrait,.vertical]
+        if let squeeze {choices.append(squeeze.native)}
+        return choices
+    }
+    mutating func selectSqueeze(_ lens:Anamorphic?) {
+        if ratio == .video || ratio==squeeze?.native {ratio=lens?.native ?? .video}
+        squeeze=lens
+    }
+    var lensLabel:String {ratio.rawValue+(squeeze.map{"  ·  "+$0.label} ?? "")}
     private(set) var cinema:Bool?
     private(set) var resolution:OutputSize?
     var cinematic:Bool {
@@ -98,7 +124,7 @@ extension Setup {
             let slot=o.slot ?? 0
             guard (0..<180).contains(slot),slots.insert(slot).inserted,
                   i==0 ? o.inactive==nil:o.inactive?.valid==true,
-                  o.motion?.valid != false else {return false}
+                  o.framing?.cube?.valid != false,o.motion?.valid != false else {return false}
         }
         return cameraProfile.valid
     }
@@ -160,7 +186,7 @@ extension Setup {
 enum MoveStyle:String,Codable,CaseIterable,Sendable {
     case smooth="Smooth",handheld="Handheld"
 }
-struct CameraKey:Codable,Equatable,Sendable {
+struct CameraKey:TimedMark,Codable,Equatable,Sendable {
     var time:Double // Normalized, so changing duration retimes the entire move.
     var p:P,height:Double,yaw:Double,pitch:Double,focal:Double
     var following:Bool,pan:Double,tilt:Double
@@ -183,16 +209,13 @@ struct CameraMove:Codable,Equatable,Sendable {
     var seconds=5.0
     var style=MoveStyle.smooth
     var keys=[CameraKey]()
+    var pull:[FocusMark]?
     var valid:Bool {
-        (1...30).contains(seconds) && keys.allSatisfy(\.valid) &&
-        zip(keys,keys.dropFirst()).allSatisfy{$0.time<$1.time}
+        (1...30).contains(seconds) && keys.validTrack && focusMarks.validTrack
     }
-    func index(at time:Double)->Int? {keys.firstIndex{abs($0.time-time)<0.0001}}
+    func index(at time:Double)->Int? {keys.markIndex(at:time)}
     mutating func mark(_ scene:Setup,at time:Double) {
-        guard (0...1).contains(time) else {return}
-        let key=CameraKey(scene,time:time)
-        if let i=index(at:time) {keys[i]=key}
-        else {keys.append(key);keys.sort{$0.time<$1.time}}
+        keys.record(CameraKey(scene,time:time))
     }
     mutating func remove(at time:Double){
         if let i=index(at:time){keys.remove(at:i)}
@@ -208,44 +231,40 @@ extension Setup {
     // Preview from immutable keyframes. A playback tick never edits the live set.
     func frame(at time:Double)->Setup {
         let move=cameraMove
-        guard let first=move.keys.first,let last=move.keys.last else {return self}
-        let t=bound(time,first.time,last.time)
-        let a=move.keys.last(where:{$0.time<=t}) ?? first
-        let b=move.keys.first(where:{$0.time>=t}) ?? last
-        let u=b.time==a.time ? 0:(t-a.time)/(b.time-a.time)
-        let k=u*u*(3-2*u)
-        func lerp(_ x:Double,_ y:Double)->Double {x+(y-x)*k}
-        func turn(_ x:Double,_ y:Double)->Double {
-            let delta=(y-x)*rad
-            let v=x*rad+atan2(sin(delta),cos(delta))*k
-            return atan2(sin(v),cos(v))/rad
-        }
         var s=self
-        let elapsed=t*move.seconds
+        let camera=move.keys.segment(at:time)
+        if let camera {s.sampleCamera(camera)}
+        s.sampleActors(at:time)
+        // Resolve tracking and focus only after both ends of the sight line move.
+        if let pull=move.focusMarks.segment(at:time) {
+            s.sampleFocus(from:pull.a.distance,to:pull.b.distance,fraction:pull.eased)
+        } else if let camera {
+            s.sampleFocus(from:camera.a.focus,to:camera.b.focus,fraction:camera.eased)
+        }
+        return s
+    }
+    private mutating func sampleCamera(_ segment:MoveSegment<CameraKey>) {
+        let move=cameraMove
+        let a=segment.a,b=segment.b,u=segment.u
+        let lerp=segment.lerp,turn=segment.turn
+        let elapsed=segment.time*move.seconds
         let shake=move.style == .handheld ? sin(.pi*u):0
         func drift(_ f:Double)->Double {
             shake*(sin(elapsed*f)+0.3*sin(elapsed*f*2.53+1.2))
         }
         let x=lerp(a.p.x,b.p.x)+0.023*drift(4.3)
-        s.items[0].p=P(bound(x,0,width),bound(lerp(a.p.z,b.p.z)+0.019*drift(3.2),0,depth))
-        s.items[0].h=bound(lerp(a.height,b.height)+0.017*drift(5.4),0.02,120)
-        s.focal=lerp(a.focal,b.focal)
-        s.pan=a.pan==b.pan ? a.pan:turn(a.pan,b.pan)
-        s.tilt=lerp(a.tilt,b.tilt)
+        items[0].p=P(bound(x,0,width),bound(lerp(a.p.z,b.p.z)+0.019*drift(3.2),0,depth))
+        items[0].h=bound(lerp(a.height,b.height)+0.017*drift(5.4),0.02,120)
+        focal=lerp(a.focal,b.focal)
+        pan=a.pan==b.pan ? a.pan:turn(a.pan,b.pan)
+        tilt=lerp(a.tilt,b.tilt)
         if a.following && b.following {
-            s.items[0].yaw=0;s.items[0].manualTilt=nil
-            s.pan=bound(s.pan+0.41*drift(3.68),-180,180)
-            s.tilt=bound(s.tilt+0.31*drift(4.75),-90,90)
+            items[0].yaw=0;items[0].manualTilt=nil
+            pan=bound(pan+0.41*drift(3.68),-180,180)
+            tilt=bound(tilt+0.31*drift(4.75),-90,90)
         } else {
-            s.items[0].turn(turn(a.yaw,b.yaw)+0.41*drift(3.68),snap:false)
-            s.items[0].manualTilt=bound(lerp(a.pitch,b.pitch)+0.31*drift(4.75),-90,90)
+            items[0].turn(turn(a.yaw,b.yaw)+0.41*drift(3.68),snap:false)
+            items[0].manualTilt=bound(lerp(a.pitch,b.pitch)+0.31*drift(4.75),-90,90)
         }
-        if optics.mode != .sharp {
-            if a.focus != nil || b.focus != nil {
-                let eye=bound(s.eyeFocus,1,160)
-                s.setFocusDistance(bound(1/lerp(1/(a.focus ?? eye),1/(b.focus ?? eye)),1,160))
-            } else {s.changeFocus(.subject)}
-        }
-        return s
     }
 }

@@ -49,6 +49,7 @@ struct BlockingCommands:Commands {
                 item("Focus Study",.example("Focus"))
                 item("Exposure Study",.example("Exposure"))
                 item("Camera Moves",.example("Camera-moves"))
+                item("Cinematography",.example("Cinematography"))
                 item("Light Lab",.example("Lighting-lab"))
                 item("Cinematic Rendering",.example("Cinematic"))
                 item("Shoot Plan",.example("Shoot-plan"))

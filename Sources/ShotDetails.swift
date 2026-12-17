@@ -147,7 +147,7 @@ struct ShotDetails:View {
                 Stepper("Seconds",value:Binding(get:{shot.seconds},set:{shot.duration=$0}),in:0.5...120,step:0.5).labelsHidden()
             }
             if shot.moving {
-                Text("\(shot.setup.cameraMove.keys.count) keyframes  ·  Retimed for playback")
+                Text("\(shot.setup.motionCount) marks  ·  Retimed for playback")
                     .font(.caption).foregroundStyle(soft)
             }
             HStack {

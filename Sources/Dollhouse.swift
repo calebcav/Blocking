@@ -69,7 +69,9 @@ struct Dollhouse:View {
         var copy=scene
         copy.lens=nil
         copy.exposure=nil
-        for i in copy.items.indices where copy.items[i].kind == .camera {
+        for i in copy.items.indices {
+            copy.items[i].actorPath=nil
+            guard copy.items[i].kind == .camera else {continue}
             copy.items[i].motion=nil;copy.items[i].framing=nil
         }
         return copy

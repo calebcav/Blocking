@@ -137,7 +137,12 @@ struct Workspace:View {
         Binding(get:{project.live},set:{value in
             var next=value
             if next.cam.id != project.live.cam.id {transport.live(reset:true)}
-            else if transport.preview && next != project.live {transport.live()}
+            else if transport.preview {
+                // Audition a crop or LUT against the same paused frame.
+                var reframed=project.live
+                reframed.framing=next.framing
+                if next != reframed {transport.live()}
+            }
             next.settle(from:project.live)
             project.live=next
         })
@@ -308,7 +313,7 @@ struct Workspace:View {
             planGroup = .planned;planTab = .board
             navigate(.shootPlan)
         }
-        if file=="Camera-moves" {
+        if file=="Camera-moves" || file=="Cinematography" {
             showMoves=true;showShots=false;expanded=false
             orbit=Orbit(yaw:24,elevation:38,zoom:1.03)
         }
@@ -657,11 +662,9 @@ struct Workspace:View {
         return is3D ? "Drag to move  ·  Twist to orbit  ·  Scroll to pan  ·  Pinch to zoom":"One-foot grid  ·  Drag objects to move"
     }
     var moveHint:String {
-        switch s.cameraMove.keys.count {
-        case 0:return "Position the camera, then add the first keyframe."
-        case 1:return "Move the tripod or change the lens, then add another keyframe."
-        default:return "Drag to preview  ·  Edit frame to adjust the tripod  ·  Live to return"
-        }
+        if s.optics.mode == .sharp {return "Choose Subject or Manual in the monitor to record focus marks."}
+        if !s.hasMotion {return "Choose a track and record two marks, or start with a preset."}
+        return "Drag to preview   ·   Edit frame to adjust a mark   ·   Live to return"
     }
     private var catalogBar:some View {
         HStack(spacing:5){
@@ -698,9 +701,15 @@ struct Workspace:View {
             HStack(spacing:5){
                 Button{showShots=false;showMoves=false;transport.live()}label:{Label("Build",systemImage:"sofa.fill")}.buttonStyle(StudioButton(active:!showShots && !showMoves))
                 Button{showShots=true;showMoves=false;transport.live();pending=nil}label:{Label("Shots  \(project.shots.count)",systemImage:"film")}.buttonStyle(StudioButton(active:showShots))
-                Button{showMoves=true;showShots=false;pending=nil;expanded=false;search=0;selected=s.cam.id}label:{
+                Button{showMoves=true;showShots=false;pending=nil;expanded=false;search=0
+                    if !s.actorIDs.contains(where:{$0==selected}) {selected=s.cam.id}
+                }label:{
                     Label("Moves",systemImage:"point.topleft.down.to.point.bottomright.curvepath")
                 }.buttonStyle(StudioButton(active:showMoves))
+                if showMoves {
+                    Divider().frame(height:17).padding(.horizontal,6)
+                    MovePresets(scene:stage,shots:project.shots,transport:transport)
+                }
                 if showShots,let shot=working,shot.setup != s {
                     Button("Update shot"){
                         if let i=project.shots.firstIndex(where:{$0.id==shot.id}) {project.shots[i].setup=s}
@@ -714,7 +723,7 @@ struct Workspace:View {
                     Text(showMoves ? moveHint:hint).lineLimit(1).truncationMode(.tail).layoutPriority(-1).foregroundStyle(soft).font(.caption)
                 }
             }
-            if showMoves {MoveTimeline(scene:stage,transport:transport)}
+            if showMoves {MoveTimeline(scene:stage,selection:selection,transport:transport)}
             else if showShots {shots.frame(height:86)}
             else {
                 BuildCatalog(kinds:catalogItems,pending:pending,favorites:favorites,star:toggleFavorite,choose:chooseProp,

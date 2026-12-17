@@ -192,6 +192,10 @@ private struct TakeStation:View {
                         }
                     } else {
                         ForEach(setup.setCues){cue in cueRow(cue.title,cue.value)}
+                        if shot.moving {
+                            LabelCap("Timed marks")
+                            ForEach(shot.timedCues){cue in cueRow(cue.title,cue.value)}
+                        }
                     }
                 }.frame(maxWidth:.infinity,alignment:.leading).padding(.trailing,7)
             }.id(changesOnly)

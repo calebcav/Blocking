@@ -267,11 +267,12 @@ private actor MonitorDeveloper {
     struct Key:Equatable {
         let frame:UUID?
         let gain:SIMD3<Float>
+        let cube:ColorCube?
         let histogram:Bool
     }
-    func draw(_ frame:SensorFrame,gain:SIMD3<Float>,histogram:Bool)->(CGImage,CameraHistogram?)? {
+    func draw(_ frame:SensorFrame,gain:SIMD3<Float>,cube:ColorCube?,histogram:Bool)->(CGImage,CameraHistogram?)? {
         guard !Task.isCancelled else {return nil}
-        let image=frame.develop(gain)
+        let image=frame.develop(gain,cube:cube)
         guard !Task.isCancelled else {return nil}
         return (image,histogram ? CameraHistogram(image):nil)
     }
@@ -319,7 +320,8 @@ struct Preview:View {
         }
         .overlay(alignment:.topLeading) {
             if transport.preview {
-                Text(String(format:"%@  %.2f s   ·   %.1f mm",transport.playing ? "▶":"Ⅱ",transport.time*setup.cameraMove.seconds,transport.sample(setup).focal))
+                let frame=transport.sample(setup)
+                Text(String(format:"%@  %.2f s  ·  %.1f mm  ·  %@",transport.playing ? "▶":"Ⅱ",transport.time*setup.cameraMove.seconds,frame.focal,frame.focusLabel))
                     .font(.caption.monospacedDigit()).foregroundStyle(butter).padding(5)
                     .background(.black.opacity(0.65),in:RoundedRectangle(cornerRadius:5)).padding(7)
             }
@@ -374,9 +376,9 @@ struct Preview:View {
                 }.buttonStyle(.plain).help("Show or hide the reference image").padding(7)
             }
         }
-        .task(id:MonitorDeveloper.Key(frame:sensor?.id,gain:setup.cameraGain,histogram:onHistogram != nil)){
+        .task(id:MonitorDeveloper.Key(frame:sensor?.id,gain:setup.cameraGain,cube:setup.framing.cube,histogram:onHistogram != nil)){
             guard let sensor else {return}
-            guard let result=await developer.draw(sensor,gain:setup.cameraGain,histogram:onHistogram != nil),
+            guard let result=await developer.draw(sensor,gain:setup.cameraGain,cube:setup.framing.cube,histogram:onHistogram != nil),
                   !Task.isCancelled else {return}
             image=result.0
             if let levels=result.1 {onHistogram?(levels)}

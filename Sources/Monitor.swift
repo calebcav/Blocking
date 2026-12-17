@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import UniformTypeIdentifiers
 
 // A regular resizable panel keeps the editor usable next to the monitor.
 // Reuse the same hosting view so exposure edits retain its sensor frame.
@@ -178,9 +179,9 @@ struct FrameButton:View {
                 Image(systemName:"chevron.down").font(.system(size:8,weight:.bold))
             }.foregroundStyle(butter).padding(.horizontal,7).frame(height:22)
                 .background(raised,in:RoundedRectangle(cornerRadius:6))
-        }.buttonStyle(.plain).help("Aspect ratio and composition guides")
+        }.buttonStyle(.plain).help("Aspect ratio, anamorphic framing, color LUT and guides")
         .popover(isPresented:$open){
-            FramingControls(s:$s).padding(16).frame(width:288).background(panel)
+            FramingControls(s:$s).padding(16).frame(width:312).background(panel)
                 .preferredColorScheme(.dark).tint(butter)
         }
     }
@@ -197,7 +198,7 @@ struct FramingControls:View {
                 Text("\(size.width) × \(size.height)").font(.caption.monospacedDigit()).foregroundStyle(soft)
             }
             LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:5),count:4),spacing:5) {
-                ForEach(FrameRatio.allCases,id:\.self){ratio in
+                ForEach(s.framing.ratios,id:\.self){ratio in
                     let active=s.framing.ratio==ratio
                     Button{s.framing.ratio=ratio}label:{
                         let r=ratio.fit(CGSize(width:31,height:18))
@@ -210,6 +211,21 @@ struct FramingControls:View {
                     }.buttonStyle(.plain).accessibilityAddTraits(active ? .isSelected:[])
                 }
             }
+            Picker("Anamorphic",selection:Binding(get:{s.framing.squeeze},set:{s.framing.selectSqueeze($0)})) {
+                Text("Off").tag(nil as Anamorphic?)
+                ForEach(Anamorphic.allCases,id:\.self){lens in
+                    Text(lens.label).tag(Optional(lens))
+                }
+            }
+            if let lens=s.framing.squeeze {
+                Text(s.framing.ratio==lens.native
+                     ? String(format:"Full width  ·  %.1f° horizontal",s.fov/rad)
+                     : "Center crop  ·  Choose "+lens.native.rawValue+" for the full desqueezed frame.")
+                    .font(.caption).foregroundStyle(soft).fixedSize(horizontal:false,vertical:true)
+            }
+            Divider()
+            ColorControls(s:$s)
+            Divider()
             Toggle("Rule of thirds",isOn:$s.grids)
             Toggle("Center mark",isOn:$s.framing.center)
             Toggle("Safe areas  ·  90% and 80%",isOn:$s.framing.safe)
@@ -218,6 +234,54 @@ struct FramingControls:View {
             Text(s.framing.matted ? "The PNG includes the black bars. Guides stay off.":"The PNG uses the selected crop without guides.")
                 .font(.caption).foregroundStyle(soft).fixedSize(horizontal:false,vertical:true)
         }
+    }
+}
+
+private struct ColorControls:View {
+    @Binding var s:Setup
+    @LocalState private var loading=false
+    @LocalState private var failed=false
+    private func choose() {
+        let panel=NSOpenPanel()
+        if let cube=UTType(filenameExtension:"cube") {panel.allowedContentTypes=[cube]}
+        panel.message="Choose a 3D .cube LUT for the sRGB preview and exports."
+        guard panel.runModal() == .OK,let url=panel.url else {return}
+        let camera=s.cam.id
+        loading=true
+        Task {
+            defer {loading=false}
+            let result=await Task.detached(priority:.userInitiated){try? ColorCube.read(url)}.value
+            guard camera==s.cam.id else {return}
+            if let result {s.framing.cube=result}
+            else {failed=true}
+        }
+    }
+    var body:some View {
+        VStack(alignment:.leading,spacing:7){
+            HStack{
+                LabelCap("Color LUT")
+                Spacer()
+                Button(loading ? "Reading…":s.framing.cube==nil ? "Import .cube…":"Replace…",action:choose)
+                    .disabled(loading)
+                if s.framing.cube != nil {
+                    Button("Remove"){s.framing.cube=nil}.disabled(loading)
+                }
+            }
+            if let cube=s.framing.cube {
+                Toggle(isOn:Binding(get:{s.framing.cube?.enabled ?? false},set:{s.framing.cube?.enabled=$0})){
+                    Text(cube.name).lineLimit(1).truncationMode(.middle).help(cube.name)
+                }
+                HStack{
+                    Slider(value:Binding(get:{s.framing.cube?.amount ?? 0},set:{s.framing.cube?.amount=$0}),in:0...1,step:0.01)
+                        .accessibilityLabel("LUT strength")
+                    Text("\(Int((cube.amount*100).rounded()))%").monospacedDigit().frame(width:38,alignment:.trailing)
+                }.disabled(!cube.enabled)
+                Text("Applied to sRGB previews and exports when enabled.").font(.caption).foregroundStyle(soft)
+                    .fixedSize(horizontal:false,vertical:true)
+            }
+        }.alert("Couldn’t read the LUT",isPresented:$failed) {
+            Button("OK"){}
+        }message:{Text("Choose a UTF-8 3D .cube file up to 16 MB with a grid size from 2 to 65.")}
     }
 }
 

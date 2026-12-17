@@ -118,7 +118,7 @@ extension Setup {
         let exposure=cameraSettings
         let focus=focusPlane.map{"Focus "+feet($0.distance)} ?? "All sharp"
         let settings=exposure.manual ? "1/\(exposure.shutter) s  ·  ISO \(exposure.iso)  ·  \(exposure.kelvin) K":"Fixed  ·  \(exposure.kelvin) K"
-        let lens="\(Int(focal.rounded())) mm  ·  \(LensSettings.label(optics.aperture))  ·  \(framing.ratio.rawValue)  ·  \(Int(sensor.rounded()))% sensor  ·  \(focus)"
+        let lens="\(Int(focal.rounded())) mm  ·  \(LensSettings.label(optics.aperture))  ·  \(framing.lensLabel)  ·  \(Int(sensor.rounded()))% sensor  ·  \(focus)"
         func person(_ scene:Setup)->String {
             let gesture=scene.actor.look?.gesture ?? .rest
             let action=scene.pose.horizontal || gesture == .rest ? "":"  ·  "+gesture.rawValue
@@ -168,5 +168,31 @@ extension Setup {
         let air="Fill \(Int(ambient))%  ·  Bounce \(Int(environment.bounce))%  ·  Haze \(Int(environment.fog))%"
         cues.append(SetCue(id:"environment",title:"Room",value:air))
         return cues
+    }
+}
+
+extension Shot {
+    // Shoot Plan can retime the whole shot without changing its saved tracks.
+    var timedCues:[SetCue] {
+        var rows=[(Double,SetCue)]()
+        func add(_ time:Double,_ name:String,_ value:String) {
+            let clock=String(format:"%.2f s",time*seconds)
+            rows.append((time,SetCue(id:String(rows.count),title:clock,value:name+"  ·  "+value)))
+        }
+        func mark(_ p:P)->String {"X "+feet(p.x)+"   Y "+feet(p.z)}
+        let move=setup.cameraMove
+        if move.keys.count>1 {
+            for key in move.keys {
+                let info=mark(key.p)+"   H "+feet(key.height)+"  ·  \(Int(key.focal.rounded())) mm"
+                add(key.time,"Cam "+setup.cam.cameraLetter,info)
+            }
+        }
+        if move.focusMarks.count>1 && setup.optics.mode != .sharp {
+            for key in move.focusMarks {add(key.time,"Focus",key.distance.map(feet) ?? "Follow eyes")}
+        }
+        for actor in setup.items where actor.marks.count>1 {
+            for key in actor.marks {add(key.time,actor.title,mark(key.p))}
+        }
+        return rows.sorted{$0.0<$1.0}.map{$0.1}
     }
 }

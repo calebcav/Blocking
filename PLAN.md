@@ -2,7 +2,7 @@
 
 Use Blocking to answer three questions before moving gear around the apartment. Where can the tripod fit? What will the Canon R6 see through the 24–105 mm lens? Where should the Nanlite FS-300B and softbox go?
 
-**Phase 7 is implemented.** [Studio Loft](README.md#play-with-the-studio-loft) shows modular seating, a lighting setup and the new room finishes. [On set](README.md#on-set) connects planned setups to a take log and continuity stills. [Shoot Plan](README.md#plan-the-shoot) organizes scenes and shots, previews a sequence and exports storyboards, setup sheets and movies. [Cinematic rendering](README.md#cinematic-rendering) adds global illumination, reflections and PNGs up to 4K. The [M5 Pro hardware review](Benchmarks/README.md#m5-pro-hardware-results) confirmed that Metal passed the moving preview checks on both sets. The [user guide](README.md) covers the current build.
+**Phase 8 is implemented.** [Cinematography](README.md#time-the-cast-and-focus) puts cast paths, focus pulls and camera moves on one timeline. [Studio Loft](README.md#play-with-the-studio-loft) shows modular seating, a lighting setup and the new room finishes. [On set](README.md#on-set) connects planned setups to a take log and continuity stills. [Shoot Plan](README.md#plan-the-shoot) organizes scenes and shots, previews a sequence and exports storyboards, setup sheets and movies. [Cinematic rendering](README.md#cinematic-rendering) adds global illumination, reflections and PNGs up to 4K. The [M5 Pro hardware review](Benchmarks/README.md#m5-pro-hardware-results) confirmed that Metal passed the moving preview checks on both sets. The [user guide](README.md) covers the current build.
 
 ## Rendering and lighting checkpoint
 
@@ -98,13 +98,18 @@ Open **File → Open Example → Studio Loft** and [try the new Build shelf](REA
 - [x] Add door styles, open passages, window grids and a slatted room divider.
 - [x] Seat the tracked person from a furniture selection, carry seated people with seats and add gestures, glasses and hairstyles.
 
-## Proposed next phase — Cinematography
+## Phase 8 — Cinematography
 
-1. Add actor paths and timed marks alongside existing camera moves.
-2. Preview focus pulls and camera moves together, then add reusable movement presets.
-3. Explore anamorphic framing and color previews with imported LUTs.
+Open **File → Open Example → Cinematography** and press **Play**. Compare the [three frames](Examples/Cinematography.png) or open the [editable project](Examples/Cinematography.json).
+
+- [x] Give each person timed position and facing marks. Show the paths in both editors and carry the timing through Shoot Plan, On set and setup sheets.
+- [x] Preview independent focus pulls with moving actors and tripods. Play and export shots with a stationary camera.
+- [x] Add push, pull, slide and dolly zoom presets. Reuse camera moves from saved shots at a new starting position.
+- [x] [Preview anamorphic framing and color](README.md#anamorphic-framing-and-color) with native and cropped output, portable 3D LUTs and a per-camera strength control.
 
 ## Real-world checks
+
+- [ ] On the filming Mac, rehearse **Find Jules** with both monitors open. Try the timed marks against the setup sheet, import an sRGB LUT and compare the movie and PNG with the monitor.
 
 - [ ] Try building a sectional and repeating stools in both editors on the filming Mac. Check the new materials during Metal orbit and compare the camera view with the actual set.
 

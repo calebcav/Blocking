@@ -47,7 +47,7 @@ The gold tab at the top shows which workspace you're in. **Floor plan** and **3D
 2. **Furnish the set.** In **Build** at the bottom, pick a category or use **Find a prop**. Drag a piece into the room. A red **Can’t place here** badge marks a blocked drop. The gold handle turns a placed piece. **Snap** uses 3-inch steps and 15° turns. Choose **Free** for finer placement.
 3. **Frame the subject.** Use the person icon under the monitor to set the pose. Select the camera icon to change the tripod height and zoom. The R6 starts at 40 mm on a 24–105 mm lens. Drag the tripod to change the shot. Drag empty space to orbit the room while keeping the camera still.
 4. **Light the scene.** Choose the sun icon to adjust the FS-300B. Under **Place key**, try **Front → Left** and **Side → Right**. Turn on **Set lighting** to see shadows in 3D. Compare **All lights**, **Windows only** and **No daylight** under the monitor without altering the saved lighting.
-5. **Save a comparison.** Click **Save shot** (⌘D), move the key and save a second shot. Open **Shots** on the bottom shelf to switch between them. **Moves** opens the [camera timeline](#record-a-move). Use **File → Save Project As…** (⌘S) for a portable backup of the whole workspace.
+5. **Save a comparison.** Click **Save shot** (⌘D), move the key and save a second shot. Open **Shots** on the bottom shelf to switch between them. **Moves** opens the [camera, focus and cast timeline](#time-the-cast-and-focus). Use **File → Save Project As…** (⌘S) for a portable backup of the whole workspace.
 
 **Reading the monitor.** Click the diagonal arrows above the camera image to enlarge it. Click in the image to focus. Use **Standard** or **Cinematic** beside **Save shot** to [choose the render mode and output size](#render-and-export). **Export** saves a clean PNG with the actual lights. The default is 1280 × 720.
 
@@ -97,7 +97,7 @@ Choose **Play** to preview the sequence. Space pauses or resumes. Scrub the time
 The **Export** menu offers three outputs. All use Standard preview rendering, with clean frames and the active camera’s aspect ratio. Use the editor’s **Export** button for a full-quality Cinematic still.
 
 - **Storyboard PDF** groups up to six frames on a US Letter page, with scene and shot names, camera, lens, duration and a short note. [View the example storyboard](Examples/Storyboard.pdf).
-- **Setup sheets PDF** gives each shot a frame and measured lighting plan. Moving shots show the first frame and camera path. The grid is one foot. X goes right and Y goes down from the upper-left corner of the plan bounds. Heights are measured from the floor. Yaw is zero toward the bottom of the plan and positive toward the right. Dashed lines run to the subject’s eyes. The tables include camera, light, clearance and missing gear details. [View the example setup sheets](Examples/Setup-sheets.pdf).
+- **Setup sheets PDF** gives each shot a frame and measured lighting plan. Moving shots show the first frame, paths and timed marks for the selected shot duration. The grid is one foot. X goes right and Y goes down from the upper-left corner of the plan bounds. Heights are measured from the floor. Yaw is zero toward the bottom of the plan and positive toward the right. Dashed lines run to the subject’s eyes. The tables include camera, light, clearance and missing gear details. [View the example setup sheets](Examples/Setup-sheets.pdf).
 - **QuickTime movie** creates a silent 960 × 540 Motion JPEG file. Moves render at 24 frames per second. Stills hold for the chosen time. A portrait or wide frame fits inside the 16:9 movie without stretching.
 
 Use **File → Save Project As…** (⌘S) for an editable JSON copy of the whole plan.
@@ -110,7 +110,7 @@ Select a shot in **Shoot plan** and click **On set** (⌘4). You can also right-
 
 *Example take log for “Morgan listens.” Drag the gold divider to compare the planned orange sweater on the left with the green one in the sample still. The three takes illustrate the workflow and aren’t included in the project.*
 
-1. **Set your marks.** Check the camera, tripod height, cast positions, lights and any missing equipment under **Setup**. Measure X to the right and Y down from the upper-left corner of the plan. H is height from the floor. **Changes from 01** compares the end of shot 01 with the start of shot 02 in queue order. For a camera move, click **Start frame** to see the final mark.
+1. **Set your marks.** Check the camera, tripod height, cast positions, lights and any missing equipment under **Setup**. Measure X to the right and Y down from the upper-left corner of the plan. H is height from the floor. **Changes from 01** compares the end of shot 01 with the start of shot 02 in queue order. For a move, click **Start frame** to see the final mark. Scroll down to **Timed marks** for the camera positions, focus pulls and cast positions in seconds.
 2. **Record on the R6.** Click **Log take** for each recording. Enter the clip name and notes. Choose **Circled** for a keeper or **Rejected** for a missed take. The info button shows the planned starting settings at logging time, even after the shot changes. Blocking does not connect to the camera or read its settings.
 3. **Check continuity.** Select a take and click **Attach still** to load a photo or frame grab. Drag the gold divider across the image or click **Plan** or **Take** to view either side in full. Each still is a separate, oriented JPEG copy up to 1280 pixels on the long edge. Replacing or removing it leaves your source file and the shot’s artistic reference untouched.
 4. **Move on.** Click **Mark filmed & next** when you have coverage. This skips completed shots and wraps to the first unfinished shot in the queue. Click **Filmed** to reopen a shot. Logging a take alone leaves the filmed flag unchanged.
@@ -210,9 +210,17 @@ Toggle **Rule of thirds**, **Center mark** and **Safe areas** separately for eac
 - Open the floating monitor with **View → Camera Monitor** (⇧⌘M) or the diagonal arrows. Drag its edges or corners to resize it while editing the set. The sliders button hides the lower controls. A narrow or short window automatically collapses them. See the [widescreen](Examples/Scope-monitor.png) and [portrait](Examples/Vertical-monitor.png) layouts.
 - **Export** uses the selected crop and [PNG size](#render-and-export). The default HD size gives 1280 × 536 for 2.39:1 and 720 × 1280 for 9:16. At HD, **Export with bars in 16:9** uses a 1280 × 720 canvas. Guides, the timeline and the histogram stay out of the PNG.
 
+### Anamorphic framing and color
+
+Open the aspect ratio menu above either monitor. From 16:9, choose **Anamorphic → 1.33×**, **1.5×** or **2×** to see the whole desqueezed image. The extra ratio button shows the matching full frame, approximately 2.36:1, 2.67:1 or 3.56:1. Choose **2.39:1** to compare lenses at the same delivery size. A narrower center crop can remove the additional width. The simulator models coverage and keeps the circular aperture. Lens-specific flares, distortion and oval bokeh are outside the simulation.
+
+Under **Color LUT**, choose **Import .cube…** and try [Amber](Examples/Amber.cube). Use a display-referred sRGB 3D LUT with a grid size from 2 to 65, UTF-8 text and a file size up to 16 MB. Blocking applies the look after exposure, white balance and tone mapping. A LUT that expects camera log footage will give different colors.
+
+Drag the strength slider or uncheck the LUT name to compare at the same paused frame. The enabled look appears in the monitors, histogram, saved shot images, PNGs, PDFs and movies. The 3D room and reference overlays retain their original colors. Each camera stores the LUT in the project, so you can reopen it without the source file.
+
 ### Place and switch cameras
 
-Use **Scene → Add Camera** or **Cam A → Add camera** to find a nearby angle, or drag **R6 tripod** from **Build → Lighting** to a specific spot. Click a tripod in either editor or use the camera menu to switch. A new camera starts with the active lens and exposure, points toward the tracked person and gets an empty timeline.
+Use **Scene → Add Camera** or **Cam A → Add camera** to find a nearby angle, or drag **R6 tripod** from **Build → Lighting** to a specific spot. Click a tripod in either editor or use the camera menu to switch. A new camera starts with the active lens and exposure, points toward the tracked person and starts with empty camera and focus tracks. Cast paths are shared.
 
 The original R6 4K preset uses 94% of a 35.9 mm sensor width. Digital stabilization and lens distortion can change framing.
 
@@ -220,16 +228,33 @@ The tripods share the same room, cast and lighting. Each keeps its own aim, heig
 
 ### Record a move
 
-![Camera A selected in 3D room, its path between two keyframes and the five-second Moves timeline](Examples/Move-editor.png)
-
 1. Choose **Moves**, position the tripod, set the lens and click **Add keyframe**. The first key at the start advances the playhead to the end.
 2. Move or turn the tripod, change its height, zoom or set another focus distance. Click **Add keyframe** again. Select **Smooth** or **Handheld**, adjust the duration from 1 to 30 seconds and press Play.
-3. Drag along the timeline to preview. The gold path shows the recorded positions and the turquoise marker follows the preview. **Live** returns to the original tripod without moving it.
+3. Drag along the timeline to preview. The gold path shows the recorded positions and the turquoise marker follows the preview. Click the time below Play to enter an exact second. **Live** returns to the original set.
 4. To edit a position, scrub to it and choose **Edit frame**. Adjust the camera, then choose **Update key** at a diamond or **Add keyframe** between diamonds. The trash button removes the key at the playhead. Duration changes retime the whole move.
 
 Smooth motion eases into each recorded position. Handheld adds repeatable movement between keys. Follow mode keeps aiming at the tracked person. Manual pans follow the shorter rotation. For a focus pull, set manual distances at both ends. Exposure, aperture and framing stay constant through the move. Check the route for obstacles before attempting it on set.
 
-The playhead previews the move without recording edits into the project. **Save shot** and **Export** can capture a preview frame. The project and saved shots retain the keyframes. The in-app export produces a still PNG. The animated comparison above was rendered separately from the example project.
+The playhead previews the move without recording edits into the project. **Save shot** and **Export** can capture a preview frame. The project and saved shots retain the keyframes. The editor exports a still PNG. Use [Shoot plan → Export](#play-and-export) for a movie.
+
+### Time the cast and focus
+
+Choose **File → Open Example → Cinematography** and press **Play**. In **Find Jules**, focus starts on Ren in the foreground and shifts to Jules as she approaches. Open **Shots → Follow Jules**, then **Moves → Play**, to see the same path with the tripod in place. Both shots are in [the editable example](Examples/Cinematography.json).
+
+![Find Jules at zero, three and six seconds above the camera, focus and Jules tracks](Examples/Cinematography.png)
+
+1. **Place a person.** In **Moves**, click a person on the set or choose their name on the green row. At the start, click **Add mark**. Move or turn the person and add a second mark at the end. The green path shows their route. Each person keeps a separate track. **Face camera** turns them toward the active camera.
+2. **Set the timing.** Click a row to select a track and scrub to a time. If you see **Preview**, choose **Edit frame** to put the camera and cast at that instant. Make the adjustment, then add or update a mark on the selected row. Use the trash button to remove the selected diamond. A track starts playing with two marks and holds its endpoints outside their times.
+3. **Pull focus.** Select the blue **Focus** row. Click a surface in the monitor and choose **Add focus**. At another time, click another surface or choose **Edit frame → Subject** in the focus controls to finish on the moving eyes. Record that second mark. Two focus marks take priority over the focus values in camera keyframes. **All sharp** bypasses focus pulls.
+4. **Rehearse the shot.** Press Play or drag any row to see all tracks together. The monitor shows elapsed time, focal length and focus. Changing **Duration** retimes every track for the active camera. A duration override in **Shoot plan** also retimes the movie, setup sheets and **On set → Timed marks**.
+
+The stand-ins keep their pose and gesture as they move. Add intermediate marks to turn corners or two marks at the same position to hold still. Check the route for walls, furniture and other people before shooting.
+
+### Reuse a camera move
+
+Position the live tripod and open **Moves → Presets**. Choose **Push in**, **Pull back**, **Slide left**, **Slide right** or **Dolly zoom**. Built-in moves can shorten near a wall and keep any independent focus marks. The dolly zoom moves closer and widens the lens to hold the subject’s approximate size. Start above 24 mm to leave room to zoom out.
+
+Save a shot with at least two camera keys to make its move available under **Presets → From saved shot**. The first key starts at the live tripod’s position and height. The remaining keys keep their original offsets, aim, focal lengths, focus and timing. If the route crosses a wall or leaves the available space, try another starting position. Applying a preset leaves cast paths in place.
 
 ## Set focus and depth of field
 
@@ -401,6 +426,6 @@ For a reality check, measure lens-to-subject distance, mark the floor, and frame
 
 ## Build and verify
 
-Run `./build.sh` to rebuild and locally sign the app with the installed Swift and Clang toolchains. Run `./test.sh` for projection, geometry, placement, save/load, synthetic room import, rendering, history, daylight, focus picking, depth of field, relative exposure, white balance, histograms, camera switching, aspect ratios, keyframes and PNG regression checks. Lighting tests cover published output, fitted falloff, direct metering, solar direction, window coverings, bounce, modifiers, RGB and haze. Rendering checks include isolated two-bounce color transfer, off-camera reflections in both modes, battery transitions, material response, cancellation and high-resolution output. Tests also cover room triangulation, doorway sightlines, parent chains, multiple subjects, OBJ picking, TV and lamp light, preview buffers and renderer selection. Run `./benchmark.sh` to compare the CPU and Metal previews. They generate `.build/shot.png`, `.build/Apartment.png` and `.build/Two-shot.png`. The companion needs a real supported device to capture a scan.
+Run `./build.sh` to rebuild and locally sign the app with the installed Swift and Clang toolchains. Run `./test.sh` for projection, geometry, placement, save/load, synthetic room import, rendering, history, daylight, focus picking, depth of field, relative exposure, white balance, histograms, camera switching, aspect ratios, keyframes and PNG regression checks. Cinematography tests cover moving cast, independent focus pulls, presets, anamorphic coverage, LUT processing and actor-only movie export. Lighting tests cover published output, fitted falloff, direct metering, solar direction, window coverings, bounce, modifiers, RGB and haze. Rendering checks include isolated two-bounce color transfer, off-camera reflections in both modes, battery transitions, material response, cancellation and high-resolution output. Tests also cover room triangulation, doorway sightlines, parent chains, multiple subjects, OBJ picking, TV and lamp light, preview buffers and renderer selection. Run `./benchmark.sh` to compare the CPU and Metal previews. They generate `.build/shot.png`, `.build/Apartment.png` and `.build/Two-shot.png`. The companion needs a real supported device to capture a scan.
 
 [Canon EOS R6 specifications](https://www.usa.canon.com/support/p/eos-r6?subtab=downloads-firmware) · [Nanlite FS-300B specifications](https://nanliteus.com/products/fs-300b-ac-powered-bi-color-led-monolight)

@@ -2294,3 +2294,218 @@ do {
     check(!rect.preview(.chair,rect.project(P(-0.02,3)),true).allowed,"drop just outside floor is blocked")
     print("\(checks) checks passed including blocked model previews in both editors")
 }
+
+do {
+    var scene=Setup()
+    let first=scene.actor.id
+    let extra=Item(.extra,10,4)
+    scene.items.append(extra)
+    scene.rotate(scene.actorIndex,170,snap:false)
+    scene.markActor(first,at:0.2)
+    scene.items[scene.actorIndex].p=P(5.5,5.25)
+    check(!scene.hasMotion && scene.frame(at:0)==scene,"unfinished path leaves live position alone")
+    scene.rotate(scene.actorIndex,-170,snap:false)
+    scene.markActor(first,at:0.8)
+    scene.markActor(extra.id,at:1)
+    scene.items[scene.items.count-1].p=P(12,6)
+    scene.markActor(extra.id,at:0)
+    let original=scene
+    let start=scene.frame(at:0),middle=scene.frame(at:0.5),end=scene.frame(at:1)
+    check(scene.hasMotion && scene==original && scene.cameraMove.keys.isEmpty,"cast plays without camera keys or project edits")
+    check(start.actor.p==P(7.5,4.25) && end.actor.p==scene.actor.p,"hold first and last mark")
+    check((middle.actor.p-P(6.5,4.75)).length<1e-6 && abs(abs(middle.actor.yaw)-180)<1e-6,"interpolate position and short turn")
+    check(middle.items.last!.p==P(11,5) && middle.tracking(extra.id).faceCamera,"independent actor clock and facing")
+    check(middle.aim==(middle.headPoint-middle.cam.p).angle && middle.focusPlane?.distance==middle.eyeFocus,"aim and focus follow sampled eyes")
+    check(start.heading(start.keys[0]) != end.heading(end.keys[0]) && pixels(start) != pixels(end),"lights and camera rendering use sampled cast")
+    scene.focus(extra.id)
+    check(scene.frame(at:0.5).actor.p==P(11,5) && scene.frame(at:0.5).tracking(first).actor.p==middle.actor.p,"tracking switch preserves paths by identity")
+    let copy=scene.duplicate(scene.items.first{$0.id==first}!)!
+    check(scene.items.first{$0.id==copy}!.marks.isEmpty,"new cast member starts without another person's path")
+    scene=original
+    scene.markActor(first,at:0.5)
+    scene.markActor(first,at:0.5)
+    check(scene.actor.marks.map(\.time)==[0.2,0.5,0.8],"insert and update one actor mark")
+    scene.items[scene.actorIndex].marks.remove(at:1)
+    check(scene==original,"remove mark leaves all other tracks intact")
+    scene.markCamera(at:0)
+    scene.items[0].p.x+=1
+    scene.markCamera(at:1)
+    var edit=RoomOutline(scene)
+    edit.selectWall(0);edit.movingEnd = .a;edit.setLength(17)
+    let expanded=edit.result(scene)!
+    check(expanded.actor.marks[1].p==scene.actor.marks[1].p+edit.offset && expanded.frame(at:0.5).cam.p==scene.frame(at:0.5).cam.p+edit.offset,"expanding left translates actors and camera tracks together")
+    var invalid=scene
+    invalid.items[0].actorPath=scene.actor.marks
+    check(!invalid.valid,"only people have actor marks")
+    invalid=scene;invalid.items[invalid.actorIndex].marks.reverse()
+    check(!invalid.valid,"reject unsorted actor marks")
+    invalid=scene;invalid.items[invalid.actorIndex].marks[0].p=P(-8,4)
+    check(!invalid.valid,"reject invalid actor positions")
+    var shot=Shot(name:"Cross",setup:original,duration:10)
+    check(shot.moving && shot.sample(0.5)==middle && shot.timedCues.map(\.title)==["0.00 s","2.00 s","8.00 s","10.00 s"],"actor-only shot retimes cue sheet")
+    let seq=ShotSequence(Project(shots:[shot]))
+    check(seq.at(5)!.sample(at:5)==middle && seq.duration==10,"sequence samples cast when tripod is static")
+    _=shot.logTake()
+    check(shot.takes.first!.plannedSetup==start.setupSummary,"take uses start mark")
+    check(SetChange.between(shot,Shot(name:"Live",setup:original.frame(at:0).captureScene)).contains{$0.id==first.uuidString},"on-set comparison uses last actor position")
+    print("\(checks) checks passed including timed actor paths, tracking and on-set cues")
+}
+
+do {
+    var scene=Setup()
+    scene.setFocusDistance(3);scene.markFocus(at:0.25)
+    scene.setFocusDistance(6);scene.markFocus(at:0.75)
+    check(scene.hasMotion && scene.frame(at:0.5).optics.manualFeet==4,"focus-only move interpolates reciprocal distance")
+    check(scene.frame(at:0).optics.manualFeet==3 && scene.frame(at:1).optics.manualFeet==6,"hold focus outside pull")
+    check(Shot(name:"Rack",setup:scene).moving && pixels(scene.frame(at:0)) != pixels(scene.frame(at:1)),"focus-only motion reaches the renderer")
+    scene.setFocusDistance(10);scene.markCamera(at:0)
+    scene.items[0].p.x+=1.5;scene.markCamera(at:1)
+    scene.markActor(scene.actor.id,at:0)
+    scene.items[scene.actorIndex].p.z+=1;scene.markActor(scene.actor.id,at:1)
+    let middle=scene.frame(at:0.5)
+    check(middle.cam.p.x==8.25 && middle.actor.p.z==4.75 && middle.optics.manualFeet==4,"independent focus track overrides camera focus without adding tripod keys")
+    scene.changeFocus(.subject);scene.markFocus(at:0.75)
+    let rack=scene.frame(at:0.5),af=scene.frame(at:0.9)
+    check(abs(rack.optics.manualFeet-2/(1.0/3+1/rack.eyeFocus))<1e-6 && af.optics.mode == .subject && af.focusPlane?.distance==af.eyeFocus,"rack to moving subject then keep tracking")
+    scene.changeFocus(.sharp)
+    check(scene.frame(at:0.5).focusPlane==nil,"all sharp bypasses pull")
+    scene.changeFocus(.subject)
+    let active=scene.cam.id,move=scene.cameraMove
+    _=scene.addCamera(at:P(5,10))
+    check(scene.cameraMove.focusMarks.isEmpty && scene.frame(at:0.5).actor.p==middle.actor.p,"second camera shares only the cast track")
+    scene.activateCamera(active)
+    check(scene.cameraMove==move && scene.valid,"restore independent focus track on camera switch")
+    scene.cameraMove.focusMarks.remove(at:1)
+    check(scene.frame(at:0.5).optics.manualFeet==10,"unfinished pull leaves legacy camera focus intact")
+    scene.cameraMove.pull=[FocusMark(time:0,distance:0)]
+    check(!scene.valid,"reject out-of-range focus marks")
+    scene.cameraMove.pull=[FocusMark(time:0,distance:3),FocusMark(time:0,distance:4)]
+    check(!scene.valid,"reject duplicate focus times")
+
+    var base=Setup()
+    base.items[0].p=P(7.5,9)
+    base.items[base.actorIndex].p=P(7.5,3)
+    for preset in MovePreset.allCases {
+        var take=base
+        guard let path=base.preset(preset) else {check(false,"generate "+preset.rawValue);continue}
+        take.cameraMove=path
+        let a=take.frame(at:0),b=take.frame(at:1)
+        check(take.valid && path.keys.count==2 && a.cam.p==base.cam.p && a.cam.p != b.cam.p,"preset begins on live mark "+preset.rawValue)
+        switch preset {
+        case .push:check(b.distance<a.distance,"push in")
+        case .pull:check(b.distance>a.distance,"pull back")
+        case .left:check(b.cam.p.x<a.cam.p.x,"slide left")
+        case .right:check(b.cam.p.x>a.cam.p.x,"slide right")
+        case .dollyZoom:
+            check(b.distance<a.distance && abs(a.focal/a.axialDepth(a.headPoint,height:a.eyes)-b.focal/b.axialDepth(b.headPoint,height:b.eyes))<0.001,"dolly zoom holds apparent size")
+        }
+    }
+    check(MovePreset.allCases.allSatisfy{Setup().preset($0) != nil},"built-in moves fit the initial room")
+    var wide=base;wide.focal=24
+    check(wide.preset(.dollyZoom)==nil,"avoid a dolly zoom beyond the wide end of the lens")
+    let saved=base.preset(.left)!
+    var shifted=base
+    shifted.items[0].p.x+=1;shifted.items[0].h+=0.5
+    let reused=shifted.anchoredMove(saved)!
+    check(reused.keys[1].p==saved.keys[1].p+P(1,0) && reused.keys[1].height==saved.keys[1].height+0.5,"reuse saved shot move at new tripod")
+    shifted.items[0].p.x=2
+    check(shifted.anchoredMove(saved)==nil,"reject translated move beyond wall")
+    print("\(checks) checks passed including independent focus pulls and movement presets")
+}
+
+do {
+    var scene=Setup()
+    scene.framing.ratio = .scope
+    let sphere=scene
+    scene.framing.squeeze = .x133
+    check(abs(scene.span/sphere.span-1.33)<1e-6 && scene.captureScene.fov==scene.fov,"desqueeze changes horizontal coverage and monitor rays")
+    check(pixels(scene) != pixels(sphere) && scene.framing.exportSize==sphere.framing.exportSize,"anamorphic rendering keeps requested delivery size")
+    let target=scene.focusDepth(u:0.6,v:0.7)
+    let source=sphere.focusDepth(u:0.633,v:0.766)
+    check(target != nil && source != nil && abs(target!-source!)<0.002,"focus picking matches desqueezed crop")
+    scene.framing.squeeze = .x200
+    check(abs(scene.span/sphere.span-2.39/(16.0/9))<1e-6,"center crop caps desqueezed coverage")
+    scene.framing.ratio = .video
+    check(scene.fov==s.fov,"16:9 delivery crops away additional width")
+
+    for lens in Anamorphic.allCases {
+        var gate=Setup()
+        gate.framing.selectSqueeze(lens)
+        check(abs(gate.span/s.span-lens.rawValue)<0.001 && gate.framing.ratio==lens.native,"use entire desqueezed gate for "+lens.label)
+        gate.framing.selectSqueeze(nil)
+        check(gate.framing==Framing(),"return native gate to 16:9")
+        gate.framing.ratio = .scope
+        gate.framing.selectSqueeze(lens)
+        check(gate.framing.ratio == .scope,"keep selected delivery ratio")
+    }
+    let cubeText="""
+    # swap red and blue
+    TITLE "Test"
+    LUT_3D_SIZE 2
+    0 0 0
+    0 0 1 # red
+    0 1 0
+    0 1 1
+    1 0 0
+    1 0 1
+    1 1 0
+    1 1 1
+    """
+    var cube=try ColorCube.parse(cubeText,name:"Swap")
+    var bytes:[UInt8]=[25,90,199,255,255,0,0,255]
+    cube.apply(to:&bytes)
+    check(bytes==[199,90,25,255,0,0,255,255],"red-fastest trilinear color transform and alpha")
+    cube.amount=0.5
+    cube.apply(to:&bytes)
+    check(bytes==[112,90,112,255,128,0,128,255],"blend LUT with developed sRGB")
+    var domain:[UInt8]=[64,128,195,255]
+    let ranged=try ColorCube.parse("DOMAIN_MIN 0.26 0.26 0.26\nDOMAIN_MAX 0.74 0.74 0.74\n"+cubeText,name:"Range")
+    ranged.apply(to:&domain)
+    check(domain==[255,129,0,255],"per-channel LUT domain and edge clamping")
+    for malformed in ["","LUT_1D_SIZE 2\n0 0 0\n1 1 1","LUT_3D_SIZE 66",cubeText+"\n1 1 1",cubeText+"\nDOMAIN_MAX 2 2 2",
+                      String(cubeText.dropLast(6)),cubeText.replacingOccurrences(of:"1 1 1",with:"1 nan 1"),"DOMAIN_MAX 1 0 1\n"+cubeText] {
+        check((try? ColorCube.parse(malformed,name:"Bad"))==nil,"reject malformed or unsupported cube")
+    }
+    scene=sphere
+    scene.framing.cube=cube
+    let graded=pixels(scene)
+    check(graded != pixels(sphere) && scene.captureScene==sphere.captureScene,"LUT changes pixels without invalidating retained sensor data")
+    let monitor=scene.captureScene.capture(width:320,samples:4).develop(scene.cameraGain,cube:cube)
+    check((monitor.dataProvider!.data! as Data)==graded,"monitor and export use identical development")
+    scene.framing.cube?.enabled=false
+    check(pixels(scene)==pixels(sphere),"bypass LUT restores original pixels")
+    scene.framing.cube?.amount=1.1
+    check(!scene.valid,"reject invalid LUT strength")
+
+    let story=try Project.read(Data(contentsOf:URL(fileURLWithPath:"Examples/Cinematography.json")))
+    let example=story.live
+    var amber=try ColorCube.read(URL(fileURLWithPath:"Examples/Amber.cube"))
+    amber.amount=0.75
+    check(example.framing.cube==amber && story.shots[0].setup==example && story.shots[1].moving,"editable example embeds its look and actor-only alternate")
+    check(story.shots[0].timedCues.count==7 && example.motionCount==7,"example includes camera, focus and actor cues")
+    let restored=try Project.read(JSONEncoder().encode(story))
+    check(restored==story && restored.live.frame(at:0.4)==example.frame(at:0.4),"portable project round trip includes paths, squeeze and color")
+    for shot in story.shots {
+        check((0...60).allSatisfy{shot.sample(Double($0)/60).valid},"all sampled cinematography frames remain valid")
+    }
+    var camera=example
+    _=camera.addCamera()
+    camera.framing.cube=nil;camera.framing.squeeze=nil
+    camera.activateCamera(example.cam.id)
+    check(camera.framing==example.framing && camera.cameraMove==example.cameraMove,"LUT and squeeze are per-camera")
+    let tmp=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at:tmp,withIntermediateDirectories:true)
+    defer {try? FileManager.default.removeItem(at:tmp)}
+    let sheet=tmp.appendingPathComponent("marks.pdf")
+    try await PlanOutput.sheets.write(ShotSequence(story),kit:story.kit,to:sheet){_ in}
+    check((CGPDFDocument(sheet as CFURL)?.numberOfPages ?? 0)>=2,"setup sheets with timed cues paginate correctly")
+    var short=story.shots[1]
+    short.duration=0.5
+    let movie=tmp.appendingPathComponent("cast.mov")
+    try await PlanOutput.movie.write(ShotSequence(Project(shots:[short],scenes:story.scenes)),kit:story.kit,to:movie){_ in}
+    let asset=AVURLAsset(url:movie)
+    let tracks=try await asset.loadTracks(withMediaType:.video)
+    let rate=try await tracks[0].load(.nominalFrameRate)
+    check(abs(rate-24)<0.01,"actor-only shot exports at 24 fps")
+    print("\(checks) checks passed including anamorphic framing, LUTs, cinematography example and exports")
+}

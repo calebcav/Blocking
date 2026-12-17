@@ -91,13 +91,13 @@ extension Setup {
 }
 
 extension Shot {
-    var moving:Bool {setup.cameraMove.keys.count>1}
+    var moving:Bool {setup.hasMotion}
     var seconds:Double {duration ?? (moving ? setup.cameraMove.seconds:3)}
     var displayTitle:String {name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty ? "Untitled shot":name}
     func sample(_ normalized:Double)->Setup {moving ? setup.frame(at:bound(normalized,0,1)):setup}
     var cameraLine:String {
         let scene=sample(0)
-        return "Cam \(scene.cam.cameraLetter)  ·  \(Int(scene.focal.rounded())) mm  ·  \(scene.framing.ratio.rawValue)"
+        return "Cam \(scene.cam.cameraLetter)  ·  \(Int(scene.focal.rounded())) mm  ·  \(scene.framing.lensLabel)"
     }
 }
 
