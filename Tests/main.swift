@@ -2306,10 +2306,13 @@ do {
     check(sink.p==P(8.5,base.p.z) && sink.d==base.d && sink.worktopHeight==base.h && sink.h>base.h,"sink matches front, back and top of counter")
     kitchen.items.append(sink)
     for rows in [kitchen.geometry(),kitchen.geometry(Orbit())] {
+        let offsets=stride(from:0,to:rows.count,by:shapeStride)
         for index in [3,4] {
-            let unit=kitchen.items[index]
-            let slab=stride(from:0,to:rows.count,by:shapeStride).first {i in
-                Int(rows[i+13])==index && rows[i+3]==Float(unit.w) && rows[i+5]==Float(base.d)
+            let width=Float(kitchen.items[index].w)
+            let slab=offsets.first {i in
+                guard Int(rows[i+13])==index else {return false}
+                guard rows[i+3]==width else {return false}
+                return rows[i+5]==Float(base.d)
             }
             check(slab != nil,"full-width kitchen worktop in both views")
             if let i=slab {

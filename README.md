@@ -441,7 +441,7 @@ For a reality check, measure lens-to-subject distance, mark the floor, and frame
 
 ## Publish a production release
 
-Each push to `main` previews the next version in the [Release Blocking workflow](.github/workflows/release.yml). Production stays on its published release until you choose to ship. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for commit titles, including squash commits.
+Each push to `main` starts the [Release Blocking workflow](.github/workflows/release.yml). If the commits since the last stable tag warrant a version bump, the workflow runs the tests, verifies a clean install and upgrade, then publishes the tested commit with its tag, release notes, ZIP and SHA-256 checksum on [GitHub Releases](https://github.com/calebcav/Blocking/releases). Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for commit titles, including squash commits.
 
 | Commits since the last stable tag | Example | Result from `v0.2.0` |
 | --- | --- | --- |
@@ -452,11 +452,9 @@ Each push to `main` previews the next version in the [Release Blocking workflow]
 
 The largest change wins once per release. The baseline is the highest reachable stable `vX.Y.Z` tag, or `0.1.0` for the original untagged app. The existing features make the first release `0.2.0`. Builds stamp a copy of `Info.plist` with the version and Git commit count. The installer ZIP carries those values so it works without Git history.
 
-1. Commit and push the changes to `main`. To preview locally, run `git fetch --tags` in a full clone, then `./version.sh next`. Empty output means there is nothing to release. Run `./version.sh` to see the app version.
-2. In GitHub, open **Actions → Release Blocking → Run workflow**, select **main** and run it. The workflow calculates the version, runs the tests, verifies a clean install and upgrade, then publishes the tag, notes, ZIP and SHA-256 checksum on [Releases](https://github.com/calebcav/Blocking/releases).
-3. On an older production copy, choose **Blocking → Check for Updates…**.
+To preview a release before pushing, run `git fetch --tags` in a full clone, then `./version.sh next`. Empty output means there is nothing to release. Run `./version.sh` to see the app version. To rehearse locally, run `./test.sh` and `./Tools/package.sh`. Find the ZIP and checksum under `.build/releases/`.
 
-You can also trigger publication by pushing the exact tag calculated for a commit on `main`. Reserve stable version tags for releases. To rehearse locally, run `./test.sh` and `./Tools/package.sh`. Find the ZIP and checksum under `.build/releases/`.
+To retry a release, open **Actions → Release Blocking → Run workflow** and select **main**. You can also push the exact tag calculated for a commit on `main`. Reserve stable version tags for releases. After publication, choose **Blocking → Check for Updates…** in an older production copy.
 
 ## Build and verify
 
