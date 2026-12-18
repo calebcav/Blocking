@@ -228,28 +228,43 @@ struct PropTile:View {
     @EnvironmentObject private var shelf:ShelfDrag
     @GestureState private var dragging=false
     @LocalState private var hover=false
-    var body:some View {
+
+    private var tileLabel:some View {
         let accent=active ? butter:kind.module ? mint:aqua
+        let tint=accent.opacity(active ? 0.21:hover ? 0.15:0.045)
+        let border=active ? butter:hover ? accent.opacity(0.6):hairline
+        let shape=RoundedRectangle(cornerRadius:13)
+        return VStack(spacing:1) {
+            Image(decorative:Library.image(kind),scale:2).resizable().scaledToFit().frame(height:55)
+                .shadow(color:.black.opacity(0.43),radius:4,y:5)
+                .offset(y:hover || active ? -3:1).scaleEffect(hover ? 1.065:1)
+            Text(kind.catalogName).font(.system(size:11,weight:.semibold,design:.rounded))
+                .lineLimit(1).minimumScaleFactor(0.85)
+        }.padding(.horizontal,3).frame(maxWidth:.infinity).frame(height:88)
+            .foregroundStyle(active ? butter:Color.white.opacity(0.92))
+            .background(LinearGradient(colors:[tint,.clear],startPoint:.top,endPoint:.bottom))
+            .background(raised).clipShape(shape)
+            .overlay(shape.stroke(border,lineWidth:active ? 2:1))
+            .contentShape(Rectangle())
+    }
+
+    private var placementDrag:some Gesture {
+        DragGesture(minimumDistance:4,coordinateSpace:.global)
+            .updating($dragging){_,active,_ in active=true}
+            .onChanged{shelf.move(kind,$0.location)}
+            .onEnded{shelf.release($0.location)}
+    }
+
+    private var placementHelp:String {
+        let hint=kind.module ? "Snap together or extend in the inspector":"Click to place or drag into the room"
+        return "\(kind.catalogName)  ·  \(feet(kind.size[0])) × \(feet(kind.size[1]))  ·  \(hint)"
+    }
+
+    var body:some View {
         ZStack(alignment:.topTrailing) {
-            Button(action:choose){
-                VStack(spacing:1) {
-                    Image(decorative:Library.image(kind),scale:2).resizable().scaledToFit().frame(height:55)
-                        .shadow(color:.black.opacity(0.43),radius:4,y:5)
-                        .offset(y:hover || active ? -3:1).scaleEffect(hover ? 1.065:1)
-                    Text(kind.catalogName).font(.system(size:11,weight:.semibold,design:.rounded))
-                        .lineLimit(1).minimumScaleFactor(0.85)
-                }.padding(.horizontal,3).frame(maxWidth:.infinity).frame(height:88)
-                .foregroundStyle(active ? butter:Color.white.opacity(0.92))
-                .background(LinearGradient(colors:[accent.opacity(active ? 0.21:hover ? 0.15:0.045),.clear],startPoint:.top,endPoint:.bottom))
-                .background(raised).clipShape(RoundedRectangle(cornerRadius:13))
-                .overlay(RoundedRectangle(cornerRadius:13).stroke(active ? butter:hover ? accent.opacity(0.6):hairline,lineWidth:active ? 2:1))
-                .contentShape(Rectangle())
-            }.buttonStyle(.plain)
+            Button(action:choose){tileLabel}.buttonStyle(.plain)
                 .accessibilityAddTraits(active ? .isSelected:[])
-                .highPriorityGesture(DragGesture(minimumDistance:4,coordinateSpace:.global)
-                    .updating($dragging){_,active,_ in active=true}
-                    .onChanged{shelf.move(kind,$0.location)}
-                    .onEnded{shelf.release($0.location)})
+                .highPriorityGesture(placementDrag)
                 .onChange(of:dragging){if !dragging,shelf.sample?.released != true {shelf.cancel()}}
                 .contextMenu {Button(favorite ? "Remove from Favorites":"Add to Favorites",action:star)}
             if kind.module {
@@ -264,7 +279,7 @@ struct PropTile:View {
                 }.buttonStyle(.plain).padding(3).accessibilityLabel(favorite ? "Unfavorite":"Favorite")
             }
         }.onHover{hover=$0}.animation(.easeOut(duration:0.13),value:hover)
-        .help(kind.catalogName+"  ·  "+feet(kind.size[0])+" × "+feet(kind.size[1])+"  ·  "+(kind.module ? "Snap together or extend in the inspector":"Click to place or drag into the room"))
+        .help(placementHelp)
     }
 }
 
