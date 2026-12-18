@@ -8,16 +8,25 @@ import UniformTypeIdentifiers
 
     var body:some Scene {
         Window(AppEdition.current.name,id:"workspace"){
-            Workspace(renderer:renderer,motionMode:motionMode).preferredColorScheme(.dark).tint(butter)
+            Workspace(renderer:renderer,motionMode:motionMode)
                 .frame(minWidth:1050,minHeight:700)
+                .studioWindow()
         }.defaultSize(width:1380,height:860)
         .commands {BlockingCommands()}
 
         Settings {
             RendererPanel(mode:$motionMode,renderer:renderer)
-                .preferredColorScheme(.dark).tint(butter)
+                .studioWindow()
                 .onAppear {renderer.compare()}
         }.windowResizability(.contentSize)
+    }
+}
+
+private extension View {
+    func studioWindow()->some View {
+        preferredColorScheme(.dark).tint(butter)
+            .containerBackground(ink,for:.window)
+            .toolbarBackgroundVisibility(.hidden,for:.windowToolbar)
     }
 }
 

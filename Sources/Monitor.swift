@@ -26,6 +26,10 @@ struct MonitorHost<Content:View>:NSViewRepresentable {
             let panel=NSPanel(contentRect:NSRect(x:0,y:0,width:864,height:684),
                               styleMask:[.titled,.closable,.resizable,.miniaturizable],backing:.buffered,defer:false)
             panel.title=AppEdition.current.name+"   ·   Camera monitor"
+            panel.appearance=NSAppearance(named:.darkAqua)
+            panel.backgroundColor=NSColor(ink)
+            panel.titlebarAppearsTransparent=true
+            panel.titlebarSeparatorStyle = .none
             panel.isReleasedWhenClosed=false
             panel.isFloatingPanel=true
             panel.hidesOnDeactivate=true
