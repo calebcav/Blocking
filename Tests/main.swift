@@ -2638,14 +2638,22 @@ do {
     for raw in ["v0.2.0","0.2","1.2.3-beta","1.02.3","1.-1.0","1.0.0/other","1.2.3.4","1.2.+3"] {
         check(AppVersion(raw)==nil,"reject invalid stable version "+raw)
     }
-    func response(_ tag:String,draft:Bool=false,preview:Bool=false,asset:String="Blocking-0.10.0-macOS.zip")throws->ProductionRelease {
-        let body:[String:Any]=["tag_name":tag,"draft":draft,"prerelease":preview,
-                               "assets":[["name":asset,"state":"uploaded","browser_download_url":"https://example.com/other.zip"]]]
+    func response(_ tag:String,draft:Bool=false,preview:Bool=false,asset:String="Blocking-0.10.0-macOS.zip",
+                  state:String="uploaded",digest:String?=nil)throws->ProductionRelease {
+        var file=["name":asset,"state":state,"browser_download_url":"https://example.com/other.zip"]
+        file["digest"]=digest
+        let body:[String:Any]=["tag_name":tag,"draft":draft,"prerelease":preview,"assets":[file]]
         return try ProductionRelease.result(data:JSONSerialization.data(withJSONObject:body),status:200,installed:installed)
     }
     let next=AppVersion("0.10.0")!
-    check(try response("v0.10.0") == .newer(next,hasInstaller:true),"offer a newer published asset")
-    check(try response("v0.10.0",asset:"other.zip") == .newer(next,hasInstaller:false),"fallback to release page without asset")
+    let hash=String(repeating:"ab09",count:16),digest="sha256:"+hash
+    check(try response("v0.10.0",digest:digest) == .newer(next,sha256:hash),"pin the exact release asset digest")
+    check(try response("v0.10.0",asset:"other.zip",digest:digest) == .newer(next,sha256:nil),"ignore unrelated asset digest")
+    check(try response("v0.10.0",state:"new",digest:digest) == .newer(next,sha256:nil),"ignore incomplete uploads")
+    check(try response("v0.10.0") == .newer(next,sha256:nil),"manual fallback without a digest")
+    for invalid in ["sha256:abc","sha1:"+hash,"sha256:"+String(repeating:"z",count:64),digest+"0"] {
+        check(try response("v0.10.0",digest:invalid) == .newer(next,sha256:nil),"reject malformed release digest")
+    }
     check(try response("v0.2.0") == .current,"same version")
     check(try response("v0.1.0") == .current,"never offer a downgrade")
     check(try response("v1.0.0",draft:true) == .unavailable,"skip drafts")
@@ -2678,12 +2686,22 @@ do {
     }
     try fixture(source,"0.2.0")
     check(try InstallPlan(source:source,folder:folder).previous==nil,"first install")
+    let original=AppVersion("0.1.0")!,next=AppVersion("0.2.0")!
+    func update(_ from:AppVersion,_ to:AppVersion)throws->InstallPlan {
+        try InstallPlan(source:source,replacing:installed,installed:from,expected:to)
+    }
+    check((try? update(original,next))==nil,"in-app update cannot create a second installation")
     try fixture(installed,"0.1")
+    check(try update(original,next).destination==installed,"update the running copy")
+    check((try? update(original,AppVersion("0.3.0")!))==nil,"reject mismatched release version")
+    check((try? update(next,next))==nil,"reject unexpected installed version")
     let upgrade=try InstallPlan(source:source,folder:folder)
     check(upgrade.previous==AppVersion("0.1.0"),"upgrade older production")
     do { _=try upgrade.install();check(false,"reject unsigned candidate") }
     catch InstallPlan.Failure.invalid {}
     check(try InstallPlan.inspect(installed,replacement:false)==AppVersion("0.1.0"),"verification failure preserves existing app")
+    try fixture(installed,"0.2.0")
+    check((try? update(next,next))==nil,"never reinstall the current version from inside the app")
     try fixture(installed,"0.3.0")
     check((try? InstallPlan(source:source,folder:folder))==nil,"refuse downgrade")
     try fixture(installed,"0.1",edition:.dev)

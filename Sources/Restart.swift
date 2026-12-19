@@ -30,13 +30,12 @@ enum LocalUpdate {
         return AppEdition.current.rebuildID(info)
     }
 
-    static func relaunch() async throws {
+    static func openReplacement() async throws {
         let config=NSWorkspace.OpenConfiguration()
         config.createsNewApplicationInstance=true
         config.activates=true
         let replacement=try await NSWorkspace.shared.openApplication(at:appURL,configuration:config)
         guard replacement.processIdentifier != ProcessInfo.processInfo.processIdentifier,
               !replacement.isTerminated else {throw CocoaError(.executableLoad)}
-        NSApp.terminate(nil)
     }
 }

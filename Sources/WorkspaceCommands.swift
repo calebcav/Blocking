@@ -27,6 +27,7 @@ extension FocusedValues {
 
 struct BlockingCommands:Commands {
     @Binding var appearance:StudioAppearance
+    @ObservedObject var updater:ProductionUpdater
     @FocusedValue(\.workspaceMenu) private var workspace
 
     private func item(_ title:String,_ action:WorkspaceAction,enabled:Bool=true)->some View {
@@ -41,7 +42,9 @@ struct BlockingCommands:Commands {
 
     var body:some Commands {
         CommandGroup(after:.appInfo) {
-            if AppEdition.current == .production {CheckForUpdates()}
+            if AppEdition.current == .production {
+                Button("Check for Updates…"){updater.check()}.disabled(!updater.idle)
+            }
         }
         CommandGroup(replacing:.newItem) {
             item("New Empty Room",.newRoom).keyboardShortcut("n")

@@ -91,4 +91,4 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then args=(--verify-tag); fi
           gh release create "v$VERSION" "$archive" "$archive.sha256" \
             "${args[@]}" --latest --title "Blocking $VERSION" --generate-notes \
-            --notes "Download **Blocking-$VERSION-macOS.zip**, unzip and open **Install or Update Blocking.command**. Builds locally on an Apple Silicon Mac with Apple’s Command Line Tools. Your existing production workspace is preserved."
+            --notes "In Blocking, choose **Check for Updates…**, then **Prepare Update** and **Install and Restart**. For first installs and older versions that offer **Download Update**, unzip **Blocking-$VERSION-macOS.zip** and open **Install or Update Blocking.command**. Requires Apple Silicon and Apple’s Command Line Tools. Your workspace is preserved."

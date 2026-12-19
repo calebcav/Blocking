@@ -31,8 +31,7 @@ import AppKit
             }
             if let old=try plan.install() {
                 do {
-                    try fm.trashItem(at:old,resultingItemURL:nil)
-                    try? fm.removeItem(at:old.deletingLastPathComponent())
+                    try InstallPlan.trashBackup(old)
                 } catch {
                     print("Your previous app is at \(old.path)")
                     NSWorkspace.shared.activateFileViewerSelecting([old])

@@ -20,13 +20,12 @@ struct AppVersion:Comparable,CustomStringConvertible,Sendable {
 enum ProductionRelease:Equatable,Sendable {
     case unavailable
     case current
-    case newer(AppVersion,hasInstaller:Bool)
+    case newer(AppVersion,sha256:String?)
 
     static let releases=URL(string:"https://github.com/calebcav/Blocking/releases")!
     static let latest=URL(string:"https://api.github.com/repos/calebcav/Blocking/releases/latest")!
 
-    // Construct browser destinations from a validated version and our own
-    // repository. A remote description or asset URL never controls navigation.
+    // Neither the download nor browser navigation uses an asset-supplied URL.
     static func page(_ version:AppVersion)->URL {
         releases.appendingPathComponent("tag").appendingPathComponent(version.tag)
     }
@@ -35,7 +34,7 @@ enum ProductionRelease:Equatable,Sendable {
     }
 
     private struct Release:Decodable {
-        struct Asset:Decodable {let name:String,state:String}
+        struct Asset:Decodable {let name:String,state:String,digest:String?}
         let tag_name:String,draft:Bool,prerelease:Bool
         let assets:[Asset]
     }
@@ -62,8 +61,15 @@ enum ProductionRelease:Equatable,Sendable {
             throw Failure.invalid
         }
         guard version>installed else {return .current}
-        let ready=release.assets.contains{$0.name==version.archive && $0.state=="uploaded"}
-        return .newer(version,hasInstaller:ready)
+        // Pin the download to the digest GitHub returned for this exact asset
+        // when the user was offered the update. Older releases can lack it.
+        let asset=release.assets.first{$0.name==version.archive && $0.state=="uploaded"}
+        guard let digest=asset?.digest,digest.hasPrefix("sha256:") else {return .newer(version,sha256:nil)}
+        let hex=digest.dropFirst(7)
+        guard hex.utf8.count==64,hex.utf8.allSatisfy({(48...57).contains($0) || (97...102).contains($0)}) else {
+            return .newer(version,sha256:nil)
+        }
+        return .newer(version,sha256:String(hex))
     }
 
     static func check(installed:AppVersion) async throws ->Self {

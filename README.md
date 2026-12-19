@@ -20,7 +20,11 @@ You'll need an **Apple Silicon Mac** and Apple's [Command Line Tools for Xcode](
 
 The installer updates **Blocking.app** in Applications or your personal Applications folder. It verifies the replacement before swapping the apps and moves the previous copy to the Trash. Your saved workspace stays in place. Choose **Blocking → About Blocking** to see the installed version.
 
-**For future updates**, choose **Blocking → Check for Updates…**. The app contacts GitHub only when you choose this command. Select **Download Update**, unzip the download and run the installer again. If your copy predates this menu, install the first update from GitHub Releases.
+**For future updates**, choose **Blocking → Check for Updates…** and select **Prepare Update**. Blocking checks GitHub only on request. It verifies the download against GitHub’s SHA-256 digest and builds the release in a temporary folder using Apple’s Command Line Tools. Keep working while it builds, or choose **Cancel**.
+
+When the update is ready, finish any exports, pause playback and choose **Install and Restart** in the workspace. Blocking saves the workspace, verifies the replacement and swaps the app you opened in place. It moves the old copy to the Trash after the new one opens. If the new copy fails to launch, Blocking tries to restore the previous one. **Discard** removes the prepared update.
+
+If your current version still offers **Download Update**, use the ZIP installer above once to get the in-app updater. Manual installation also works if GitHub has no verifiable package or the app can’t write to its folder.
 
 You can also run `bash "Install or Update Blocking.command"` in Terminal from the extracted folder. To verify a download, save the matching `.zip.sha256` beside the ZIP and run `shasum -a 256 -c Blocking-X.Y.Z-macOS.zip.sha256` there, replacing X.Y.Z with the release version.
 
@@ -35,7 +39,7 @@ Keep the yellow **Blocking.app** in Applications for everyday work. Clone the re
 | App | `Blocking.app` | `Blocking Dev.app` |
 | Build from the checkout | `./build.sh release` | `./build.sh` or `./build.sh dev` |
 | Launcher | `Launch Blocking.command` | `Launch Blocking Dev.command` |
-| Rebuild behavior | Stays on the installed version until you replace it | Reopens after a rebuild when the editor is idle |
+| Rebuild behavior | Updates when you choose Install and Restart | Reopens after a rebuild when the editor is idle |
 
 Each app has its own autosaved workspace, favorites and renderer settings. Your existing workspace stays with production. Dev starts fresh. To try a production project in Dev, use **File → Save Project As…** in Blocking, then **File → Import Scan or Project…** in Blocking Dev. Keep a separate copy when testing changes to project files.
 

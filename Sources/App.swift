@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 @main struct BlockingApp: App {
     private let renderer=RendererSettings()
+    @StateObject private var updater=ProductionUpdater()
     @AppStorage("blocking.motionMode") private var motionMode=MotionMode.automatic
     @AppStorage("blocking.appearance") private var appearance=StudioAppearance.dark
 
@@ -11,11 +12,11 @@ import UniformTypeIdentifiers
 
     var body:some Scene {
         Window(AppEdition.current.name,id:"workspace"){
-            Workspace(renderer:renderer,motionMode:motionMode)
+            Workspace(renderer:renderer,motionMode:motionMode,updater:updater)
                 .frame(minWidth:1050,minHeight:700)
                 .studioWindow()
         }.defaultSize(width:1380,height:860)
-        .commands {BlockingCommands(appearance:$appearance)}
+        .commands {BlockingCommands(appearance:$appearance,updater:updater)}
 
         Settings {
             RendererPanel(appearance:$appearance,mode:$motionMode,renderer:renderer)
@@ -42,6 +43,7 @@ struct Workspace:View {
     @LocalState private var is3D=true
     @ObservedObject var renderer:RendererSettings
     let motionMode:MotionMode
+    @ObservedObject var updater:ProductionUpdater
     @LocalState private var editingLayout=false
     @LocalState private var category=Library.Group.furniture
     @LocalState private var pending:Kind?
@@ -108,9 +110,10 @@ struct Workspace:View {
     @LocalState private var exportStop:StillStop?
     @LocalState private var progress=0.0
     @LocalState private var recovery=false
-    init(renderer:RendererSettings,motionMode:MotionMode){
+    init(renderer:RendererSettings,motionMode:MotionMode,updater:ProductionUpdater){
         self.renderer=renderer
         self.motionMode=motionMode
+        self.updater=updater
         let previous=UserDefaults.standard.data(forKey:Self.key)
         let decoded=previous.flatMap{try? Project.read($0)}
         let initial=decoded ?? Project()
@@ -352,7 +355,7 @@ struct Workspace:View {
         if !s.items.contains(where:{$0.id==selected}) {selected=nil}
     }
     private var workspaceMenu:WorkspaceMenu? {
-        guard !editingLayout,!planExporting,error==nil else {return nil}
+        guard !editingLayout,!planExporting,!updater.installing,error==nil else {return nil}
         let item=s.items.first{$0.id==selected}
         return WorkspaceMenu(canSave:!exporting,canDuplicate:item.map(s.canDuplicate) ?? false,
                              canRotate:pending?.canTurnBeforePlacement ?? (item?.rotatable==true),canAddCamera:s.canAddCamera,canAddKey:s.items.count<180,
@@ -791,6 +794,16 @@ struct Workspace:View {
         .onExitCommand{shelfDrag.cancel(untilRelease:true);pending=nil;search=0}
         .onReceive(NotificationCenter.default.publisher(for:NSApplication.didResignActiveNotification)){_ in shelfDrag.cancel()}
     }
+    private var canRestart:Bool {
+        !editingLayout && !exporting && !planExporting && !transport.playing && error==nil && project.live.valid
+    }
+    private func saveForRestart()throws {
+        if let window=NSApp.keyWindow,window.firstResponder is NSTextView,!window.makeFirstResponder(nil) {
+            throw CocoaError(.userCancelled)
+        }
+        guard canRestart else {throw CocoaError(.userCancelled)}
+        UserDefaults.standard.set(try JSONEncoder().encode(project),forKey:Self.key)
+    }
     var body:some View {
         Group {
             if page == .onSet {
@@ -801,6 +814,10 @@ struct Workspace:View {
                              policy:power.policy,header:header,tab:$planTab,back:{navigate(.editor)},open:recall)
             } else {editor}
         }.focusedSceneValue(\.workspaceMenu,workspaceMenu)
+        .safeAreaInset(edge:.top,spacing:0) {
+            if !updater.idle {UpdateStatus(updater:updater,canRestart:canRestart,save:saveForRestart)}
+        }
+        .disabled(updater.installing)
         .onReceive(NotificationCenter.default.publisher(for:NSApplication.didBecomeActiveNotification)){_ in power.refresh()}
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for:NSWorkspace.didWakeNotification)){_ in power.refresh()}
         .task(id:power.policy.onBattery) {
@@ -838,16 +855,16 @@ struct Workspace:View {
             while !Task.isCancelled {
                 do {try await Task.sleep(for:.seconds(2))} catch {return}
                 guard let installed=LocalUpdate.installedID(at:app),installed != lastAttempt,
-                      !editingLayout,!exporting,!planExporting,!transport.playing,error==nil,NSApp.modalWindow==nil,
-                      NSEvent.pressedMouseButtons==0,project.live.valid else {continue}
+                      canRestart,NSApp.modalWindow==nil,NSEvent.pressedMouseButtons==0 else {continue}
                 if let window=NSApp.keyWindow,window.firstResponder is NSTextView {
                     _=window.makeFirstResponder(nil)
                     continue
                 }
                 lastAttempt=installed
                 do {
-                    UserDefaults.standard.set(try JSONEncoder().encode(project),forKey:Self.key)
-                    try await LocalUpdate.relaunch()
+                    try saveForRestart()
+                    try await LocalUpdate.openReplacement()
+                    NSApp.terminate(nil)
                 } catch { self.error="Could not reopen Blocking Dev. Your current window is still open. "+error.localizedDescription }
             }
         }
