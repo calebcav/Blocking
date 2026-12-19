@@ -470,8 +470,8 @@ struct Inspector:View {
                         Image(decorative:Library.image(kind),scale:2).resizable().scaledToFit().frame(height:35)
                         Text(kind == .section ? "Seat":kind.rawValue).font(.caption.bold())
                     }.frame(maxWidth:.infinity).padding(.vertical,6)
-                        .foregroundStyle(sectionType==kind ? ink:soft)
-                        .background(sectionType==kind ? butter:raised,in:RoundedRectangle(cornerRadius:9))
+                        .foregroundStyle(sectionType==kind ? midnight:soft)
+                        .background(sectionType==kind ? gold:raised,in:RoundedRectangle(cornerRadius:9))
                 }.buttonStyle(.plain)
             }
         }

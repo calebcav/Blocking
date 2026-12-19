@@ -211,7 +211,7 @@ struct ShootPlanner:View {
             }
             .draggable(shot.id.uuidString) {
                 Label(shot.displayTitle,systemImage:"film").lineLimit(1).frame(maxWidth:230)
-                    .padding(10).foregroundStyle(ink).background(butter,in:RoundedRectangle(cornerRadius:10))
+                    .padding(10).foregroundStyle(midnight).background(gold,in:RoundedRectangle(cornerRadius:10))
             }
             .overlay(alignment:.leading){if target==clip.id {Capsule().fill(butter).frame(width:4)}}
             .dropDestination(for:String.self){values,_ in

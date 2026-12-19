@@ -359,9 +359,9 @@ private struct ComparisonFrame:View {
             ZStack(alignment:.leading) {
                 Color.black.overlay {ReferenceOverlay(reference:opaque,ratio:setup.framing.ratio)}
                     .mask(alignment:.trailing){Rectangle().frame(width:max(0,width-x))}
-                Rectangle().fill(butter).frame(width:2).offset(x:x-1)
-                Image(systemName:"arrow.left.and.right").font(.caption.bold()).foregroundStyle(ink)
-                    .frame(width:27,height:27).background(butter,in:Circle()).offset(x:x-13.5)
+                Rectangle().fill(gold).frame(width:2).offset(x:x-1)
+                Image(systemName:"arrow.left.and.right").font(.caption.bold()).foregroundStyle(midnight)
+                    .frame(width:27,height:27).background(gold,in:Circle()).offset(x:x-13.5)
             }.contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance:0).onChanged{value in
                     split=bound(value.location.x/max(1,width),0,1)

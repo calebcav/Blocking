@@ -26,7 +26,6 @@ struct MonitorHost<Content:View>:NSViewRepresentable {
             let panel=NSPanel(contentRect:NSRect(x:0,y:0,width:864,height:684),
                               styleMask:[.titled,.closable,.resizable,.miniaturizable],backing:.buffered,defer:false)
             panel.title=AppEdition.current.name+"   ·   Camera monitor"
-            panel.appearance=NSAppearance(named:.darkAqua)
             panel.backgroundColor=NSColor(ink)
             panel.titlebarAppearsTransparent=true
             panel.titlebarSeparatorStyle = .none
@@ -97,7 +96,7 @@ struct RenderButton:View {
         Button{open.toggle()}label:{
             HStack(spacing:5) {
                 Image(systemName:cinema ? "sparkles":onBattery ? "leaf.fill":"photo")
-                    .foregroundStyle(open || cinema ? ink:(onBattery ? mint:.white))
+                    .foregroundStyle(open || cinema ? midnight:(onBattery ? mint:studioText))
                 if !compact {
                     Text(cinema ? "Cinematic":"Standard")
                 }
@@ -109,7 +108,7 @@ struct RenderButton:View {
             .accessibilityValue(cinema ? "Cinematic":"Standard")
             .popover(isPresented:$open){
                 RenderControls(s:$s,cinema:$cinema,onBattery:onBattery).padding(16).frame(width:328).background(panel)
-                    .preferredColorScheme(.dark).tint(butter)
+                    .tint(butter)
             }
     }
 }
@@ -160,8 +159,8 @@ struct RenderControls:View {
                             Spacer()
                             Text(String(option.rawValue)+" px").font(.caption.monospacedDigit())
                         }.padding(.horizontal,10).frame(height:34)
-                            .foregroundStyle(selected ? ink:soft)
-                            .background(selected ? butter:raised,in:RoundedRectangle(cornerRadius:9))
+                            .foregroundStyle(selected ? midnight:soft)
+                            .background(selected ? gold:raised,in:RoundedRectangle(cornerRadius:9))
                             .contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected:[])
                 }
@@ -186,7 +185,7 @@ struct FrameButton:View {
         }.buttonStyle(.plain).help("Aspect ratio, anamorphic framing, color LUT and guides")
         .popover(isPresented:$open){
             FramingControls(s:$s).padding(16).frame(width:312).background(panel)
-                .preferredColorScheme(.dark).tint(butter)
+                .tint(butter)
         }
     }
 }
@@ -211,7 +210,7 @@ struct FramingControls:View {
                                 .frame(width:r.width,height:r.height).frame(height:18)
                             Text(ratio.rawValue).font(.system(size:11,weight:.medium))
                         }.frame(maxWidth:.infinity,minHeight:49)
-                            .foregroundStyle(active ? ink:soft).background(active ? butter:raised,in:RoundedRectangle(cornerRadius:7))
+                            .foregroundStyle(active ? midnight:soft).background(active ? gold:raised,in:RoundedRectangle(cornerRadius:7))
                     }.buttonStyle(.plain).accessibilityAddTraits(active ? .isSelected:[])
                 }
             }
@@ -313,7 +312,7 @@ struct CompositionGuides:View {
                 for t in [0.05,0.10] {
                     let p=Path(area.insetBy(dx:w*t,dy:h*t))
                     ctx.stroke(p,with:.color(.black.opacity(0.4)),lineWidth:1.5)
-                    ctx.stroke(p,with:.color(butter.opacity(0.84)),style:StrokeStyle(lineWidth:1,dash:t==0.05 ? []:[4,4]))
+                    ctx.stroke(p,with:.color(gold.opacity(0.84)),style:StrokeStyle(lineWidth:1,dash:t==0.05 ? []:[4,4]))
                 }
             }
         }.allowsHitTesting(false)

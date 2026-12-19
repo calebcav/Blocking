@@ -21,11 +21,18 @@ import SwiftUI
 }
 
 struct RendererPanel:View {
+    @Binding var appearance:StudioAppearance
     @Binding var mode:MotionMode
     @ObservedObject var renderer:RendererSettings
 
     var body:some View {
         VStack(alignment:.leading,spacing:18) {
+            HStack {
+                Label("Appearance",systemImage:"circle.lefthalf.filled").font(.headline)
+                Spacer()
+                AppearancePicker(appearance:$appearance).labelsHidden().pickerStyle(.segmented).frame(width:260)
+            }
+            Divider()
             HStack {
                 Label("3D room renderer",systemImage:"speedometer").font(.title2.bold())
                 Spacer()

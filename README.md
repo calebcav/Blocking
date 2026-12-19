@@ -45,6 +45,8 @@ The Dev launcher rebuilds when source files or resources change. The production 
 
 Open **Blocking.app** and choose **File → Open Example → Studio Loft** to try the room pictured above. Choose **File → New Empty Room** (⌘N) to start with your own measurements.
 
+Choose **View → Appearance → Light** for a light workspace, **Dark** for the default look, or **System** to follow macOS. You can also change this in **Settings** (⌘,). Blocking remembers your choice. Camera images and exports keep their original colors.
+
 The gold tab at the top shows which workspace you're in. **Floor plan** and **3D room** edit the same set, so you can switch views without losing a placement.
 
 | Workspace | Shortcut | What to try |
@@ -390,7 +392,7 @@ Turning a standing or seated person switches off **Face camera** for that person
 
 | Keys | Action |
 | --- | --- |
-| ⌘, | Open Settings for the 3D renderer and benchmark results |
+| ⌘, | Open Settings for appearance, the 3D renderer and benchmark results |
 | ⌘N | Start a new empty room |
 | ⌘1 / ⌘2 | Floor plan / 3D room |
 | ⌘3 | Open or close the shoot plan |

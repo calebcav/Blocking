@@ -5,6 +5,9 @@ import UniformTypeIdentifiers
 @main struct BlockingApp: App {
     private let renderer=RendererSettings()
     @AppStorage("blocking.motionMode") private var motionMode=MotionMode.automatic
+    @AppStorage("blocking.appearance") private var appearance=StudioAppearance.dark
+
+    init(){appearance.apply()}
 
     var body:some Scene {
         Window(AppEdition.current.name,id:"workspace"){
@@ -12,10 +15,10 @@ import UniformTypeIdentifiers
                 .frame(minWidth:1050,minHeight:700)
                 .studioWindow()
         }.defaultSize(width:1380,height:860)
-        .commands {BlockingCommands()}
+        .commands {BlockingCommands(appearance:$appearance)}
 
         Settings {
-            RendererPanel(mode:$motionMode,renderer:renderer)
+            RendererPanel(appearance:$appearance,mode:$motionMode,renderer:renderer)
                 .studioWindow()
                 .onAppear {renderer.compare()}
         }.windowResizability(.contentSize)
@@ -24,7 +27,7 @@ import UniformTypeIdentifiers
 
 private extension View {
     func studioWindow()->some View {
-        preferredColorScheme(.dark).tint(butter)
+        tint(butter)
             .containerBackground(ink,for:.window)
             .toolbarBackgroundVisibility(.hidden,for:.windowToolbar)
     }
@@ -512,9 +515,9 @@ struct Workspace:View {
                 ForEach(MonitorMix.allCases,id:\.self){ mode in
                     Button{mix=mode} label:{
                         Text(mode.rawValue).lineLimit(1).font(.system(size:11,weight:.semibold,design:.rounded))
-                            .foregroundStyle(mix==mode ? ink:soft)
+                            .foregroundStyle(mix==mode ? midnight:soft)
                             .frame(maxWidth:.infinity,minHeight:24)
-                            .background(mix==mode ? butter:Color.clear,in:RoundedRectangle(cornerRadius:6))
+                            .background(mix==mode ? gold:Color.clear,in:RoundedRectangle(cornerRadius:6))
                             .contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityAddTraits(mix==mode ? .isSelected:[])
                 }
@@ -582,7 +585,7 @@ struct Workspace:View {
                     }.monospacedDigit().font(.caption).foregroundStyle(soft)
                 }
             }.padding(.horizontal,full ? 18:9).padding(.vertical,10)
-        }.background(ink).environment(\.colorScheme,.dark).tint(butter)
+        }.background(ink).tint(butter)
         .focusedSceneValue(\.workspaceMenu,workspaceMenu)
     }
     var side:some View {
@@ -683,7 +686,7 @@ struct Workspace:View {
                     category=group;catalogQuery="";pending=nil
                 }label:{
                     if group == .favorites {
-                        Image(systemName:group.icon).foregroundStyle(active ? ink:Color(hex:0xFF998F))
+                        Image(systemName:group.icon).foregroundStyle(active ? midnight:coral)
                     } else {
                         Text(group.rawValue).fixedSize()
                     }
@@ -878,8 +881,8 @@ struct Workspace:View {
                     } else {
                         Image(systemName:"cube.fill").font(.system(size:19,weight:.bold))
                     }
-                }.foregroundStyle(ink).frame(width:35,height:35)
-                    .background(AppEdition.current == .dev ? aqua:butter,in:RoundedRectangle(cornerRadius:11))
+                }.foregroundStyle(midnight).frame(width:35,height:35)
+                    .background(AppEdition.current == .dev ? devAqua:gold,in:RoundedRectangle(cornerRadius:11))
                     .accessibilityHidden(true)
                 Text("Blocking").font(.system(size:19,weight:.bold,design:.rounded))
                     .accessibilityLabel(AppEdition.current.name)

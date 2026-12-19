@@ -36,9 +36,9 @@ struct LightLab:View {
                     Button{tab=i}label:{
                         Label(["Room","Sun","Meter"][i],systemImage:["cube","sun.max","gauge.medium"][i])
                             .font(.system(size:12,weight:.semibold,design:.rounded))
-                            .foregroundStyle(i==tab ? ink:soft)
+                            .foregroundStyle(i==tab ? midnight:soft)
                             .frame(maxWidth:.infinity,minHeight:27)
-                            .background(i==tab ? butter:Color.clear,in:RoundedRectangle(cornerRadius:7))
+                            .background(i==tab ? gold:Color.clear,in:RoundedRectangle(cornerRadius:7))
                             .contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityAddTraits(i==tab ? .isSelected:[])
                 }

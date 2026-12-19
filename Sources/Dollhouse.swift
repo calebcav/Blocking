@@ -25,6 +25,8 @@ private struct LiveRoom:View {
 }
 
 private struct RoomBackdrop:View {
+    private static let center=Color(light:0xF9FAFD,dark:Color(hex:0x51566A))
+    private static let edge=Color(light:0xD9DFEC,dark:Color(hex:0x2B2E3D))
     var body:some View {
         Canvas {ctx,size in
             var dots=Path()
@@ -33,9 +35,9 @@ private struct RoomBackdrop:View {
                     dots.addEllipse(in:CGRect(x:x,y:y,width:1.6,height:1.6))
                 }
             }
-            ctx.fill(dots,with:.color(.white.opacity(0.13)))
+            ctx.fill(dots,with:.color(studioText.opacity(0.13)))
         }
-        .background(RadialGradient(colors:[Color(hex:0x51566A),Color(hex:0x2B2E3D)],center:.center,startRadius:8,endRadius:480))
+        .background(RadialGradient(colors:[Self.center,Self.edge],center:.center,startRadius:8,endRadius:480))
     }
 }
 
@@ -163,7 +165,7 @@ struct Dollhouse:View {
             Button{orbit.zoom=max(0.5,orbit.zoom/1.2)}label:{Image(systemName:"minus.magnifyingglass")}.help("Zoom out")
             Button{orbit.zoom=min(4,orbit.zoom*1.2)}label:{Image(systemName:"plus.magnifyingglass")}.help("Zoom in")
             Button{orbit=Orbit(lit:orbit.lit)}label:{Image(systemName:"viewfinder")}.help("Reset 3D view")
-        }.buttonStyle(.plain).foregroundStyle(.white.opacity(0.9))
+        }.buttonStyle(.plain).foregroundStyle(studioText.opacity(0.9))
             .padding(.horizontal,12).padding(.vertical,8)
             .background(ink.opacity(0.83),in:Capsule())
     }

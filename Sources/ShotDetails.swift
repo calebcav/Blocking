@@ -56,7 +56,7 @@ struct PlanTile:View {
     private var preview:some View {
         BoardImage(setup:setup).clipShape(RoundedRectangle(cornerRadius:9))
             .overlay(alignment:.topLeading) {
-                Text(clip.indexLabel).font(.caption.bold().monospacedDigit())
+                Text(clip.indexLabel).font(.caption.bold().monospacedDigit()).foregroundStyle(.white)
                     .padding(.horizontal,7).padding(.vertical,4)
                     .background(.black.opacity(0.72),in:RoundedRectangle(cornerRadius:6)).padding(7)
             }
@@ -71,7 +71,7 @@ struct PlanTile:View {
     private var info:some View {
         VStack(alignment:.leading,spacing:5) {
             HStack(spacing:7) {
-                Text(shot.displayTitle).font(.headline).lineLimit(1).foregroundStyle(active ? butter:.white)
+                Text(shot.displayTitle).font(.headline).lineLimit(1).foregroundStyle(active ? butter:studioText)
                 Spacer(minLength:0)
                 if shot.reference != nil {Image(systemName:"photo").foregroundStyle(soft)}
                 if short {Image(systemName:"bag.badge.plus").foregroundStyle(amber).help("Equipment needed")}

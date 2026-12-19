@@ -1,16 +1,6 @@
 import SwiftUI
 import AppKit
 
-extension Color {
-    init(hex:Int) {self.init(red:Double(hex>>16)/255,green:Double((hex>>8)&255)/255,blue:Double(hex&255)/255)}
-}
-let ink=Color(hex:0x171923)
-let butter=Color(hex:0xFFCF70)
-let shelfColor=Color(hex:0x242631)
-let soft=Color(hex:0xB6B9CC)
-let raised=Color(hex:0x313440)
-let hairline=Color.white.opacity(0.085)
-
 struct StudioButton:ButtonStyle {
     var active=false
     var bold=false
@@ -19,8 +9,8 @@ struct StudioButton:ButtonStyle {
         configuration.label
             .font(.system(size:12,weight:.semibold,design:.rounded))
             .padding(.horizontal,11).frame(height:32)
-            .foregroundStyle(active ? ink:(bold ? .white:soft))
-            .background(active ? butter:(bold ? raised:Color.clear),in:RoundedRectangle(cornerRadius:10))
+            .foregroundStyle(active ? midnight:(bold ? studioText:soft))
+            .background(active ? gold:(bold ? raised:Color.clear),in:RoundedRectangle(cornerRadius:10))
             .contentShape(Rectangle())
             .opacity(!enabled ? 0.34:configuration.isPressed ? 0.72:1)
             .scaleEffect(configuration.isPressed ? 0.95:1)
@@ -156,7 +146,7 @@ struct BlockedDrop:PreferenceKey,Equatable {
     }
 }
 
-private let blockedRed=Color(hex:0xFF8078)
+private let blockedRed=Color(light:0xAD2E32,dark:Color(hex:0xFF8078))
 
 private struct FloatingModel:View,Equatable {
     let item:Item
@@ -166,7 +156,7 @@ private struct FloatingModel:View,Equatable {
         let model=item.floatingModel(orbit:orbit,scale:scale)
         Image(decorative:model.image,scale:1).resizable()
             .frame(width:model.size.width,height:model.size.height)
-            .shadow(color:.black.opacity(0.45),radius:5,y:3)
+            .shadow(color:studioShadow.opacity(0.45),radius:5,y:3)
             .offset(y:-model.lift).opacity(0.91)
     }
 }
@@ -213,7 +203,7 @@ struct BlockedDropView:View {
                 .font(.system(size:12,weight:.bold,design:.rounded)).foregroundStyle(blockedRed)
                 .padding(.vertical,7).padding(.horizontal,11).background(ink,in:Capsule())
                 .overlay(Capsule().stroke(blockedRed.opacity(0.8),lineWidth:1.2))
-                .shadow(color:.black.opacity(0.32),radius:5,y:3).fixedSize()
+                .shadow(color:studioShadow.opacity(0.32),radius:5,y:3).fixedSize()
                 .position(x:bound(at.x,82,frame.width-82),y:bound(below>frame.height-22 ? at.y-35:below,22,frame.height-22))
         }
     }
@@ -236,12 +226,12 @@ struct PropTile:View {
         let shape=RoundedRectangle(cornerRadius:13)
         return VStack(spacing:1) {
             Image(decorative:Library.image(kind),scale:2).resizable().scaledToFit().frame(height:55)
-                .shadow(color:.black.opacity(0.43),radius:4,y:5)
+                .shadow(color:studioShadow.opacity(0.43),radius:4,y:5)
                 .offset(y:hover || active ? -3:1).scaleEffect(hover ? 1.065:1)
             Text(kind.catalogName).font(.system(size:11,weight:.semibold,design:.rounded))
                 .lineLimit(1).minimumScaleFactor(0.85)
         }.padding(.horizontal,3).frame(maxWidth:.infinity).frame(height:88)
-            .foregroundStyle(active ? butter:Color.white.opacity(0.92))
+            .foregroundStyle(active ? butter:studioText.opacity(0.92))
             .background(LinearGradient(colors:[tint,.clear],startPoint:.top,endPoint:.bottom))
             .background(raised).clipShape(shape)
             .overlay(shape.stroke(border,lineWidth:active ? 2:1))
@@ -274,7 +264,7 @@ struct PropTile:View {
             if hover || favorite {
                 Button(action:star) {
                     Image(systemName:favorite ? "heart.fill":"heart").font(.system(size:11,weight:.semibold))
-                        .foregroundStyle(favorite ? Color(hex:0xFF998F):.white).frame(width:23,height:23)
+                        .foregroundStyle(favorite ? coral:studioText).frame(width:23,height:23)
                         .background(ink.opacity(0.76),in:Circle())
                 }.buttonStyle(.plain).padding(3).accessibilityLabel(favorite ? "Unfavorite":"Favorite")
             }
@@ -347,7 +337,7 @@ struct BuildControls:View {
                 .help("Keep placing copies until you press Escape")
             ToolIcon(icon:"xmark",title:"Done placing (Esc)",action:cancel)
         }.padding(5).fixedSize().background(ink.opacity(0.97),in:RoundedRectangle(cornerRadius:15))
-            .overlay(RoundedRectangle(cornerRadius:15).stroke(hairline)).shadow(color:.black.opacity(0.28),radius:6,y:4)
+            .overlay(RoundedRectangle(cornerRadius:15).stroke(hairline)).shadow(color:studioShadow.opacity(0.28),radius:6,y:4)
     }
 }
 
@@ -430,10 +420,10 @@ struct StageTools:ViewModifier {
                 Image(systemName:"arrow.up.and.down").font(.system(size:13,weight:.bold))
                     .foregroundStyle(ink).frame(width:24,height:24).background(color,in:Circle())
                 Text(LengthInput.display(item.h)).font(.system(size:12,weight:.semibold,design:.rounded).monospacedDigit())
-                    .foregroundStyle(.white).padding(.trailing,6)
+                    .foregroundStyle(studioText).padding(.trailing,6)
             }.padding(4).background(ink,in:Capsule())
                 .overlay(Capsule().stroke(color,lineWidth:lifting==nil ? 1:2))
-                .shadow(color:.black.opacity(0.4),radius:4,y:2)
+                .shadow(color:studioShadow.opacity(0.4),radius:4,y:2)
                 .contentShape(Capsule())
                 .accessibilityLabel(item.kind == .camera ? "Tripod height":"Light height")
                 .accessibilityValue(LengthInput.display(item.h))
@@ -456,12 +446,12 @@ struct StageTools:ViewModifier {
         let knob=CGPoint(x:center.x+33*axis.x,y:center.y+33*axis.z)
         return ZStack(alignment:.topLeading){
             Circle().stroke(.black.opacity(0.34),lineWidth:3).frame(width:66,height:66).position(center).allowsHitTesting(false)
-            Circle().stroke(butter.opacity(0.93),lineWidth:1.35).frame(width:66,height:66).position(center).allowsHitTesting(false)
+            Circle().stroke(gold.opacity(0.93),lineWidth:1.35).frame(width:66,height:66).position(center).allowsHitTesting(false)
             if turning {
                 Text("\(Int(scene.rotationDegrees(o).rounded()))°").font(.caption.monospacedDigit()).padding(4).background(ink,in:Capsule()).position(center).allowsHitTesting(false)
             }
             Image(systemName:"arrow.counterclockwise").font(.system(size:13,weight:.bold))
-                .foregroundStyle(ink).frame(width:25,height:25).background(butter,in:Circle()).shadow(radius:3)
+                .foregroundStyle(midnight).frame(width:25,height:25).background(gold,in:Circle()).shadow(radius:3)
                 .contentShape(Circle()).help("Drag to rotate · Click for 90°")
                 .accessibilityLabel("Rotate "+scene.name(o))
                 .gesture(DragGesture(minimumDistance:0,coordinateSpace:.named("stageTools")).onChanged{e in

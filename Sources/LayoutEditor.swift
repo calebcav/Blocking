@@ -96,8 +96,8 @@ struct LayoutEditor:View {
                 VStack(spacing:5){
                     Image(systemName:"pencil.and.outline").font(.system(size:20)).frame(height:24)
                     Text("Draw").font(.caption.bold())
-                }.foregroundStyle(ink).frame(maxWidth:.infinity,minHeight:64)
-                    .background(butter,in:RoundedRectangle(cornerRadius:10))
+                }.foregroundStyle(midnight).frame(maxWidth:.infinity,minHeight:64)
+                    .background(gold,in:RoundedRectangle(cornerRadius:10))
             }.buttonStyle(.plain).help("Trace a custom outline for the selected room")
         }.disabled(draft.drawing).opacity(draft.drawing ? 0.55:1)
     }
@@ -147,7 +147,7 @@ struct LayoutEditor:View {
                 Image(systemName:"delete.left")
             }.font(.system(size:12,weight:.semibold,design:.rounded))
                 .padding(.horizontal,9).frame(height:28)
-                .foregroundStyle(Color(hex:0xFFAAA2))
+                .foregroundStyle(coral)
                 .background(Color.red.opacity(0.12),in:RoundedRectangle(cornerRadius:8))
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(beforeDrag != nil)
@@ -354,7 +354,7 @@ extension LayoutEditor {
         for n in 0...Int(draft.depth) {
             grid.move(to:pos(P(0,Double(n))));grid.addLine(to:pos(P(draft.width,Double(n))))
         }
-        ctx.stroke(grid,with:.color(.white.opacity(0.1)),lineWidth:0.7)
+        ctx.stroke(grid,with:.color(studioText.opacity(0.1)),lineWidth:0.7)
         ctx.stroke(Path(map.box),with:.color(soft.opacity(0.45)),style:StrokeStyle(lineWidth:1,dash:[4,5]))
         for (index,room) in draft.rooms.enumerated() where draft.adding || index != draft.selected {
             let shape=polygon(room.points)
@@ -365,7 +365,7 @@ extension LayoutEditor {
         }
         let p=draft.points
         let zone=Zone(name:"",points:p)
-        let color=invalid && p.count>=3 ? Color(hex:0xFF9187):butter
+        let color=invalid && p.count>=3 ? coral:butter
         if p.count>=3 {
             ctx.fill(polygon(p),with:.color(color.opacity(0.135)))
         }
@@ -391,8 +391,8 @@ extension LayoutEditor {
                 let next=draft.snap(hover,step:step,unit:map.unit)
                 if next != last {
                     guide.addLine(to:pos(next))
-                    length(Edge(last,next),.white)
-                    dot(next,.white,3)
+                    length(Edge(last,next),studioText)
+                    dot(next,studioText,3)
                 }
             }
             if p.count>=2 {guide.addLine(to:pos(first))}
@@ -405,7 +405,7 @@ extension LayoutEditor {
             if selected || i==hoveredWall {
                 var segment=Path()
                 segment.move(to:pos(edge.a));segment.addLine(to:pos(edge.b))
-                ctx.stroke(segment,with:.color(selected ? aqua:.white.opacity(0.7)),style:StrokeStyle(lineWidth:selected ? 5:3,lineCap:.round))
+                ctx.stroke(segment,with:.color(selected ? aqua:studioText.opacity(0.7)),style:StrokeStyle(lineWidth:selected ? 5:3,lineCap:.round))
             }
             if pixels>52 || adjacent || selected {length(edge,selected ? aqua:color,zone.area<0 ? -1:1)}
             if i==hoveredWall,commandDown,let hover,p.count<draft.limit {
@@ -547,6 +547,6 @@ extension LayoutEditor {
                     else {tap(map.point(event.startLocation),map:map,command:commandAtPress ?? commandDown)}
                     commandAtPress=nil
                 })
-        }.background(canvasBlack,in:RoundedRectangle(cornerRadius:14)).clipped()
+        }.background(canvasBackground,in:RoundedRectangle(cornerRadius:14)).clipped()
     }
 }

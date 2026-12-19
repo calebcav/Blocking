@@ -26,6 +26,7 @@ extension FocusedValues {
 }
 
 struct BlockingCommands:Commands {
+    @Binding var appearance:StudioAppearance
     @FocusedValue(\.workspaceMenu) private var workspace
 
     private func item(_ title:String,_ action:WorkspaceAction,enabled:Bool=true)->some View {
@@ -82,6 +83,10 @@ struct BlockingCommands:Commands {
                 .keyboardShortcut("r",modifiers:[.command,.shift])
         }
         CommandGroup(before:.toolbar) {
+            Menu("Appearance") {
+                AppearancePicker(appearance:$appearance).labelsHidden().pickerStyle(.inline)
+            }
+            Divider()
             toggle("Floor Plan",.floorPlan,checked:workspace?.active == .floorPlan).keyboardShortcut("1")
             toggle("3D Room",.room3D,checked:workspace?.active == .room3D).keyboardShortcut("2")
             toggle("Shoot Plan",.shootPlan,checked:workspace?.active == .shootPlan).keyboardShortcut("3")

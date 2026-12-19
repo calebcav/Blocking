@@ -11,6 +11,7 @@ func check(_ condition:Bool,_ label:String){
     }
     checks+=1
 }
+MainActor.assumeIsolated {checkAppearance()}
 let s=Setup()
 check(s.valid && s.issues.isEmpty,"initial room")
 check(abs(s.span-5.0619)<0.001,"R6 4K projection")

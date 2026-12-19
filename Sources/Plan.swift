@@ -1,23 +1,25 @@
 import SwiftUI
 
-let amber=Color(red:1,green:0.71,blue:0.35)
-let aqua=Color(red:0.41,green:0.84,blue:0.85)
-let mint=Color(red:0.52,green:0.90,blue:0.65)
-let panel=Color(hex:0x222430)
-let canvasBlack=Color(red:0.087,green:0.097,blue:0.11)
+private let planFloor=Color(light:0xFCFCFE,dark:Color(white:0.145))
+private let planActor=Color(light:0x24283C,dark:Color(white:0.97))
+private let planExtra=Color(light:0x9A4326,dark:Color(hex:0xFFB58C))
+private let planMirror=Color(light:0x326984,dark:Color(hex:0x98D5EA))
+private let planProp=Color(light:0x737B91,dark:Color(white:0.63))
+private let markerText=Color(light:0xFFFFFF,dark:.black)
+
 extension Kind {
     var color:Color {
         switch self {
         case .camera:return aqua
         case .key:return amber
-        case .extra:return Color(hex:0xFFB58C)
-        case .actor:return Color(white:0.97)
+        case .extra:return planExtra
+        case .actor:return planActor
         case .plant,.wallCabinet:return mint
         case .wall:return .gray
         case .window:return .blue
-        case .mirror:return Color(hex:0x98D5EA)
+        case .mirror:return planMirror
         case .wallTV:return aqua
-        default:return Color(white:0.63)
+        default:return planProp
         }
     }
 }
@@ -32,7 +34,8 @@ extension Item {
         let w=o.w*unit,d=o.d*unit
         let box=CGRect(x:-w/2,y:-d/2,width:w,height:d)
         let path=Path(roundedRect:box,cornerRadius:min(5,d/5))
-        f.fill(path,with:.color(tint.opacity(o.kind == .rug ? 0.17:0.55)))
+        let opacity=ctx.environment.colorScheme == .light ? 0.36:0.55
+        f.fill(path,with:.color(tint.opacity(o.kind == .rug ? 0.17:opacity)))
         f.stroke(path,with:.color(chosen ? aqua:o.kind.color),lineWidth:chosen ? 2:1)
         if o.kind == .wallTV || o.kind == .mirror {
             var front=Path()
@@ -50,15 +53,15 @@ extension Item {
         } else if o.kind == .sink {
             let basin=Path(roundedRect:box.insetBy(dx:w*0.16,dy:d*0.2),cornerRadius:min(w,d)*0.09)
             f.fill(basin,with:.color(ink.opacity(0.5)))
-            f.stroke(basin,with:.color(.white.opacity(0.55)),lineWidth:1.5)
+            f.stroke(basin,with:.color(studioText.opacity(0.55)),lineWidth:1.5)
         }
         if o.kind.seat || o.kind == .bed {
-            f.fill(Path(CGRect(x:-w/2,y:-d/2,width:w,height:d*0.18)),with:.color(.white.opacity(0.25)))
+            f.fill(Path(CGRect(x:-w/2,y:-d/2,width:w,height:d*0.18)),with:.color(studioText.opacity(0.25)))
         }
         if w>46 && d>21 && (!hasChildren || d>53 || chosen) {
             if cos(o.yaw*rad)<0 {f.rotate(by:.degrees(180))}
             let label=String(o.title.prefix(max(1,Int((w-8)/6))))
-            f.draw(Text(label).font(.caption).foregroundColor(.white),at:CGPoint(x:0,y:hasChildren ? d/2-11:0))
+            f.draw(Text(label).font(.caption).foregroundColor(studioText),at:CGPoint(x:0,y:hasChildren ? d/2-11:0))
         }
     }
 }
@@ -90,8 +93,8 @@ struct Plan: View {
                 for zone in s.zones {
                     room.addLines(zone.points.map(pos));room.closeSubpath()
                 }
-                ctx.fill(room,with:.color(Color(white:0.145)))
-                ctx.stroke(room,with:.color(.white.opacity(0.55)),lineWidth:2.5)
+                ctx.fill(room,with:.color(planFloor))
+                ctx.stroke(room,with:.color(studioText.opacity(0.55)),lineWidth:2.5)
                 ctx.draw(Text(LengthInput.display(s.width)).font(.caption.monospacedDigit()).foregroundColor(.secondary),at:CGPoint(x:rect.midX,y:rect.minY-12))
                 ctx.draw(Text(LengthInput.display(s.depth)).font(.caption.monospacedDigit()).foregroundColor(.secondary),at:CGPoint(x:rect.midX,y:rect.maxY+12))
                 var g=ctx
@@ -103,7 +106,7 @@ struct Plan: View {
                 for n in 1...Int(s.depth) {
                     lines.move(to:pos(P(0,Double(n))));lines.addLine(to:pos(P(s.width,Double(n))))
                 }
-                g.stroke(lines,with:.color(.white.opacity(0.085)),lineWidth:0.8)
+                g.stroke(lines,with:.color(hairline),lineWidth:0.8)
                 if s.customPlan {
                     for zone in s.zones {
                         g.draw(Text(zone.name).font(.headline).foregroundColor(soft.opacity(0.72)),at:pos(zone.center))
@@ -178,10 +181,10 @@ struct Plan: View {
                     let c=pos(o.p)
                     f.translateBy(x:c.x,y:c.y);f.rotate(by:.degrees(-o.yaw))
                     let outline=Path(roundedRect:CGRect(x:-o.w*unit/2,y:-o.d*unit/2,width:o.w*unit,height:o.d*unit),cornerRadius:7)
-                    f.fill(outline,with:.color(.white.opacity(0.16)))
-                    f.stroke(outline,with:.color(.white.opacity(0.7)),lineWidth:1)
+                    f.fill(outline,with:.color(studioText.opacity(0.16)))
+                    f.stroke(outline,with:.color(studioText.opacity(0.7)),lineWidth:1)
                     let head=pos(rig.headPoint)
-                    g.fill(Path(ellipseIn:CGRect(x:head.x-5,y:head.y-5,width:10,height:10)),with:.color(.white))
+                    g.fill(Path(ellipseIn:CGRect(x:head.x-5,y:head.y-5,width:10,height:10)),with:.color(studioText))
                 }
                 for p in points {
                     let c=pos(p)
@@ -206,12 +209,13 @@ struct Plan: View {
                     }
                     if selection==o.id {ctx.stroke(circle(17),with:.color(color),lineWidth:1.5)}
                     ctx.fill(circle(13),with:.color(color))
+                    let symbol=o.keyLight?.rgb == nil ? markerText:Color.black
                     if o.kind == .camera && s.cameras.count>1 {
-                        ctx.draw(Text(o.cameraLetter).font(.system(size:12,weight:.bold)).foregroundColor(.black),at:c)
+                        ctx.draw(Text(o.cameraLetter).font(.system(size:12,weight:.bold)).foregroundColor(symbol),at:c)
                     } else if o.kind == .key,lights.count>1,let index=lights.firstIndex(where:{$0.id==o.id}) {
-                        ctx.draw(Text("K"+String(index+1)).font(.system(size:10,weight:.bold)).foregroundColor(.black),at:c)
+                        ctx.draw(Text("K"+String(index+1)).font(.system(size:10,weight:.bold)).foregroundColor(symbol),at:c)
                     } else {
-                        ctx.draw(Text(Image(systemName:o.kind.symbol)).font(.system(size:12)).foregroundColor(.black),at:c)
+                        ctx.draw(Text(Image(systemName:o.kind.symbol)).font(.system(size:12)).foregroundColor(symbol),at:c)
                     }
                 }
             }
@@ -253,7 +257,7 @@ struct Plan: View {
             .modifier(StageTools(scene:$s,selection:$selection,pending:$pending,brush:brush,
                                  map:StageMap(size:proxy.size,s:s,view:nil),snap:snap,ghost:$ghost,movingModel:drag != nil))
         }
-        .background(canvasBlack)
+        .background(canvasBackground)
         .clipShape(RoundedRectangle(cornerRadius:10))
     }
 }
@@ -332,7 +336,7 @@ struct Preview:View {
             if transport.preview {
                 let frame=transport.sample(setup)
                 Text(String(format:"%@  %.2f s  ·  %.1f mm  ·  %@",transport.playing ? "▶":"Ⅱ",transport.time*setup.cameraMove.seconds,frame.focal,frame.focusLabel))
-                    .font(.caption.monospacedDigit()).foregroundStyle(butter).padding(5)
+                    .font(.caption.monospacedDigit()).foregroundStyle(gold).padding(5)
                     .background(.black.opacity(0.65),in:RoundedRectangle(cornerRadius:5)).padding(7)
             }
         }
@@ -342,7 +346,7 @@ struct Preview:View {
                 HStack(spacing:4){
                     if cinema {Image(systemName:"sparkles")}
                     Text(cinema ? (rendering ? "REFINING":"CINEMATIC"):"LIVE")
-                }.font(.caption2.monospaced()).foregroundStyle(cinema ? butter:.white)
+                }.font(.caption2.monospaced()).foregroundStyle(cinema ? gold:.white)
                     .padding(5).background(.black.opacity(0.6),in:RoundedRectangle(cornerRadius:6))
                     .padding(7).allowsHitTesting(false)
             }
@@ -361,7 +365,7 @@ struct Preview:View {
                 }
                 if let mark {
                     Image(systemName:"viewfinder").font(.system(size:28,weight:.medium))
-                        .foregroundStyle(mark.valid ? mint:amber).shadow(color:.black,radius:1)
+                        .foregroundStyle(mark.valid ? focusGreen:focusOrange).shadow(color:.black,radius:1)
                         .position(mark.point).allowsHitTesting(false)
                     Text(mark.message).font(.caption.monospacedDigit()).foregroundStyle(.white)
                         .padding(.horizontal,8).padding(.vertical,4).background(.black.opacity(0.8),in:Capsule())
@@ -381,7 +385,7 @@ struct Preview:View {
             if reference != nil {
                 Button{showReference.toggle()}label:{
                     Image(systemName:showReference ? "photo.fill":"photo")
-                        .foregroundStyle(showReference ? butter:.white)
+                        .foregroundStyle(showReference ? gold:.white)
                         .padding(6).background(.black.opacity(0.7),in:RoundedRectangle(cornerRadius:6))
                 }.buttonStyle(.plain).help("Show or hide the reference image").padding(7)
             }

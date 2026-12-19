@@ -22,9 +22,9 @@ struct LensControls:View {
                 let active=s.optics.mode==mode
                 Button{s.changeFocus(mode)} label:{
                     Text(mode.rawValue).font(.system(size:12,weight:.semibold,design:.rounded))
-                        .foregroundStyle(active ? ink:soft)
+                        .foregroundStyle(active ? midnight:soft)
                         .frame(maxWidth:.infinity,minHeight:25)
-                        .background(active ? butter:Color.clear,in:RoundedRectangle(cornerRadius:6))
+                        .background(active ? gold:Color.clear,in:RoundedRectangle(cornerRadius:6))
                         .contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityAddTraits(active ? .isSelected:[])
             }

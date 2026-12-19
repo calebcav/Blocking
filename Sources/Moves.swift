@@ -175,10 +175,10 @@ struct MoveTimeline:View {
                         d.addLines([CGPoint(x:p,y:y-6),CGPoint(x:p+6,y:y),CGPoint(x:p,y:y+6),CGPoint(x:p-6,y:y)])
                         d.closeSubpath()
                         c.fill(d,with:.color(row.color))
-                        if abs(t-time)<0.0001 && lane==row {c.stroke(d,with:.color(.white),lineWidth:1.5)}
+                        if abs(t-time)<0.0001 && lane==row {c.stroke(d,with:.color(studioText),lineWidth:1.5)}
                     }
                 }
-                c.fill(Path(CGRect(x:x-0.75,y:0,width:1.5,height:size.height)),with:.color(.white))
+                c.fill(Path(CGRect(x:x-0.75,y:0,width:1.5,height:size.height)),with:.color(studioText))
             }.contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance:0).onChanged{v in
                 let row=Lane(rawValue:Int(bound(v.startLocation.y/27,0,2))) ?? .camera

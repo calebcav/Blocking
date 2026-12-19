@@ -11,9 +11,9 @@ struct ExposureControls:View {
                 Button{s.cameraSettings.manual=manual} label:{
                     Text(manual ? "Manual":"Fixed")
                         .font(.system(size:12,weight:.semibold,design:.rounded))
-                        .foregroundStyle(active ? ink:soft)
+                        .foregroundStyle(active ? midnight:soft)
                         .frame(maxWidth:.infinity,minHeight:25)
-                        .background(active ? butter:Color.clear,in:RoundedRectangle(cornerRadius:6))
+                        .background(active ? gold:Color.clear,in:RoundedRectangle(cornerRadius:6))
                         .contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityAddTraits(active ? .isSelected:[])
                 .accessibilityLabel(manual ? "Manual exposure":"Fixed exposure")
@@ -95,6 +95,8 @@ struct WhiteBalanceControl:View {
     }
 }
 
+private let histogramBackground=Color(light:0xE1E5EF,dark:.black.opacity(0.30))
+
 struct HistogramView:View {
     let levels:CameraHistogram?
     var body:some View {
@@ -116,10 +118,10 @@ struct HistogramView:View {
                 ctx.fill(bars,with:.linearGradient(Gradient(colors:[soft,mint,butter]),startPoint:.zero,endPoint:CGPoint(x:size.width,y:0)))
                 for i in 1...3 {
                     let x=size.width*Double(i)/4
-                    ctx.fill(Path(CGRect(x:x,y:0,width:1,height:size.height)),with:.color(.white.opacity(0.18)))
+                    ctx.fill(Path(CGRect(x:x,y:0,width:1,height:size.height)),with:.color(studioText.opacity(0.18)))
                 }
             }.frame(height:54).padding(.horizontal,4).padding(.top,4)
-                .background(.black.opacity(0.30),in:RoundedRectangle(cornerRadius:5)).clipped()
+                .background(histogramBackground,in:RoundedRectangle(cornerRadius:5)).clipped()
         }.help("Displayed brightness from shadows to highlights. Clip counts pixels with any color channel at 255.")
     }
 }
