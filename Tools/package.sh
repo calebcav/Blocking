@@ -1,6 +1,6 @@
 #!/bin/bash
-# Make and smoke-test the exact source package used for production updates.
-set -eu
+# Build the DMG from the same source ZIP used for production updates.
+set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$(./version.sh)
 name="Blocking-$version-macOS"
@@ -20,13 +20,14 @@ cat > "$root/Read Me.txt" <<EOF
 Blocking $version for Apple Silicon Macs
 
 Double-click Install or Update Blocking.command. It builds the production
-app locally with Apple's Command Line Tools. Quit Blocking when prompted.
+app locally with Apple's Command Line Tools. Drag Blocking onto Applications
+in the installer or use the button. Quit Blocking when prompted.
 If you need the tools, run xcode-select --install in Terminal first.
 
 Your workspace stays on this Mac. Blocking Dev is a separate app.
 For future updates, choose Blocking > Check for Updates in the app.
-For manual installation run ./build.sh release and copy Blocking.app
-to Applications in Finder.
+For a prebuilt app, download $name.dmg from the release below.
+Open it, drag Blocking to Applications, then eject the disk image.
 
 https://github.com/calebcav/Blocking/releases/tag/v$version
 EOF
@@ -35,6 +36,7 @@ EOF
 digest=$(shasum -a 256 "$stage/$name.zip" | cut -d' ' -f1)
 unzip -q "$stage/$name.zip" -d "$stage/unpacked"
 installTest="$PWD/Tests/Release.swift"
+mkdir "$stage/dmg"
 (
     cd "$stage/unpacked/$name"
     test -x 'Install or Update Blocking.command'
@@ -43,7 +45,21 @@ installTest="$PWD/Tests/Release.swift"
     swiftc -module-cache-path "$PWD/.build/modules" Sources/{Releases,Restart}.swift Tools/{Installer,InstallMain}.swift -o .build/InstallBlocking
     # Build once through the in-app updater, then exercise both install paths.
     swiftc -module-cache-path "$PWD/.build/modules" Sources/{Releases,Restart,UpdatePackage}.swift Tools/Installer.swift "$installTest" -o .build/VerifyInstall
-    .build/VerifyInstall "$stage/$name.zip" "$digest" "$version" "$build"
+    BLOCKING_BUILD_TARGET=arm64-apple-macosx26.0 .build/VerifyInstall "$stage/$name.zip" "$digest" "$version" "$build" "$stage/dmg/Blocking.app"
 )
-mv "$stage/$name.zip" ".build/releases/$name.zip"
-(cd .build/releases && shasum -a 256 "$name.zip" > "$name.zip.sha256" && shasum -a 256 -c "$name.zip.sha256")
+
+# Open the volume root in Finder without needing a GUI session to build it.
+codesign --verify --strict "$stage/dmg/Blocking.app"
+binary="$stage/dmg/Blocking.app/Contents/MacOS/Blocking"
+lipo -verify_arch arm64 "$binary"
+test "$(otool -l "$binary" | awk '$1=="minos" {print $2}')" = 26.0
+ln -s /Applications "$stage/dmg/Applications"
+hdiutil makehybrid -quiet -hfs -hfs-volume-name "Drag Blocking to Applications" \
+    -hfs-openfolder "$stage/dmg" -o "$stage/uncompressed.dmg" "$stage/dmg"
+hdiutil convert -quiet "$stage/uncompressed.dmg" -format UDZO -o "$stage/$name.dmg"
+hdiutil verify -quiet "$stage/$name.dmg"
+
+for asset in "$name.dmg" "$name.zip"; do
+    (cd "$stage" && shasum -a 256 "$asset" > "$asset.sha256" && shasum -a 256 -c "$asset.sha256")
+    mv "$stage/$asset" "$stage/$asset.sha256" .build/releases/
+done

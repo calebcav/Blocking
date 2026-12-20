@@ -60,7 +60,8 @@ import Foundation
             _=try upgrade.install()
             fatalError("Reapplied a stale update")
         } catch InstallPlan.Failure.changed {}
-        try fm.removeItem(at:first.destination)
+        // Keep this exact, verified production bundle for the drag-install DMG.
+        try fm.moveItem(at:first.destination,to:URL(fileURLWithPath:args[5],isDirectory:true))
         do {
             _=try upgrade.install()
             fatalError("Recreated an app removed while the update was pending")

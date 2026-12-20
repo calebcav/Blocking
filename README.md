@@ -12,21 +12,31 @@ Plan a film shoot on your Apple Silicon Mac. Draw your apartment, place the cast
 
 ## Download and install on macOS
 
-You'll need an **Apple Silicon Mac** and Apple's [Command Line Tools for Xcode](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/). Each release contains source code. The installer builds and signs **Blocking.app** locally. These builds have no Apple Developer ID or notarization.
+On an **Apple Silicon Mac running macOS 26 or later**, you can install Blocking from a disk image without developer tools.
 
-1. In [GitHub Releases](https://github.com/calebcav/Blocking/releases), open the latest stable release. Under **Assets**, download **Blocking-X.Y.Z-macOS.zip** and unzip it in Finder.
-2. If you need the developer tools, run `xcode-select --install` in Terminal and wait for installation to finish.
-3. Double-click **Install or Update Blocking.command** in the extracted folder. Allow a minute or two for the build. Review the version and destination, then confirm. Quit the yellow Blocking app when prompted. Blocking Dev can stay open.
+1. Open the [latest GitHub release](https://github.com/calebcav/Blocking/releases/latest). Under **Assets**, download **Blocking-X.Y.Z-macOS.dmg**.
+2. Open the disk image and drag the yellow **Blocking** app onto the **Applications** folder in the same Finder window.
+3. Wait for the copy to finish, eject the disk image, then open **Blocking** from Applications.
 
-The installer updates **Blocking.app** in Applications or your personal Applications folder. It verifies the replacement before swapping the apps and moves the previous copy to the Trash. Your saved workspace stays in place. Choose **Blocking → About Blocking** to see the installed version.
+Blocking is ad hoc signed and has no Apple Developer ID or notarization. If macOS blocks the downloaded app, or the release only has a ZIP, you can build it locally.
 
-**For future updates**, choose **Blocking → Check for Updates…** and select **Prepare Update**. Blocking checks GitHub only on request. It verifies the download against GitHub’s SHA-256 digest and builds the release in a temporary folder using Apple’s Command Line Tools. Keep working while it builds, or choose **Cancel**.
+### Install from the source ZIP
+
+1. Download **Blocking-X.Y.Z-macOS.zip** from the same release and unzip it in Finder.
+2. If you need Apple's [Command Line Tools for Xcode](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/), run `xcode-select --install` in Terminal and wait for installation to finish.
+3. Double-click **Install or Update Blocking.command** in the extracted folder. Allow a minute or two for the build. Check the version and destination, then drag **Blocking** onto **Applications** in the installer or click the install button. Quit the yellow Blocking app when prompted. Blocking Dev can stay open.
+
+Both actions use the Applications folder shown in the installer, including your personal Applications folder when appropriate. The installer verifies the replacement before swapping the apps and moves the previous copy to the Trash. Your saved workspace stays in place. Choose **Blocking → About Blocking** to see the installed version.
+
+You can also run `bash "Install or Update Blocking.command"` in Terminal from the extracted folder. To check either download, save its matching `.sha256` file beside it and run `shasum -a 256 -c Blocking-X.Y.Z-macOS.dmg.sha256` there. Substitute the release version and use `.zip.sha256` for the source ZIP.
+
+### Update Blocking
+
+Choose **Blocking → Check for Updates…** and select **Prepare Update**. Blocking checks GitHub only on request. It verifies the source ZIP against GitHub’s SHA-256 digest and builds the release in a temporary folder. In-app updates require Apple’s Command Line Tools even if you installed from the DMG. Keep working while it builds, or choose **Cancel**.
 
 When the update is ready, finish any exports, pause playback and choose **Install and Restart** in the workspace. Blocking saves the workspace, verifies the replacement and swaps the app you opened in place. It moves the old copy to the Trash after the new one opens. If the new copy fails to launch, Blocking tries to restore the previous one. **Discard** removes the prepared update.
 
 If your current version still offers **Download Update**, use the ZIP installer above once to get the in-app updater. Manual installation also works if GitHub has no verifiable package or the app can’t write to its folder.
-
-You can also run `bash "Install or Update Blocking.command"` in Terminal from the extracted folder. To verify a download, save the matching `.zip.sha256` beside the ZIP and run `shasum -a 256 -c Blocking-X.Y.Z-macOS.zip.sha256` there, replacing X.Y.Z with the release version.
 
 The optional iPhone scanner has its own [Xcode project](Phone/BlockingScan.xcodeproj).
 
@@ -447,7 +457,7 @@ For a reality check, measure lens-to-subject distance, mark the floor, and frame
 
 ## Publish a production release
 
-Each push to `main` starts the [Release Blocking workflow](.github/workflows/release.yml). If the commits since the last stable tag warrant a version bump, the workflow runs the tests, verifies a clean install and upgrade, then publishes the tested commit with its tag, release notes, ZIP and SHA-256 checksum on [GitHub Releases](https://github.com/calebcav/Blocking/releases). Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for commit titles, including squash commits.
+Each push to `main` starts the [Release Blocking workflow](.github/workflows/release.yml). If the commits since the last stable tag warrant a version bump, the workflow tests a clean install and upgrade from the source ZIP. It packages that same production app in a DMG, mounts it and verifies a copy in a temporary Applications folder. It then publishes the tag, release notes, DMG, source ZIP and both SHA-256 checksums on [GitHub Releases](https://github.com/calebcav/Blocking/releases). Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for commit titles, including squash commits.
 
 | Commits since the last stable tag | Example | Result from `v0.2.0` |
 | --- | --- | --- |
@@ -458,7 +468,7 @@ Each push to `main` starts the [Release Blocking workflow](.github/workflows/rel
 
 The largest change wins once per release. The baseline is the highest reachable stable `vX.Y.Z` tag, or `0.1.0` for the original untagged app. The existing features make the first release `0.2.0`. Builds stamp a copy of `Info.plist` with the version and Git commit count. The installer ZIP carries those values so it works without Git history.
 
-To preview a release before pushing, run `git fetch --tags` in a full clone, then `./version.sh next`. Empty output means there is nothing to release. Run `./version.sh` to see the app version. To rehearse locally, run `./test.sh` and `./Tools/package.sh`. Find the ZIP and checksum under `.build/releases/`.
+To preview a release before pushing, run `git fetch --tags` in a full clone, then `./version.sh next`. Empty output means there is nothing to release. Run `./version.sh` to see the app version. To rehearse locally, run `./test.sh` and `./Tools/package.sh`. Find the DMG, source ZIP and checksums under `.build/releases/`.
 
 To retry a release, open **Actions → Release Blocking → Run workflow** and select **main**. You can also push the exact tag calculated for a commit on `main`. Reserve stable version tags for releases. After publication, choose **Blocking → Check for Updates…** in an older production copy.
 

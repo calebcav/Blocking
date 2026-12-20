@@ -31,8 +31,11 @@ if [ "$name" = "Blocking Dev" ]; then
     plutil -replace CFBundleIconFile -string "$icon.icns" "$plist"
     plutil -insert BlockingLocalBuild -string "$(uuidgen)" "$plist"
 fi
-clang++ -std=c++20 -O3 -ffast-math -c Sources/Trace.cpp -o "$stage/Trace.o"
-swiftc -O -module-name Blocking -module-cache-path "$PWD/.build/modules" -import-objc-header Sources/Bridge.h Sources/*.swift Tools/Installer.swift "$stage/Trace.o" -lc++ -o "$app/Contents/MacOS/$name"
+# Pin both compilers for the downloadable DMG. Local builds use the host defaults.
+set --
+if [ -n "${BLOCKING_BUILD_TARGET:-}" ]; then set -- -target "$BLOCKING_BUILD_TARGET"; fi
+clang++ "$@" -std=c++20 -O3 -ffast-math -c Sources/Trace.cpp -o "$stage/Trace.o"
+swiftc "$@" -O -module-name Blocking -module-cache-path "$PWD/.build/modules" -import-objc-header Sources/Bridge.h Sources/*.swift Tools/Installer.swift "$stage/Trace.o" -lc++ -o "$app/Contents/MacOS/$name"
 cp "Resources/$icon.icns" "$app/Contents/Resources/"
 cp Examples/Studio-loft.json Examples/Apartment.json Examples/Practical-lights.json Examples/Focus.json Examples/Exposure.json Examples/Camera-moves.json Examples/Cinematography.json Examples/Lighting-lab.json Examples/Cinematic.json Examples/Shoot-plan.json "$app/Contents/Resources/"
 bash shader.sh > "$app/Contents/Resources/Room.metal"

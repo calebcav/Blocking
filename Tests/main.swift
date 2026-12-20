@@ -2642,12 +2642,13 @@ do {
                   state:String="uploaded",digest:String?=nil)throws->ProductionRelease {
         var file=["name":asset,"state":state,"browser_download_url":"https://example.com/other.zip"]
         file["digest"]=digest
-        let body:[String:Any]=["tag_name":tag,"draft":draft,"prerelease":preview,"assets":[file]]
+        let diskImage=["name":"Blocking-0.10.0-macOS.dmg","state":"uploaded","digest":"sha256:"+String(repeating:"1",count:64)]
+        let body:[String:Any]=["tag_name":tag,"draft":draft,"prerelease":preview,"assets":[diskImage,file]]
         return try ProductionRelease.result(data:JSONSerialization.data(withJSONObject:body),status:200,installed:installed)
     }
     let next=AppVersion("0.10.0")!
     let hash=String(repeating:"ab09",count:16),digest="sha256:"+hash
-    check(try response("v0.10.0",digest:digest) == .newer(next,sha256:hash),"pin the exact release asset digest")
+    check(try response("v0.10.0",digest:digest) == .newer(next,sha256:hash),"pin the source ZIP digest even when the DMG is listed first")
     check(try response("v0.10.0",asset:"other.zip",digest:digest) == .newer(next,sha256:nil),"ignore unrelated asset digest")
     check(try response("v0.10.0",state:"new",digest:digest) == .newer(next,sha256:nil),"ignore incomplete uploads")
     check(try response("v0.10.0") == .newer(next,sha256:nil),"manual fallback without a digest")

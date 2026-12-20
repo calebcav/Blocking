@@ -72,8 +72,22 @@ jobs:
             echo "v$VERSION already exists"; exit 1
           fi
           ./test.sh
-      - name: Build and verify the installer from a clean unzip
+      - name: Build the disk image from the verified source ZIP
         run: ./Tools/package.sh
+
+      - name: Verify a drag install from the mounted disk image
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          mkdir "$work/Applications"
+          hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$work/disk" ".build/releases/Blocking-$VERSION-macOS.dmg"
+          trap 'hdiutil detach "$work/disk"' EXIT
+          test "$(readlink "$work/disk/Applications")" = /Applications
+          app="$work/Applications/Blocking.app"
+          ditto "$work/disk/Blocking.app" "$app"
+          codesign --verify --strict "$app"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = local.caleb.Blocking
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$VERSION"
 
       - name: Publish only a newer stable version
         env:
@@ -86,9 +100,13 @@ jobs:
           if [[ -n "$previous" && "$(printf '%s\n' "$previous" "$VERSION" | sort -V | head -1)" == "$VERSION" ]]; then
             echo "Version $VERSION must be newer than $previous"; exit 1
           fi
-          archive=".build/releases/Blocking-$VERSION-macOS.zip"
+          base=".build/releases/Blocking-$VERSION-macOS"
           args=(--target "$GITHUB_SHA")
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then args=(--verify-tag); fi
-          gh release create "v$VERSION" "$archive" "$archive.sha256" \
+          gh release create "v$VERSION" "$base.dmg" "$base.dmg.sha256" "$base.zip" "$base.zip.sha256" \
             "${args[@]}" --latest --title "Blocking $VERSION" --generate-notes \
-            --notes "In Blocking, choose **Check for Updates…**, then **Prepare Update** and **Install and Restart**. For first installs and older versions that offer **Download Update**, unzip **Blocking-$VERSION-macOS.zip** and open **Install or Update Blocking.command**. Requires Apple Silicon and Apple’s Command Line Tools. Your workspace is preserved."
+            --notes "**First install on Apple Silicon with macOS 26 or later** — Open **Blocking-$VERSION-macOS.dmg**, drag **Blocking** onto **Applications**, then eject the disk image and open Blocking from Applications.
+
+          The app is ad hoc signed and has no Apple notarization. If macOS blocks it, unzip **Blocking-$VERSION-macOS.zip** and open **Install or Update Blocking.command** to build locally with Apple’s Command Line Tools.
+
+          **Updates** — Choose **Check for Updates…**, **Prepare Update**, then **Install and Restart**. This uses the source ZIP and requires Apple’s Command Line Tools. Your workspace is preserved."
