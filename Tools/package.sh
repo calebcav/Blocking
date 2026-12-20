@@ -48,15 +48,15 @@ mkdir "$stage/dmg"
     BLOCKING_BUILD_TARGET=arm64-apple-macosx26.0 .build/VerifyInstall "$stage/$name.zip" "$digest" "$version" "$build" "$stage/dmg/Blocking.app"
 )
 
-# Open the volume root in Finder without needing a GUI session to build it.
+# Create the disk image directly. Hybrid images add Finder metadata to
+# the app bundle that breaks strict signature verification after copying.
 codesign --verify --strict "$stage/dmg/Blocking.app"
 binary="$stage/dmg/Blocking.app/Contents/MacOS/Blocking"
 lipo "$binary" -verify_arch arm64
 test "$(otool -l "$binary" | awk '$1=="minos" {print $2}')" = 26.0
 ln -s /Applications "$stage/dmg/Applications"
-hdiutil makehybrid -quiet -hfs -hfs-volume-name "Drag Blocking to Applications" \
-    -hfs-openfolder "$stage/dmg" -o "$stage/uncompressed.dmg" "$stage/dmg"
-hdiutil convert -quiet "$stage/uncompressed.dmg" -format UDZO -o "$stage/$name.dmg"
+hdiutil create -quiet -srcfolder "$stage/dmg" -volname "Drag Blocking to Applications" \
+    -fs HFS+ -format UDZO "$stage/$name.dmg"
 hdiutil verify -quiet "$stage/$name.dmg"
 
 for asset in "$name.dmg" "$name.zip"; do
