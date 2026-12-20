@@ -45,6 +45,7 @@ struct Workspace:View {
     let motionMode:MotionMode
     @ObservedObject var updater:ProductionUpdater
     @LocalState private var editingLayout=false
+    @LocalState private var showingRooms=false
     @LocalState private var category=Library.Group.furniture
     @LocalState private var pending:Kind?
     @LocalState private var shelfDrag=ShelfDrag()
@@ -236,16 +237,14 @@ struct Workspace:View {
         }
         page=destination
     }
-    func remember(_ title:String,preview:Bool=false,backup:Bool=false) {
-        let source=backup ? nil:working
+    func remember(_ title:String,preview:Bool=false) {
+        let source=working
         let trimmed=title.trimmingCharacters(in:.whitespacesAndNewlines)
         let shot=Shot(name:trimmed.isEmpty ? "Shot \(project.shots.count+1)":trimmed,
                       setup:preview ? transport.sample(s):s,sceneID:source?.sceneID,reference:source?.reference)
         project.shots.append(shot)
-        if !backup {
-            workingShot=shot.id;planSelection=shot.id
-            if planGroup != .all {planGroup=shot.sceneID.map(ShotGroup.scene) ?? .unassigned}
-        }
+        workingShot=shot.id;planSelection=shot.id
+        if planGroup != .all {planGroup=shot.sceneID.map(ShotGroup.scene) ?? .unassigned}
     }
     private func recall(_ shot:Shot) {
         let previous=orbit
@@ -258,10 +257,10 @@ struct Workspace:View {
         }
         navigate(.editor);showShots=true;expanded=false
     }
-    func use(_ scene:Setup){
+    func use(_ scene:Setup,backup:Bool=true){
         transport.live(reset:true);showMoves=false
-        if scene != s && !project.shots.contains(where:{$0.setup==s}) {remember("Previous setup",backup:true)}
-        workingShot=nil;mix = .all;mutePracticals=false;project.live=scene;selected=scene.cam.id;search=0;pending=nil;orbit=Orbit()
+        project.use(scene,backup:backup)
+        workingShot=nil;mix = .all;mutePracticals=false;selected=scene.cam.id;search=0;pending=nil;orbit=Orbit()
     }
     func save(_ png:Bool) {
         guard !exporting else {return}
@@ -311,6 +310,7 @@ struct Workspace:View {
 
     func merge(_ saved:Project) {
         use(saved.live)
+        project.mergeRooms(saved.savedRooms ?? [])
         planSelection=project.mergePlan(saved)
         planGroup = .all
         workingShot=planSelection;showReference=true
@@ -355,7 +355,7 @@ struct Workspace:View {
         if !s.items.contains(where:{$0.id==selected}) {selected=nil}
     }
     private var workspaceMenu:WorkspaceMenu? {
-        guard !editingLayout,!planExporting,!updater.installing,error==nil else {return nil}
+        guard !editingLayout,!showingRooms,!planExporting,!updater.installing,error==nil else {return nil}
         let item=s.items.first{$0.id==selected}
         return WorkspaceMenu(canSave:!exporting,canDuplicate:item.map(s.canDuplicate) ?? false,
                              canRotate:pending?.canTurnBeforePlacement ?? (item?.rotatable==true),canAddCamera:s.canAddCamera,canAddKey:s.items.count<180,
@@ -369,6 +369,8 @@ struct Workspace:View {
             clean.items=s.items.filter{$0.kind.rig}
             use(clean)
             selected=nil
+        case .savedRooms:
+            transport.pause();pending=nil;showingRooms=true
         case .livingRoom:use(Setup())
         case .example(let file):example(file)
         case .open:load()
@@ -450,31 +452,7 @@ struct Workspace:View {
                 }
             }
             .background(StageInput(onEvent:handle).opacity(0.001))
-            .overlay(alignment:.topLeading) {
-                HStack(spacing:4){
-                    Button{perform(.editRooms)}label:{Label("Room shape",systemImage:"pentagon")}
-                        .buttonStyle(StudioButton(bold:true)).help("Draw a custom set or choose a room shape (⌘L)")
-                    Button{snap.toggle()}label:{Label(snap ? "Snap 3″":"Free",systemImage:snap ? "grid":"move.3d")}
-                        .buttonStyle(StudioButton(bold:snap)).help("Toggle grid snapping")
-                    Button{showAngles.toggle()}label:{Label("Find angles",systemImage:"scope")}
-                        .buttonStyle(StudioButton(active:search>0)).popover(isPresented:$showAngles){angles}
-                }.padding(4).background(ink.opacity(0.9),in:RoundedRectangle(cornerRadius:14)).padding(12)
-            }
-            .overlay(alignment:.topTrailing){
-                HStack(spacing:6){
-                    Button{showLightLab.toggle()}label:{Label("Light Lab",systemImage:"sun.max")}
-                        .buttonStyle(StudioButton(active:showLightLab,bold:true))
-                        .popover(isPresented:$showLightLab,arrowEdge:.bottom){
-                            LightLab(s:stage,lit:$orbit.lit){id in
-                                selected=id;pending=nil;expanded=false;search=0;showLightLab=false
-                            }
-                        }
-                    if is3D {
-                        SetLightingToggle(lit:$orbit.lit)
-                    }
-                    ToolIcon(icon:expanded ? "arrow.down.right.and.arrow.up.left":"arrow.up.left.and.arrow.down.right",title:expanded ? "Show monitor and controls":"Expand editor"){expanded.toggle()}
-                }.padding(4).background(ink.opacity(0.9),in:RoundedRectangle(cornerRadius:14)).padding(12)
-            }
+            .overlay(alignment:.top){stageTools}
             .overlay(alignment:.top) {
                 if powerNote && power.policy.onBattery && !cameraMode.wrappedValue {
                     Label("On battery · Standard keeps editing smooth and saves power.",systemImage:"leaf.fill")
@@ -502,6 +480,39 @@ struct Workspace:View {
                 }
             }
         }
+    }
+    private var stageTools:some View {
+        HStack(spacing:0) {
+            HStack(spacing:4){
+                Button{perform(.editRooms)}label:{Label("Room shape",systemImage:"pentagon")}
+                    .buttonStyle(StudioButton(bold:true)).help("Draw a custom set or choose a room shape (⌘L)")
+                Button{perform(.savedRooms)}label:{
+                    ViewThatFits(in:.horizontal) {
+                        Label("Saved rooms",systemImage:"bookmark").fixedSize()
+                        Image(systemName:"bookmark")
+                    }
+                }.buttonStyle(StudioButton(bold:true)).accessibilityLabel("Saved rooms")
+                    .help("Save or open a room (⇧⌘S)").layoutPriority(-1)
+                Button{snap.toggle()}label:{Label(snap ? "Snap 3″":"Free",systemImage:snap ? "grid":"move.3d")}
+                    .buttonStyle(StudioButton(bold:snap)).help("Toggle grid snapping")
+                Button{showAngles.toggle()}label:{Label("Find angles",systemImage:"scope")}
+                    .buttonStyle(StudioButton(active:search>0)).popover(isPresented:$showAngles){angles}
+            }.padding(4).background(ink.opacity(0.9),in:RoundedRectangle(cornerRadius:14))
+            Spacer(minLength:8)
+            HStack(spacing:6){
+                Button{showLightLab.toggle()}label:{Label("Light Lab",systemImage:"sun.max")}
+                    .buttonStyle(StudioButton(active:showLightLab,bold:true))
+                    .popover(isPresented:$showLightLab,arrowEdge:.bottom){
+                        LightLab(s:stage,lit:$orbit.lit){id in
+                            selected=id;pending=nil;expanded=false;search=0;showLightLab=false
+                        }
+                    }
+                if is3D {
+                    SetLightingToggle(lit:$orbit.lit)
+                }
+                ToolIcon(icon:expanded ? "arrow.down.right.and.arrow.up.left":"arrow.up.left.and.arrow.down.right",title:expanded ? "Show monitor and controls":"Expand editor"){expanded.toggle()}
+            }.fixedSize().padding(4).background(ink.opacity(0.9),in:RoundedRectangle(cornerRadius:14))
+        }.padding(12)
     }
     @ViewBuilder var practicalPreview:some View {
         if s.items.contains(where:{($0.practical?.level ?? 0)>0}) {
@@ -795,7 +806,7 @@ struct Workspace:View {
         .onReceive(NotificationCenter.default.publisher(for:NSApplication.didResignActiveNotification)){_ in shelfDrag.cancel()}
     }
     private var canRestart:Bool {
-        !editingLayout && !exporting && !planExporting && !transport.playing && error==nil && project.live.valid
+        !editingLayout && !showingRooms && !exporting && !planExporting && !transport.playing && error==nil && project.live.valid
     }
     private func saveForRestart()throws {
         if let window=NSApp.keyWindow,window.firstResponder is NSTextView,!window.makeFirstResponder(nil) {
@@ -829,6 +840,12 @@ struct Workspace:View {
         .sheet(isPresented:$editingLayout){
             LayoutEditor(s){next in
                 stage.wrappedValue=next;orbit=Orbit(lit:orbit.lit);selected=nil;search=0
+            }
+        }
+        .sheet(isPresented:$showingRooms) {
+            SavedRooms(project:$project){scene in
+                use(scene,backup:false)
+                showShots=false
             }
         }
         .background {MonitorHost(visible:$largeMonitor,content:largePreview).frame(width:0,height:0)}

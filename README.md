@@ -84,7 +84,17 @@ The gold tab at the top shows which workspace you're in. **Floor plan** and **3D
 
 **Keeping shots organized.** Each saved shot includes the room, cast, lights and every camera’s settings and keyframes. To name a shot as you save it, open **Shots**, enter a name and choose **Capture setup**. Right-click a thumbnail to **Show in Shoot Plan** or **Remove saved shot**.
 
-**Opening a saved project.** Use **File → Import Scan or Project…** (⌘O) and try [Three-looks.json](Examples/Three-looks.json). Importing merges shots into your workspace. Blocking autosaves locally and keeps an unsaved setup when you restore a shot.
+**Opening a saved project.** Use **File → Import Scan or Project…** (⌘O) and try [Three-looks.json](Examples/Three-looks.json). Importing merges saved rooms and shots into your workspace. Blocking autosaves locally and keeps an unsaved setup when you restore a shot.
+
+### Save and reopen a room
+
+In **Floor plan** or **3D room**, click **Saved rooms** beside **Room shape**. In a narrow window, look for the bookmark icon. You can also choose **File → Saved Rooms…** (⇧⌘S).
+
+1. Enter a name and click **Save room**. The saved copy includes the entire layout, connected rooms, finishes, furnishings, cast, cameras, lights and keyframes. It stays separate from the shot list.
+2. Click **Open** beside a preview to return to that set. If the current setup has unsaved changes, Blocking asks before switching. Press ⌘Z in the editor to go back.
+3. Edit the set freely. To replace a saved copy, choose **… → Update from current room…** beside its name. Use the same menu to rename or delete a copy.
+
+**File → Save Project As…** (⌘S) includes all saved rooms in the JSON backup. Importing a different room with an existing name keeps both copies and adds a number to the incoming name.
 
 ## Play with the Studio Loft
 
@@ -408,6 +418,7 @@ Turning a standing or seated person switches off **Face camera** for that person
 | --- | --- |
 | ⌘, | Open Settings for appearance, the 3D renderer and benchmark results |
 | ⌘N | Start a new empty room |
+| ⇧⌘S | Save, open or manage rooms |
 | ⌘1 / ⌘2 | Floor plan / 3D room |
 | ⌘3 | Open or close the shoot plan |
 | ⌘4 | Open or close On set |

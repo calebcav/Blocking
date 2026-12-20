@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum WorkspaceAction:Equatable {
-    case newRoom, livingRoom, example(String), open, importModel, save, export
+    case newRoom, savedRooms, livingRoom, example(String), open, importModel, save, export
     case duplicate, rotate, roomSettings, editRooms, addCamera, addKey, saveShot
     case shootPlan, onSet, floorPlan, room3D, resetView, zoomIn, zoomOut, monitor, cinematic
 }
@@ -48,6 +48,7 @@ struct BlockingCommands:Commands {
         }
         CommandGroup(replacing:.newItem) {
             item("New Empty Room",.newRoom).keyboardShortcut("n")
+            item("Saved Rooms…",.savedRooms).keyboardShortcut("s",modifiers:[.command,.shift])
             Menu("Open Example") {
                 item("Living Room",.livingRoom)
                 item("Studio Loft",.example("Studio-loft"))

@@ -431,6 +431,58 @@ let example=Project(live:flat,shots:[Shot(name:"Two-shot",setup:flat),Shot(name:
 let bundled=try JSONEncoder().encode(example)
 let again=try Project.read(bundled)
 check(again==example && again.live.valid,"portable apartment with cast, stacking, doors and embedded faces")
+do {
+    var library=Project(live:flat)
+    check(again.savedRooms==nil && !library.liveIsSaved,"older projects start without saved rooms")
+    let id=library.saveRoom("  Apartment  ")!
+    check(library.liveIsSaved && library.shots.isEmpty && library.savedRooms?.first?.name=="Apartment","save a named room without a shot")
+    check(library.saveRoom(" ")==nil && library.saveRoom("apartment")==nil,"blank and duplicate names cannot overwrite a room")
+    library.use(s)
+    check(library.shots.isEmpty && !library.liveIsSaved,"a saved room needs no backup shot when switching")
+    let other=library.saveRoom("Living room")!
+    let stored=try Project.read(JSONEncoder().encode(library))
+    check(stored==library && stored.savedRooms?.last?.setup==flat,"rooms survive project and workspace round trips with all contents")
+    library.live.width=18
+    library.use(stored.savedRooms!.last!.setup,backup:false)
+    check(library.live==flat && library.shots.isEmpty,"opening a saved room restores its setup without changing the shot list")
+    library.shots=example.shots
+    library.live.ceiling=12
+    check(library.savedRooms?.last?.setup==flat,"editing a reopened set leaves the saved copy intact")
+    library.renameRoom(id,to:"Living room")
+    check(library.savedRooms?.last?.name=="Apartment","reject conflicting room rename")
+    library.renameRoom(id,to:"  Loft ")
+    library.updateRoom(id)
+    check(library.savedRooms?.last?.name=="Loft" && library.savedRooms?.last?.setup==library.live && library.shots==example.shots,"rename and update a room independently of shots")
+    let prior=library
+    library.removeRoom(id)
+    check(library.live==prior.live && library.shots==prior.shots && library.savedRooms?.map(\.id)==[other],"deleting a room affects only the saved copy")
+    var edits=History()
+    edits.record(prior,library,now:1,gesture:true)
+    check(edits.restore(library,redo:false)==prior && edits.restore(prior,redo:true)==library,"undo and redo room deletion")
+    library.removeRoom(other)
+    check(library.savedRooms==nil,"remove final saved room")
+    library.use(s)
+    check(library.shots.last?.setup==prior.live && library.shots.count==prior.shots.count+1,"unsaved setups still receive the existing backup when starting over")
+
+    var imported=stored
+    imported.live=alternate
+    imported.updateRoom(id)
+    imported.mergeRooms(stored.savedRooms!)
+    let merged=imported
+    imported.mergeRooms(stored.savedRooms!)
+    check(imported==merged && merged.savedRooms?.count==3 && merged.savedRooms?.last?.name=="Apartment (2)","repeated import handles name and ID conflicts once")
+    check(merged.savedRooms?[1].setup==alternate && merged.savedRooms?.last?.setup==flat && merged.savedRooms?.last?.id != id,"preserve local and imported versions of a room")
+    for i in 0..<4 {
+        var bad=stored
+        switch i {
+        case 0:bad.savedRooms?[0].id=id
+        case 1:bad.savedRooms?[0].name="APARTMENT"
+        case 2:bad.savedRooms?[0].name=""
+        default:bad.savedRooms?[0].setup.items=[]
+        }
+        check((try? Project.read(JSONEncoder().encode(bad)))==nil,"reject malformed room \(i)")
+    }
+}
 try bundled.write(to:URL(fileURLWithPath:".build/Apartment.json"))
 let wideView=RoomView(flat,Orbit(yaw:27,elevation:40),CGSize(width:1300,height:850))
 let apt=flat.dollhouse(wideView,selection:nil,resolution:1,samples:16)

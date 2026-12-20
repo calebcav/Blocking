@@ -435,12 +435,18 @@ struct Shot: Codable, Identifiable, Equatable, Sendable {
     var reference:ShotReference?
     var takeLog:TakeLog?
 }
+struct SavedRoom: Codable, Identifiable, Equatable, Sendable {
+    var id=UUID()
+    var name:String
+    var setup:Setup
+}
 struct Project: Codable, Equatable, Sendable {
     var version=2
     var live=Setup()
     var shots:[Shot]=[]
     var scenes:[ShootScene]?
     var inventory:Inventory?
+    var savedRooms:[SavedRoom]?
     static func read(_ data:Data) throws -> Project {
         let decoder=JSONDecoder()
         var p=try decoder.decode(Project.self,from:data)
@@ -460,8 +466,73 @@ struct Project: Codable, Equatable, Sendable {
             for i in p.shots.indices {try migrate(&p.shots[i].setup,legacy.shots[i].setup)}
             p.version=2
         }
-        guard p.version==2,p.planValid,p.live.valid,p.shots.allSatisfy({$0.setup.valid}),Set(p.shots.map(\.id)).count==p.shots.count else {throw CocoaError(.fileReadCorruptFile)}
+        let rooms=p.savedRooms ?? []
+        guard p.version==2,p.planValid,p.live.valid,p.shots.allSatisfy({$0.setup.valid}),
+              Set(p.shots.map(\.id)).count==p.shots.count,
+              Set(rooms.map(\.id)).count==rooms.count,
+              Set(rooms.map{$0.name.lowercased()}).count==rooms.count,
+              rooms.allSatisfy({!$0.name.isEmpty && $0.name==$0.name.trimmingCharacters(in:.whitespacesAndNewlines) && $0.setup.valid})
+        else {throw CocoaError(.fileReadCorruptFile)}
         return p
+    }
+}
+
+extension Project {
+    var liveIsSaved:Bool {
+        shots.contains{$0.setup==live} || savedRooms?.contains{$0.setup==live}==true
+    }
+
+    // The room picker confirms unsaved changes itself and leaves the shoot plan alone.
+    mutating func use(_ setup:Setup,backup:Bool=true) {
+        if backup && setup != live && !liveIsSaved {
+            shots.append(Shot(name:"Previous setup",setup:live))
+        }
+        live=setup
+    }
+
+    func roomNameAvailable(_ name:String,except id:UUID?=nil)->Bool {
+        let clean=name.trimmingCharacters(in:.whitespacesAndNewlines)
+        return !clean.isEmpty && savedRooms?.contains{$0.id != id && $0.name.lowercased()==clean.lowercased()} != true
+    }
+
+    @discardableResult mutating func saveRoom(_ name:String)->UUID? {
+        guard roomNameAvailable(name),live.valid else {return nil}
+        let room=SavedRoom(name:name.trimmingCharacters(in:.whitespacesAndNewlines),setup:live)
+        savedRooms=[room]+(savedRooms ?? [])
+        return room.id
+    }
+
+    mutating func renameRoom(_ id:UUID,to name:String) {
+        guard roomNameAvailable(name,except:id),let i=savedRooms?.firstIndex(where:{$0.id==id}) else {return}
+        savedRooms?[i].name=name.trimmingCharacters(in:.whitespacesAndNewlines)
+    }
+
+    mutating func updateRoom(_ id:UUID) {
+        guard live.valid,let i=savedRooms?.firstIndex(where:{$0.id==id}) else {return}
+        savedRooms?[i].setup=live
+    }
+
+    mutating func removeRoom(_ id:UUID) {
+        savedRooms?.removeAll{$0.id==id}
+        if savedRooms?.isEmpty==true {savedRooms=nil}
+    }
+
+    // Preserve local edits and make importing the same project twice a no-op.
+    mutating func mergeRooms(_ incoming:[SavedRoom]) {
+        guard !incoming.isEmpty else {return}
+        var rooms=savedRooms ?? []
+        importing: for var room in incoming {
+            let original=room.name
+            var suffix=2
+            while let existing=rooms.first(where:{$0.name.lowercased()==room.name.lowercased()}) {
+                if existing.setup==room.setup {continue importing}
+                room.name="\(original) (\(suffix))"
+                suffix+=1
+            }
+            if rooms.contains(where:{$0.id==room.id}) {room.id=UUID()}
+            rooms.append(room)
+        }
+        savedRooms=rooms
     }
 }
 
@@ -622,7 +693,7 @@ struct History {
         guard old != new else {return}
         let sameObjects=old.live.items.map(\.id)==new.live.items.map(\.id)
         var field:String?
-        if sameObjects && old.shots==new.shots && old.scenes==new.scenes && old.inventory==new.inventory && gesture {
+        if sameObjects && old.shots==new.shots && old.scenes==new.scenes && old.inventory==new.inventory && old.savedRooms==new.savedRooms && gesture {
             let parents=zip(old.live.items,new.live.items).filter{$0 != $1 && $1.parent==nil}
             if parents.count==1,let root=parents.first,root.0.p != root.1.p || root.0.yaw != root.1.yaw {
                 field=root.0.id.uuidString+(root.0.p != root.1.p ? "move":"turn")
