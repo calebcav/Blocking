@@ -82,6 +82,8 @@ jobs:
           mkdir "$work/Applications"
           hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$work/disk" ".build/releases/Blocking-$VERSION-macOS.dmg"
           trap 'hdiutil detach "$work/disk"' EXIT
+          test -s "$work/disk/.DS_Store"
+          test -s "$work/disk/.background.tiff"
           test "$(readlink "$work/disk/Applications")" = /Applications
           app="$work/Applications/Blocking.app"
           ditto "$work/disk/Blocking.app" "$app"

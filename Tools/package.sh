@@ -48,15 +48,18 @@ mkdir "$stage/dmg"
     BLOCKING_BUILD_TARGET=arm64-apple-macosx26.0 .build/VerifyInstall "$stage/$name.zip" "$digest" "$version" "$build" "$stage/dmg/Blocking.app"
 )
 
-# Create the disk image directly. Hybrid images add Finder metadata to
-# the app bundle that breaks strict signature verification after copying.
+# Write Finder's layout on the volume, leaving the tested bundle untouched.
 codesign --verify --strict "$stage/dmg/Blocking.app"
 binary="$stage/dmg/Blocking.app/Contents/MacOS/Blocking"
 lipo "$binary" -verify_arch arm64
 test "$(otool -l "$binary" | awk '$1=="minos" {print $2}')" = 26.0
-ln -s /Applications "$stage/dmg/Applications"
-hdiutil create -quiet -srcfolder "$stage/dmg" -volname "Drag Blocking to Applications" \
-    -fs HFS+ -format UDZO "$stage/$name.dmg"
+swift -module-cache-path "$stage/modules" Tools/DiskImage.swift "$stage/dmg"
+/usr/bin/python3 -m pip install --disable-pip-version-check --quiet --only-binary=:all: \
+    --require-hashes --target "$stage/packages" -r Tools/dmg-requirements.txt
+(
+    cd "$stage/dmg"
+    PYTHONPATH="$stage/packages" /usr/bin/python3 -s -m dmgbuild -s layout.json Blocking "$stage/$name.dmg"
+)
 hdiutil verify -quiet "$stage/$name.dmg"
 
 for asset in "$name.dmg" "$name.zip"; do

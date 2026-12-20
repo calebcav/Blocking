@@ -470,6 +470,8 @@ The largest change wins once per release. The baseline is the highest reachable 
 
 To preview a release before pushing, run `git fetch --tags` in a full clone, then `./version.sh next`. Empty output means there is nothing to release. Run `./version.sh` to see the app version. To rehearse locally, run `./test.sh` and `./Tools/package.sh`. Find the DMG, source ZIP and checksums under `.build/releases/`.
 
+[DiskImage.swift](Tools/DiskImage.swift) sets the Finder window size and icon positions and draws the installation instructions at 1× and 2×. Packaging uses the system Python to install [dmgbuild](https://dmgbuild.readthedocs.io/) and its pinned dependencies in a temporary directory. Only release packaging needs access to PyPI. Installing Blocking and building from the source ZIP don't use these tools.
+
 To retry a release, open **Actions → Release Blocking → Run workflow** and select **main**. You can also push the exact tag calculated for a commit on `main`. Reserve stable version tags for releases. After publication, choose **Blocking → Check for Updates…** in an older production copy.
 
 ## Build and verify
