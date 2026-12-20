@@ -51,7 +51,7 @@ mkdir "$stage/dmg"
 # Open the volume root in Finder without needing a GUI session to build it.
 codesign --verify --strict "$stage/dmg/Blocking.app"
 binary="$stage/dmg/Blocking.app/Contents/MacOS/Blocking"
-lipo -verify_arch arm64 "$binary"
+lipo "$binary" -verify_arch arm64
 test "$(otool -l "$binary" | awk '$1=="minos" {print $2}')" = 26.0
 ln -s /Applications "$stage/dmg/Applications"
 hdiutil makehybrid -quiet -hfs -hfs-volume-name "Drag Blocking to Applications" \
